@@ -4,7 +4,7 @@
 
 <p align="center">
   Turn your Android phone or tablet into a second screen, system monitor,<br/>
-  touchpad, keyboard, and customizable control deck — open source, no cloud required.
+  touchpad, keyboard, and customizable control deck.
 </p>
 
 [![CI Rust](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml)
