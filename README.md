@@ -199,13 +199,6 @@ PORTHOLE/
 
 ---
 
-## References
-
-- [DisplayMaster](https://github.com/Tidesx3/DisplayMaster) — Windows virtual display driver (C++20 / WinUI)
-- [PhoneBox](https://github.com/ersinkoc/phonebox) — .NET/Android control panel
-
----
-
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Branch strategy: `main`, `feature/*`, `fix/*`, `release/*`, `hotfix/*`. All PRs require CI + security scan. Driver and protocol changes are subject to additional review (see [CODEOWNERS](.github/CODEOWNERS)).
