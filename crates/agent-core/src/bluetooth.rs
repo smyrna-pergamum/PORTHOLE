@@ -7,6 +7,7 @@ use std::sync::Mutex;
 
 /// SDP service class the phone looks up (same value in the Android app).
 pub const SERVICE_UUID: &str = "7a8b0c6e-5d2f-4c1a-9e3b-504f5254484f";
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 const SERVICE_UUID_U128: u128 = 0x7a8b0c6e_5d2f_4c1a_9e3b_504f5254484f;
 
 static BRIDGE: Mutex<Option<String>> = Mutex::new(None);
