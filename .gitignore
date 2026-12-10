@@ -46,3 +46,6 @@ apps/desktop/src-tauri/WixTools/
 *.db
 *.db-shm
 *.db-wal
+
+# Hallmark render output
+site/.hallmark/

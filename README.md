@@ -27,6 +27,8 @@
 
 ---
 
+**Website:** [smyrna-pergamum.github.io/PORTHOLE](https://smyrna-pergamum.github.io/PORTHOLE/)
+
 ## Screenshots
 
 <p align="center">
@@ -166,6 +168,7 @@ PORTHOLE/
 │   ├── media           # Now playing (Windows SMTC)
 │   ├── transport       # mDNS advertisement
 │   ├── protocol, security, automation   # not used by the current agent
+├── site/              # Website (GitHub Pages): static HTML/CSS/JS
 ├── docs/brand/         # Icon sources: render_icon.py, make_vectors.py
 └── docs/design/        # Original Android UI mockup
 ```

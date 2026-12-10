@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PORTHOLE: Android telefonunla Windows’u yönet</title>
+<meta name="description" content="PORTHOLE, Android telefonu Windows bilgisayar için ikinci ekran, fare, klavye ve kumanda yapar; QR ile Wi-Fi, USB ya da Bluetooth üzerinden bağlanır.">
+<link rel="icon" href="img/icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#ekran">İçeriğe geç</a>
+
+<header class="nav">
+  <div class="container nav-row">
+    <a class="wordmark" href="#top" aria-label="PORTHOLE ana sayfa"><img src="img/icon-256.png" width="28" height="28" alt="">PORTHOLE</a>
+    <nav aria-label="Bölümler">
+      <a href="#ekran">Ekran</a>
+      <a href="#kumanda">Kumanda</a>
+      <a href="#klavye">Klavye</a>
+      <a href="#baglanti">Bağlantı</a>
+    </nav>
+    <a class="nav-get" href="#indir">İndir</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" data-trail aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <h1 id="hero-title">Telefonun, bilgisayarının bir parçası.</h1>
+        <p class="lede">Android telefonu Windows için ekran, fare, klavye ve kumanda yap.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest/download/app-release.apk">APK’yı indir</a>
+          <a class="btn btn-quiet" href="#baglanti">Nasıl bağlanır</a>
+        </div>
+      </div>
+      <div class="hero-stack" aria-hidden="true">
+        <div class="tcard rest" style="--r:-5deg; --dx:-30%; --dy:-8%">
+          <p class="tc-label">Ses</p><p class="tc-figure num">%56</p>
+          <div class="tc-bar"><span style="--v:.56"></span></div>
+        </div>
+        <div class="tcard rest tc-shot" style="--r:3deg; --dx:18%; --dy:-26%">
+          <img src="img/pc-agent.png" width="436" height="699" alt="">
+        </div>
+        <div class="tcard rest" style="--r:-1deg; --dx:4%; --dy:34%">
+          <p class="tc-label">Ekran modu</p><p class="tc-title">Çoğalt</p>
+          <div class="tc-screens"><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="container hint">İmleci gezdir: PORTHOLE’un düğmeleri peşinden gelir.</p>
+  </section>
+
+  <section id="ekran" class="band" aria-labelledby="ekran-title">
+    <div class="container split">
+      <div class="split-text">
+        <h2 id="ekran-title">Dört ekran modu, Win+P gibi</h2>
+        <p>Telefon PC’nin ekranını canlı gösterir; dokunduğun yer fare tıklamasına dönüşür.</p>
+        <fieldset class="modes">
+          <legend class="visually-hidden">Ekran modu</legend>
+          <label><input type="radio" name="mode" value="pc_only">Yalnızca PC</label>
+          <label><input type="radio" name="mode" value="duplicate" checked>Çoğalt</label>
+          <label><input type="radio" name="mode" value="extend">Genişlet</label>
+          <label><input type="radio" name="mode" value="second_only">Yalnızca telefon</label>
+        </fieldset>
+        <p class="mode-note" aria-live="polite" data-note>Telefon, PC ekranının aynısını gösterir.</p>
+      </div>
+      <figure class="diagram" data-mode="duplicate" aria-label="Ekran modu diyagramı: PC monitörü ve telefon">
+        <div class="monitor"><span class="screen" data-pc>1</span><span class="stand"></span></div>
+        <div class="phone"><span class="screen" data-phone>1</span></div>
+        <figcaption>Genişlet ve yalnızca telefon için PC’de ikinci bir ekran ya da sanal ekran sürücüsü gerekir.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="kumanda" class="deck-section" aria-labelledby="kumanda-title">
+    <div class="container">
+      <h2 id="kumanda-title">Sekiz düğme, iki sürgü</h2>
+      <p class="section-lede">Kumanda ekranındaki her düğme PC’de tek bir işi yapar. Dene:</p>
+      <div class="deck">
+        <div class="deck-grid" role="group" aria-label="Kumanda düğmeleri">
+          <button type="button" class="pad" data-say="Çalan medyayı duraklatır ya da sürdürür."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>Oynat / Duraklat</button>
+          <button type="button" class="pad" data-say="Sıradaki parçaya geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>Sonraki</button>
+          <button type="button" class="pad" data-say="Ana sesi kapatır, bir daha basınca açar." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" /></svg>Sessiz</button>
+          <button type="button" class="pad" data-say="Win+PrtSc: ekran görüntüsünü Resimler klasörüne kaydeder."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Ekran görüntüsü</button>
+          <button type="button" class="pad" data-say="Bilgisayarı kilitler; açmak için parolan gerekir."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kilitle</button>
+          <button type="button" class="pad" data-say="Hesap makinesini açar, açıksa kapatır." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 6h6v3H9zM9 12h1M14 12h1M9 16h1M14 16h1"/></svg>Hesap makinesi</button>
+          <button type="button" class="pad" data-say="Başlat menüsünü açar ya da kapatır."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Başlat</button>
+          <button type="button" class="pad" data-say="Alt+Tab: açık pencereler arasında geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v10H3zM8 18h13V8"/></svg>Alt+Tab</button>
+        </div>
+        <div class="sliders">
+          <label class="slider">Ana ses <output class="num" for="vol">%56</output>
+            <input id="vol" type="range" min="0" max="100" value="56" data-out></label>
+          <label class="slider">Ekran parlaklığı <output class="num" for="bri">%80</output>
+            <input id="bri" type="range" min="0" max="100" value="80" data-out></label>
+          <p class="deck-say" role="status" data-say-out>Bir düğmeye bas, PC’de ne olacağını gör.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="klavye" class="band" aria-labelledby="klavye-title">
+    <div class="container">
+      <h2 id="klavye-title">Windows’un ekran klavyesi, cebinde</h2>
+      <p class="section-lede">Ctrl, Alt, Shift ve Win basılı kalır; sonraki tuşla birlikte gider.</p>
+      <div class="osk">
+        <p class="osk-out" aria-live="polite"><span data-typed></span><span class="caret" aria-hidden="true"></span></p>
+        <div class="keys" role="group" aria-label="Ekran klavyesi">
+<div class="krow"><button type="button" class="key" style="--w:1" data-k="`">`</button><button type="button" class="key" style="--w:1" data-k="1">1</button><button type="button" class="key" style="--w:1" data-k="2">2</button><button type="button" class="key" style="--w:1" data-k="3">3</button><button type="button" class="key" style="--w:1" data-k="4">4</button><button type="button" class="key" style="--w:1" data-k="5">5</button><button type="button" class="key" style="--w:1" data-k="6">6</button><button type="button" class="key" style="--w:1" data-k="7">7</button><button type="button" class="key" style="--w:1" data-k="8">8</button><button type="button" class="key" style="--w:1" data-k="9">9</button><button type="button" class="key" style="--w:1" data-k="0">0</button><button type="button" class="key" style="--w:1" data-k="-">-</button><button type="button" class="key" style="--w:1" data-k="=">=</button><button type="button" class="key" style="--w:1.8" data-k="⌫">⌫</button></div>
+<div class="krow"><button type="button" class="key" style="--w:1.4" data-k="Tab">Tab</button><button type="button" class="key" style="--w:1" data-k="q">q</button><button type="button" class="key" style="--w:1" data-k="w">w</button><button type="button" class="key" style="--w:1" data-k="e">e</button><button type="button" class="key" style="--w:1" data-k="r">r</button><button type="button" class="key" style="--w:1" data-k="t">t</button><button type="button" class="key" style="--w:1" data-k="y">y</button><button type="button" class="key" style="--w:1" data-k="u">u</button><button type="button" class="key" style="--w:1" data-k="i">i</button><button type="button" class="key" style="--w:1" data-k="o">o</button><button type="button" class="key" style="--w:1" data-k="p">p</button><button type="button" class="key" style="--w:1" data-k="[">[</button><button type="button" class="key" style="--w:1" data-k="]">]</button><button type="button" class="key" style="--w:1.3" data-k="\">\</button></div>
+<div class="krow"><button type="button" class="key" style="--w:1.7" data-k="Caps">Caps</button><button type="button" class="key" style="--w:1" data-k="a">a</button><button type="button" class="key" style="--w:1" data-k="s">s</button><button type="button" class="key" style="--w:1" data-k="d">d</button><button type="button" class="key" style="--w:1" data-k="f">f</button><button type="button" class="key" style="--w:1" data-k="g">g</button><button type="button" class="key" style="--w:1" data-k="h">h</button><button type="button" class="key" style="--w:1" data-k="j">j</button><button type="button" class="key" style="--w:1" data-k="k">k</button><button type="button" class="key" style="--w:1" data-k="l">l</button><button type="button" class="key" style="--w:1" data-k=";">;</button><button type="button" class="key" style="--w:1" data-k="&#x27;">&#x27;</button><button type="button" class="key" style="--w:1.9" data-k="Enter">Enter</button></div>
+<div class="krow"><button type="button" class="key" style="--w:2.2" data-k="Shift">Shift</button><button type="button" class="key" style="--w:1" data-k="z">z</button><button type="button" class="key" style="--w:1" data-k="x">x</button><button type="button" class="key" style="--w:1" data-k="c">c</button><button type="button" class="key" style="--w:1" data-k="v">v</button><button type="button" class="key" style="--w:1" data-k="b">b</button><button type="button" class="key" style="--w:1" data-k="n">n</button><button type="button" class="key" style="--w:1" data-k="m">m</button><button type="button" class="key" style="--w:1" data-k=",">,</button><button type="button" class="key" style="--w:1" data-k=".">.</button><button type="button" class="key" style="--w:1" data-k="/">/</button><button type="button" class="key" style="--w:1.1" data-k="↑" data-glyph="↑" aria-label="Yukarı ok"></button><button type="button" class="key" style="--w:1.2" data-k="Del">Del</button></div>
+<div class="krow"><button type="button" class="key" style="--w:1.4" data-k="Ctrl">Ctrl</button><button type="button" class="key" style="--w:1.2" data-k="Win">Win</button><button type="button" class="key" style="--w:1.2" data-k="Alt">Alt</button><button type="button" class="key" style="--w:5" data-k="Space"><span class=visually-hidden>Boşluk</span></button><button type="button" class="key" style="--w:1.1" data-k="Menu">Menu</button><button type="button" class="key" style="--w:1.1" data-k="←" data-glyph="←" aria-label="Sol ok"></button><button type="button" class="key" style="--w:1.1" data-k="↓" data-glyph="↓" aria-label="Aşağı ok"></button><button type="button" class="key" style="--w:1.1" data-k="→" data-glyph="→" aria-label="Sağ ok"></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="baglanti" class="connect" aria-labelledby="baglanti-title">
+    <div class="container connect-grid">
+      <figure class="shot">
+        <img src="img/pc-agent.png" width="436" height="699" alt="PORTHOLE Agent penceresi: bağlantı türü seçimi, eşleşme QR kodu ve bağlı iki telefon">
+        <figcaption>PC’deki ajan yalnızca QR kodu ve bağlı cihazları gösterir; küçültünce sistem tepsisine iner. QR ve adresler bulanıklaştırıldı.</figcaption>
+      </figure>
+      <div class="connect-text">
+        <h2 id="baglanti-title">QR’ı okut, bağlan</h2>
+        <p>PC’de bağlantı türünü seç, telefonda <strong>QR ile bağlan</strong>’a dokun. Kod, gizli bir eşleşme anahtarı taşır.</p>
+        <dl class="links">
+          <div><dt>Wi-Fi</dt><dd>Telefon ve PC aynı ağda olmalı.</dd></div>
+          <div><dt>USB</dt><dd>USB hata ayıklama açık olmalı; ajan bağlantıyı kendisi kurar.</dd></div>
+          <div><dt>Bluetooth</dt><dd>PC’nin Bluetooth’u açık olmalı; ilk seferde iki cihaz eşleşir.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="coklu" class="band many" aria-labelledby="coklu-title">
+    <div class="container">
+      <h2 id="coklu-title">Bir PC, birden çok telefon</h2>
+      <p class="section-lede">Biri ikinci ekran olurken öteki fare ve klavye olur.</p>
+      <table>
+        <thead><tr><th scope="col">Cihaz</th><th scope="col">Görevi</th><th scope="col">Bağlantı</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Tablet</th><td>İkinci ekran</td><td>Wi-Fi</td></tr>
+          <tr><th scope="row">Telefon</th><td>Fare ve klavye</td><td>Bluetooth</td></tr>
+          <tr><th scope="row">Eski telefon</th><td>Kumanda ve sistem durumu</td><td>USB</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Ekranı ilk açan telefon modu seçer; sonrakiler aynı görüntüyü izler.</p>
+    </div>
+  </section>
+
+  <section id="indir" class="get" data-trail aria-labelledby="indir-title">
+    <div class="container">
+      <div class="get-grid">
+      <img class="get-icon" src="img/icon-512.png" width="512" height="512" alt="PORTHOLE uygulama simgesi">
+      <div>
+      <h2 id="indir-title">İki dosya, bir QR kod</h2>
+      <ul class="downloads">
+        <li><a href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest/download/app-release.apk"><span class="dl-name">Android uygulaması</span><span class="dl-meta">APK, 3,2 MB, Android 6.0 ve üzeri</span></a></li>
+        <li><a href="https://github.com/smyrna-pergamum/PORTHOLE/releases/download/v1.1.0/PORTHOLE_1.1.0_x64-setup.exe"><span class="dl-name">Windows ajanı</span><span class="dl-meta">Kurulum dosyası, 3,2 MB, Windows 10 ve 11</span></a></li>
+      </ul>
+      </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container foot-row">
+    <span class="wordmark small">PORTHOLE</span>
+    <a href="https://github.com/smyrna-pergamum/PORTHOLE">Kaynak kod</a>
+    <a href="https://github.com/smyrna-pergamum/PORTHOLE/blob/main/CHANGELOG.md">Değişiklikler</a>
+    <span>MIT lisansı, davidsakbulut</span>
+  </div>
+</footer>
+
+<div class="trail" aria-hidden="true"></div>
+<template id="trail-cards">
+  <div class="tcard"><p class="tc-label">Ses</p><p class="tc-figure num">%56</p><div class="tc-bar"><span style="--v:.56"></span></div></div>
+  <div class="tcard"><p class="tc-label">Ekran modu</p><p class="tc-title">Genişlet</p><div class="tc-screens ext"><span></span><span></span></div></div>
+  <div class="tcard"><p class="tc-label">Çalışan işlem</p><p class="tc-title">chrome.exe</p><p class="tc-row"><span class="num">412 MB</span><span class="tc-chip">Kapat</span></p></div>
+  <div class="tcard tc-keys"><span class="tc-key">Alt</span><span class="tc-key">Tab</span></div>
+  <div class="tcard tc-shot"><img src="img/pc-agent.png" width="436" height="699" alt=""></div>
+  <div class="tcard"><p class="tc-label">Parlaklık</p><p class="tc-figure num">%80</p><div class="tc-bar"><span style="--v:.8"></span></div></div>
+  <div class="tcard"><p class="tc-label">Bağlantı</p><p class="tc-title">Bluetooth ile bağlı</p></div>
+  <div class="tcard tc-icon"><img src="img/icon-256.png" width="256" height="256" alt=""></div>
+  <div class="tcard"><p class="tc-label">İşlemci</p><p class="tc-figure num">%23</p><div class="tc-bar"><span style="--v:.23"></span></div></div>
+  <div class="tcard"><p class="tc-label">Kumanda</p><p class="tc-title">Bilgisayarı kilitle</p></div>
+</template>
+<script src="site.js" defer></script>
+</body>
+</html>
