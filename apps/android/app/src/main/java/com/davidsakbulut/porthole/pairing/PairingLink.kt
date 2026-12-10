@@ -23,7 +23,7 @@ data class Pairing(
     /** Over Bluetooth the socket goes to the phone's own loopback bridge. */
     fun socketUrl(device: String, bridgePort: Int? = null): String {
         val authority = if (bridgePort != null) "127.0.0.1:$bridgePort" else "$host:$port"
-        return "ws://$authority/ws?token=${enc(token)}&device=${enc(device)}"
+        return "ws://$authority/ws?token=${enc(token)}&device=${enc(device)}&via=$transport"
     }
 
     companion object {

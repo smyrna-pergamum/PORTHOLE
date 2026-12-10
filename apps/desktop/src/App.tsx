@@ -9,7 +9,9 @@ interface Client {
   addr: string;
   device: string;
   connected_at: number;
+  via: Transport;
   streaming: boolean;
+  input: boolean;
 }
 
 interface Status {
@@ -34,6 +36,15 @@ const TRANSPORTS: { id: Transport; label: string }[] = [
   { id: "usb", label: "USB" },
   { id: "bluetooth", label: "Bluetooth" },
 ];
+
+const VIA_LABEL: Record<Transport, string> = { wifi: "Wi-Fi", usb: "USB", bluetooth: "Bluetooth" };
+
+function roles(c: Client): string[] {
+  const list: string[] = [];
+  if (c.streaming) list.push("EKRAN");
+  if (c.input) list.push("FARE / KLAVYE");
+  return list.length ? list : ["KONTROL"];
+}
 
 function since(unix: number): string {
   const secs = Math.max(0, Math.floor(Date.now() / 1000) - unix);
@@ -133,10 +144,18 @@ export default function App() {
             <span className="dot dot-live" />
             <div className="grow">
               <div className="strong">{c.device}</div>
-              <div className="mono muted">{c.addr}</div>
+              <div className="mono muted">
+                {VIA_LABEL[c.via] ?? c.via} · {c.addr}
+              </div>
             </div>
             <div className="right">
-              {c.streaming && <span className="badge">EKRAN</span>}
+              <div className="badges">
+                {roles(c).map((r) => (
+                  <span className="badge" key={r}>
+                    {r}
+                  </span>
+                ))}
+              </div>
               <div className="mono muted">{since(c.connected_at)}</div>
             </div>
           </div>

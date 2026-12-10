@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  Turn your Android phone or tablet into a second screen, system monitor,<br/>
-  touchpad, keyboard, and customizable control deck.
+  Turn your Android phones and tablets into a second screen, system monitor,<br/>
+  touchpad, on-screen keyboard and control deck for your Windows PC — several at once.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
     <img src="https://img.shields.io/badge/License-MIT-teal.svg" alt="License: MIT"/>
   </a>
   <a href="#platform-support">
-    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue" alt="Platform"/>
+    <img src="https://img.shields.io/badge/PC-Windows%2010%2F11-blue" alt="Platform: Windows"/>
   </a>
 </p>
 
@@ -30,14 +30,12 @@
 ## Screenshots
 
 <p align="center">
-  <img src="assets/screenshots/home.svg" width="30%" alt="Home — Mode picker"/>
-  &nbsp;&nbsp;
-  <img src="assets/screenshots/system-health.svg" width="30%" alt="System Health"/>
-  &nbsp;&nbsp;
-  <img src="assets/screenshots/control-deck.svg" width="30%" alt="Control Deck"/>
+  <img src="docs/images/icon-256.png" width="128" alt="PORTHOLE icon"/>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/pc-agent.png" width="300" alt="PORTHOLE Agent on Windows: connection choice, pairing QR and two connected phones"/>
 </p>
 <p align="center">
-  <sub>Home &nbsp;·&nbsp; System Health &nbsp;·&nbsp; Control Deck</sub>
+  <sub>App icon &nbsp;·&nbsp; PC agent with two phones connected (QR and addresses blurred)</sub>
 </p>
 
 ---
@@ -92,6 +90,22 @@ Phone ══ WebSocket ws://host:7437/ws?token=… ══► Agent  (JSON events
 
 Every connection needs the secret token from the QR code; *Eşleşmeyi sıfırla* issues a new one.
 
+## Several phones at once
+
+Any number of phones can be connected to one PC at the same time, each with its own job —
+for example a tablet as the **second screen** and a phone as **mouse and keyboard**.
+
+1. Show the QR code in the PC agent and scan it with the first phone, then the second.
+   Phones may use different links: pick another link in the agent and scan its new QR code —
+   phones that are already connected stay connected.
+2. Use each phone for what you want; input from all phones reaches the PC.
+
+| Situation | Behaviour |
+|-----------|-----------|
+| Several USB phones | The agent sets up `adb reverse` for **each** attached device |
+| Two phones start Display | The **first** one decides the Win+P mode; the next ones see the same picture and are told who set it. When the first stops or disconnects, the mode is free again |
+| Device list on the PC | Shows each phone with its link (Wi-Fi / USB / Bluetooth) and role (**EKRAN**, **FARE / KLAVYE**, or **KONTROL**) |
+
 ---
 
 ## Quick Start
@@ -100,26 +114,36 @@ Every connection needs the secret token from the QR code; *Eşleşmeyi sıfırla
 
 | Tool | Version |
 |------|---------|
-| Rust | 1.85+ (Edition 2024) |
-| Android Studio | Ladybug+ |
-| JDK | 17 LTS |
-| Node.js | 24 LTS |
-| Tauri CLI | 2.x |
+| Rust | 1.85+ (edition 2024) |
+| Node.js | 22+ |
+| JDK | 17+ (Android build) |
+| Android SDK | compileSdk 36 |
+| adb (platform-tools) | only for the USB link |
 
 ### Build & Run
 
 ```bash
-# Install Tauri CLI
-cargo install tauri-cli
-
-# Android debug APK
-cd apps/android
-./gradlew assembleDebug
-
-# Desktop agent (dev mode)
+# PC agent (Windows)
 cd apps/desktop
 npm install
-cargo tauri dev
+npx tauri dev            # or: npx tauri build
+
+# Agent without the window (logs to the console)
+cargo run -p agent-core --example headless
+
+# Android APK
+cd apps/android
+./gradlew assembleDebug  # app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Checks
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace
+cd apps/desktop && npm run typecheck && npm run lint
+cd apps/android && ./gradlew lint testDebugUnitTest
 ```
 
 ---
@@ -129,40 +153,38 @@ cargo tauri dev
 ```
 PORTHOLE/
 ├── apps/
-│   ├── desktop/           # Tauri 2.x desktop agent (Rust + React/TS)
-│   ├── android/           # Kotlin + Compose Android client (min API 23)
-│   └── dashboard-editor/  # Drag-and-drop dashboard builder (React/TS)
+│   ├── desktop/        # Tauri 2 PC agent window: QR, connection status, tray (React/TS)
+│   └── android/        # Kotlin + Compose app (min API 23)
 ├── crates/
-│   ├── agent-core         # Orchestration, state machine, plugin API
-│   ├── protocol           # Protobuf v3 message definitions
-│   ├── transport          # USB (ADB reverse), Wi-Fi (QUIC/TLS), Bluetooth HID
-│   ├── security           # TLS 1.3, pairing, OS secrets vault
-│   ├── display            # GPU capture → H.264/H.265 encode → stream
-│   ├── input              # Touchpad, multitouch, pen, keyboard synthesis
-│   ├── monitoring         # CPU / GPU / RAM / disk / fan / network (sysinfo)
-│   ├── media              # GSMTC, CoreAudio, MPRIS adapters
-│   ├── automation         # Webhook, MQTT, Home Assistant, rule engine
-│   └── platform           # OS adapters (Windows / Linux / macOS)
-├── native/windows/        # C++20 — IddCx virtual display driver, DXGI capture
-├── widgets/               # Widget JSON definitions
-├── templates/             # Dashboard template JSON
-├── locales/               # i18n (en, tr, de, …)
-├── assets/icons/          # SVG icon set (teal / navy theme)
-└── docs/adr/              # Architecture Decision Records
+│   ├── agent-core      # WebSocket server, pairing token + QR link, commands,
+│   │                   # Display stream, Bluetooth RFCOMM bridge
+│   ├── platform        # Windows: volume/mute, brightness, lock, Win+P topology,
+│   │                   # monitors, process kill, calculator
+│   ├── display         # Screen capture (GDI) → JPEG
+│   ├── input           # Mouse, keyboard, key combos, absolute pointer (SendInput)
+│   ├── monitoring      # CPU / RAM / disk / network / processes (sysinfo)
+│   ├── media           # Now playing (Windows SMTC)
+│   ├── transport       # mDNS advertisement
+│   ├── protocol, security, automation   # not used by the current agent
+├── docs/brand/         # Icon sources: render_icon.py, make_vectors.py
+└── docs/design/        # Original Android UI mockup
 ```
 
 ---
 
 ## Platform Support
 
-| Feature | Windows | Linux | macOS |
-|---------|---------|-------|-------|
-| Extend Display | ✅ MVP | 🔬 R&D | 🔬 R&D |
-| Mirror | ✅ MVP | 🔬 R&D | 🔬 R&D |
-| Dashboard | ✅ | ✅ | ✅ |
-| Remote Input | ✅ | ✅ | ✅ |
-| Bluetooth HID | ✅ | ✅ | ✅ |
-| Media Control | ✅ | ✅ | ✅ |
+The PC agent targets **Windows 10/11**. The crates build on Linux and macOS (CI runs
+tests there), but system controls, screen capture and Bluetooth are Windows-only today.
+
+| Feature | Windows |
+|---------|---------|
+| Wi-Fi / USB / Bluetooth link | ✅ |
+| Display (Win+P mode + live stream) | ✅ — Extend / Second screen only need a second display or a virtual display driver |
+| System Health + process kill | ✅ |
+| Mouse, on-screen keyboard, Unicode text | ✅ |
+| Volume, mute, brightness, lock, calculator, Start, Alt+Tab, screenshot | ✅ — brightness needs a laptop panel or a DDC/CI monitor |
+| Keyboard backlight | ❌ no vendor-neutral Windows API |
 
 ---
 
@@ -170,14 +192,9 @@ PORTHOLE/
 
 | Version | Milestone |
 |---------|-----------|
-| ✅ **v0.1.0** | Agent + Android skeleton, USB connection, CI/CD pipeline |
-| ✅ **v0.2.0** | USB/Wi-Fi pairing, CPU/RAM widgets |
-| ✅ **v0.3.0 Alpha** | Windows Mirror + Extend, H.264 streaming |
-| ✅ **v0.4.0** | Touchpad, keyboard, Bluetooth HID, pen |
-| ✅ **v0.5.0** | Dashboard Builder, 30 widgets, Control Deck |
-| ✅ **v0.9.0 Beta** | Security, performance, platform compatibility |
-| ✅ **v1.0.0 Stable** | Windows Display + multiplatform Dashboard |
-| v2.0 | 124+ widgets, 30+ templates, AI, MQTT, Home Assistant |
+| ✅ **v1.0.1** | Build and CI fixes, Android UI redesign |
+| ✅ **v1.1.0** | Agent-only PC app with QR pairing, Bluetooth, Display modes, process kill, on-screen keyboard, new icon, several phones at once |
+| Next | Virtual display driver for a true phone monitor, H.264 stream instead of JPEG, Linux/macOS agent |
 
 ---
 

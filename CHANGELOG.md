@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Control Deck: master volume and brightness sliders backed by the PC, mute toggle, lock
   (LockWorkStation), calculator toggle, Start menu, Alt+Tab, screenshot (Win+PrtScn)
 
+- Several phones at once: per-device `adb reverse` for USB, the first phone to start Display
+  owns the Win+P mode (others mirror it), device list shows each phone's link and role
+
 ### Removed
 - Developer and Automation screens, GitHub CI widget, mDNS host picker
 

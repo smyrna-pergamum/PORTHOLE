@@ -1,6 +1,7 @@
 use crate::commands::{self, Event, Reply};
+use crate::state::{AppState, DisplayClaim};
 use crate::stream::{self, Target};
-use crate::{Config, pairing, state::AppState};
+use crate::{Config, pairing};
 use anyhow::Result;
 use axum::{
     Router,
@@ -109,7 +110,13 @@ async fn ws_handler(
         .get("device")
         .map(|d| d.chars().take(40).collect())
         .unwrap_or_else(|| "Android".to_string());
-    ws.on_upgrade(move |socket| handle_socket(socket, state, addr, device))
+    // USB and Bluetooth both arrive from loopback; the phone says which it used.
+    let via = match query.get("via").map(String::as_str) {
+        Some(v @ ("wifi" | "usb" | "bluetooth")) => v.to_string(),
+        _ if addr.ip().is_loopback() => "usb".to_string(),
+        _ => "wifi".to_string(),
+    };
+    ws.on_upgrade(move |socket| handle_socket(socket, state, addr, device, via))
 }
 
 fn text(reply: &Reply) -> Message {
@@ -119,6 +126,8 @@ fn text(reply: &Reply) -> Message {
 /// Per-connection state that lives as long as the socket.
 struct Session {
     id: u64,
+    device: String,
+    input_seen: bool,
     state: Arc<AppState>,
     out: mpsc::Sender<Message>,
     target: Target,
@@ -134,6 +143,15 @@ impl Session {
             *t = None;
         }
         self.state.set_streaming(self.id, false);
+        self.state.release_display(self.id);
+    }
+
+    /// Marks the phone as a mouse/keyboard in the PC's device list (once).
+    fn note_input(&mut self) {
+        if !self.input_seen {
+            self.input_seen = true;
+            self.state.mark_input(self.id);
+        }
     }
 
     fn dispatch(&mut self, raw: &str) {
@@ -142,10 +160,22 @@ impl Session {
         };
         match ev.kind.as_str() {
             "display_start" => {
-                self.stop_stream();
-                let mode = ev.mode.unwrap_or_else(|| "duplicate".into());
+                if let Some(task) = self.stream.take() {
+                    task.abort();
+                }
+                let wanted = ev.mode.unwrap_or_else(|| "duplicate".into());
+                let (mode, owner) = match self.state.claim_display(self.id, &self.device, &wanted) {
+                    DisplayClaim::Owner => (wanted, true),
+                    DisplayClaim::Viewer { owner, mode } => {
+                        let note = format!(
+                            "Ekran modunu {owner} belirliyor ({mode}); aynı görüntü burada da gösteriliyor"
+                        );
+                        let _ = self.out.try_send(text(&Reply::err(note)));
+                        (mode, false)
+                    }
+                };
                 self.state.set_streaming(self.id, true);
-                let task = stream::run(mode, self.out.clone(), self.target.clone());
+                let task = stream::run(mode, owner, self.out.clone(), self.target.clone());
                 self.stream = Some(tokio::spawn(task));
             }
             "display_stop" => {
@@ -159,6 +189,7 @@ impl Session {
                 let _ = self.out.try_send(text(&reply));
             }
             "pointer_abs" => {
+                self.note_input();
                 let monitor = self.target.lock().ok().and_then(|t| *t);
                 if let Some(m) = monitor {
                     let (x, y) = stream::to_desktop(&m, ev.x.unwrap_or(0.0), ev.y.unwrap_or(0.0));
@@ -167,6 +198,7 @@ impl Session {
             }
             _ => {
                 if commands::handle_input(&ev).is_some() {
+                    self.note_input();
                     return;
                 }
                 let out = self.out.clone();
@@ -203,15 +235,18 @@ async fn handle_socket(
     state: Arc<AppState>,
     addr: SocketAddr,
     device: String,
+    via: String,
 ) {
     let mut snap_rx = state.snapshot_tx.subscribe();
     let mut media_rx = state.media_tx.subscribe();
     let (out, mut out_rx) = mpsc::channel::<Message>(4);
-    let id = state.add_client(addr.to_string(), device.clone());
+    let id = state.add_client(addr.to_string(), device.clone(), via);
     info!("Phone connected: {device} ({addr})");
 
     let mut session = Session {
         id,
+        device: device.clone(),
+        input_seen: false,
         state: state.clone(),
         out,
         target: Arc::new(Mutex::new(None)),

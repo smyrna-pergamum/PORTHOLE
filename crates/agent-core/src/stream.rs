@@ -36,8 +36,9 @@ fn json(reply: &Reply) -> Message {
     Message::Text(serde_json::to_string(reply).unwrap_or_default().into())
 }
 
-/// Runs until the task is aborted or the socket's channel closes.
-pub async fn run(mode: String, out: mpsc::Sender<Message>, target: Target) {
+/// Runs until the task is aborted or the socket's channel closes. A viewer
+/// (`apply_topology == false`) streams without touching the Win+P mode.
+pub async fn run(mode: String, apply_topology: bool, out: mpsc::Sender<Message>, target: Target) {
     let Some(topology) = Topology::parse(&mode) else {
         let _ = out
             .send(json(&Reply::err(format!("Bilinmeyen ekran modu: {mode}"))))
@@ -46,8 +47,12 @@ pub async fn run(mode: String, out: mpsc::Sender<Message>, target: Target) {
     };
 
     let applied = tokio::task::spawn_blocking(move || {
-        let result = platform::set_topology(topology);
-        if result.is_ok() {
+        let result = if apply_topology {
+            platform::set_topology(topology)
+        } else {
+            Ok(())
+        };
+        if apply_topology && result.is_ok() {
             std::thread::sleep(TOPOLOGY_SETTLE);
         }
         (result, platform::monitors())
@@ -60,7 +65,10 @@ pub async fn run(mode: String, out: mpsc::Sender<Message>, target: Target) {
     if let Err(e) = result {
         let _ = out.send(json(&Reply::err(e.to_string()))).await;
     }
-    if matches!(topology, Topology::Extend | Topology::SecondScreenOnly) && monitors.len() < 2 {
+    if apply_topology
+        && matches!(topology, Topology::Extend | Topology::SecondScreenOnly)
+        && monitors.len() < 2
+    {
         let text = "İkinci ekran yok: genişletmek için PC'de sanal ekran sürücüsü (IddCx) gerekir; ana ekran gösteriliyor";
         let _ = out.send(json(&Reply::err(text))).await;
     }

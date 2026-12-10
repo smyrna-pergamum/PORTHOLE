@@ -116,8 +116,18 @@ fn adb_path() -> PathBuf {
     }
 }
 
-/// Forwards the phone's localhost:port to this PC over USB.
-/// Returns the attached device serials.
+/// Lists serials of attached, authorised devices from `adb devices` output.
+fn parse_devices(output: &str) -> Vec<String> {
+    output
+        .lines()
+        .skip(1)
+        .filter_map(|l| l.trim_end().strip_suffix("\tdevice").map(str::to_string))
+        .collect()
+}
+
+/// Forwards each USB phone's localhost:port to this PC. Every device gets
+/// its own `adb -s <serial> reverse`, so several phones can be plugged in.
+/// Returns the serials that were set up.
 pub fn adb_reverse(port: u16) -> Result<Vec<String>> {
     let adb = adb_path();
     let mut cmd = Command::new(&adb);
@@ -126,26 +136,29 @@ pub fn adb_reverse(port: u16) -> Result<Vec<String>> {
         .arg("devices")
         .output()
         .context("adb bulunamadı — Android platform-tools kurulu olmalı")?;
-    let serials: Vec<String> = String::from_utf8_lossy(&devices.stdout)
-        .lines()
-        .skip(1)
-        .filter_map(|l| l.strip_suffix("\tdevice").map(str::to_string))
-        .collect();
+    let serials = parse_devices(&String::from_utf8_lossy(&devices.stdout));
     if serials.is_empty() {
         bail!("USB ile bağlı telefon yok (USB hata ayıklama açık mı?)");
     }
-    let mut cmd = Command::new(&adb);
-    hide_console(&mut cmd);
-    let out = cmd
-        .args(["reverse", &format!("tcp:{port}"), &format!("tcp:{port}")])
-        .output()?;
-    if !out.status.success() {
-        bail!(
-            "adb reverse başarısız: {}",
-            String::from_utf8_lossy(&out.stderr).trim()
-        );
+    let spec = format!("tcp:{port}");
+    let mut ready = Vec::new();
+    let mut errors = Vec::new();
+    for serial in serials {
+        let mut cmd = Command::new(&adb);
+        hide_console(&mut cmd);
+        match cmd.args(["-s", &serial, "reverse", &spec, &spec]).output() {
+            Ok(out) if out.status.success() => ready.push(serial),
+            Ok(out) => errors.push(format!(
+                "{serial}: {}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            )),
+            Err(e) => errors.push(format!("{serial}: {e}")),
+        }
     }
-    Ok(serials)
+    if ready.is_empty() {
+        bail!("adb reverse başarısız: {}", errors.join("; "));
+    }
+    Ok(ready)
 }
 
 #[cfg(target_os = "windows")]
@@ -168,6 +181,13 @@ mod tests {
             url.starts_with("porthole://pair?t=wifi&host=192.168.1.5&port=7437&token=abc123&name=")
         );
         assert_eq!(encode("a b&c"), "a%20b%26c");
+    }
+
+    #[test]
+    fn parses_every_authorised_device() {
+        let out =
+            "List of devices attached\nAAA111\tdevice\r\nBBB222\tunauthorized\nCCC333\tdevice\n\n";
+        assert_eq!(parse_devices(out), vec!["AAA111", "CCC333"]);
     }
 
     #[test]

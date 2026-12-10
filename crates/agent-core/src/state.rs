@@ -14,7 +14,28 @@ pub struct ClientInfo {
     pub addr: String,
     pub device: String,
     pub connected_at: u64,
+    /// `wifi`, `usb` or `bluetooth`.
+    pub via: String,
+    /// The phone is showing a PC screen.
     pub streaming: bool,
+    /// The phone has sent mouse or keyboard input.
+    pub input: bool,
+}
+
+/// Which phone decides the Win+P mode while it streams.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DisplayClaim {
+    /// This phone sets the projection mode.
+    Owner,
+    /// Another phone already set it; this one mirrors that phone's view.
+    Viewer { owner: String, mode: String },
+}
+
+#[derive(Debug, Clone)]
+struct DisplayOwner {
+    id: u64,
+    device: String,
+    mode: String,
 }
 
 pub struct AppState {
@@ -23,6 +44,7 @@ pub struct AppState {
     token: Mutex<String>,
     transport: Mutex<Transport>,
     clients: Mutex<Vec<ClientInfo>>,
+    display_owner: Mutex<Option<DisplayOwner>>,
     next_id: AtomicU64,
 }
 
@@ -43,6 +65,7 @@ impl AppState {
             token: Mutex::new(token),
             transport: Mutex::new(Transport::Wifi),
             clients: Mutex::new(Vec::new()),
+            display_owner: Mutex::new(None),
             next_id: AtomicU64::new(1),
         }
     }
@@ -84,7 +107,7 @@ impl AppState {
         self.clients.lock().map(|c| c.clone()).unwrap_or_default()
     }
 
-    pub fn add_client(&self, addr: String, device: String) -> u64 {
+    pub fn add_client(&self, addr: String, device: String, via: String) -> u64 {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         if let Ok(mut c) = self.clients.lock() {
             c.push(ClientInfo {
@@ -92,7 +115,9 @@ impl AppState {
                 addr,
                 device,
                 connected_at: now(),
+                via,
                 streaming: false,
+                input: false,
             });
         }
         id
@@ -106,7 +131,46 @@ impl AppState {
         }
     }
 
+    pub fn mark_input(&self, id: u64) {
+        if let Ok(mut c) = self.clients.lock()
+            && let Some(client) = c.iter_mut().find(|c| c.id == id)
+        {
+            client.input = true;
+        }
+    }
+
+    /// The first phone to start Display owns the projection mode until it
+    /// stops; later phones get the same picture without changing Win+P.
+    pub fn claim_display(&self, id: u64, device: &str, mode: &str) -> DisplayClaim {
+        let Ok(mut owner) = self.display_owner.lock() else {
+            return DisplayClaim::Owner;
+        };
+        match owner.as_ref() {
+            Some(o) if o.id != id => DisplayClaim::Viewer {
+                owner: o.device.clone(),
+                mode: o.mode.clone(),
+            },
+            _ => {
+                *owner = Some(DisplayOwner {
+                    id,
+                    device: device.to_string(),
+                    mode: mode.to_string(),
+                });
+                DisplayClaim::Owner
+            }
+        }
+    }
+
+    pub fn release_display(&self, id: u64) {
+        if let Ok(mut owner) = self.display_owner.lock()
+            && owner.as_ref().is_some_and(|o| o.id == id)
+        {
+            *owner = None;
+        }
+    }
+
     pub fn remove_client(&self, id: u64) {
+        self.release_display(id);
         if let Ok(mut c) = self.clients.lock() {
             c.retain(|c| c.id != id);
         }
@@ -128,10 +192,36 @@ mod tests {
     #[test]
     fn clients_register_and_leave() {
         let s = AppState::new("t".repeat(16));
-        let id = s.add_client("1.2.3.4:5".into(), "Pixel".into());
+        let id = s.add_client("1.2.3.4:5".into(), "Pixel".into(), "wifi".into());
         s.set_streaming(id, true);
         assert!(s.clients()[0].streaming);
         s.remove_client(id);
         assert!(s.clients().is_empty());
+    }
+
+    #[test]
+    fn first_phone_owns_the_display_mode() {
+        let s = AppState::new("t".repeat(16));
+        assert_eq!(s.claim_display(1, "A", "extend"), DisplayClaim::Owner);
+        assert_eq!(
+            s.claim_display(2, "B", "duplicate"),
+            DisplayClaim::Viewer {
+                owner: "A".into(),
+                mode: "extend".into()
+            }
+        );
+        // The owner may change its own mode.
+        assert_eq!(s.claim_display(1, "A", "duplicate"), DisplayClaim::Owner);
+        s.release_display(1);
+        assert_eq!(s.claim_display(2, "B", "duplicate"), DisplayClaim::Owner);
+    }
+
+    #[test]
+    fn leaving_releases_the_display() {
+        let s = AppState::new("t".repeat(16));
+        let a = s.add_client("x".into(), "A".into(), "usb".into());
+        s.claim_display(a, "A", "extend");
+        s.remove_client(a);
+        assert_eq!(s.claim_display(9, "B", "pc_only"), DisplayClaim::Owner);
     }
 }

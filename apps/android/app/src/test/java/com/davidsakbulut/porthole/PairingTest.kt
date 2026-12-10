@@ -17,6 +17,7 @@ class PairingTest {
         assertEquals("MY PC", p.name)
         assertEquals(false, p.isUsb)
         assertTrue(p.socketUrl("Pixel 9").startsWith("ws://192.168.1.5:7437/ws?token=$token&device=Pixel"))
+        assertTrue(p.socketUrl("Pixel 9").endsWith("&via=wifi"))
     }
 
     @Test

@@ -90,6 +90,8 @@ button { font: inherit; cursor: pointer; }
   background: rgb(56 189 248 / 0.15); padding: 1px 6px; border-radius: 6px;
 }
 
+.badges { display: flex; gap: 4px; justify-content: flex-end; margin-bottom: 2px; }
+
 .footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
 .link { background: none; border: 0; color: var(--slate-400); font-size: 12px; text-decoration: underline; }
 .link:hover { color: var(--teal-400); }
