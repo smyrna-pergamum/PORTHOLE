@@ -1,9 +1,19 @@
+use crate::{Config, state::AppState};
 use anyhow::Result;
-use tracing::{info, warn};
-use crate::config::Config;
+use axum::{
+    Router,
+    extract::{State, WebSocketUpgrade},
+    extract::ws::{Message, WebSocket},
+    response::IntoResponse,
+    routing::get,
+};
+use monitoring::{Snapshot, SystemMonitor};
+use std::sync::Arc;
+use tokio::{net::TcpListener, time::{interval, Duration}};
+use tracing::{info, warn, debug};
 
 pub struct Agent {
-    config: Config,
+    pub config: Config,
 }
 
 impl Agent {
@@ -12,12 +22,105 @@ impl Agent {
     }
 
     pub async fn run(&self) -> Result<()> {
-        info!("PORTHOLE agent starting (v{})", env!("CARGO_PKG_VERSION"));
-        // TODO: initialize transport, spawn mode handlers
+        info!("PORTHOLE agent v{} starting", env!("CARGO_PKG_VERSION"));
+
+        let state = Arc::new(AppState::new());
+
+        // Spawn monitoring broadcast loop
+        let mon_tx = state.snapshot_tx.clone();
+        tokio::spawn(async move {
+            let (mut monitor, _) = SystemMonitor::new();
+            let mut tick = interval(Duration::from_secs(1));
+            loop {
+                tick.tick().await;
+                if let Ok(snap) = monitor.snapshot() {
+                    let _ = mon_tx.send(snap);
+                }
+            }
+        });
+
+        let app = Router::new()
+            .route("/ws",     get(ws_handler))
+            .route("/health", get(|| async { "ok" }))
+            .with_state(state);
+
+        let addr = format!("0.0.0.0:{}", self.config.listen_port);
+        let listener = TcpListener::bind(&addr).await?;
+        info!("Listening on {addr}  (USB: adb reverse tcp:{p} tcp:{p})", p = self.config.listen_port);
+        axum::serve(listener, app).await?;
         Ok(())
     }
 
     pub async fn shutdown(&self) {
         warn!("Agent shutting down");
+    }
+}
+
+async fn ws_handler(
+    ws: WebSocketUpgrade,
+    State(state): State<Arc<AppState>>,
+) -> impl IntoResponse {
+    ws.on_upgrade(move |socket| handle_socket(socket, state))
+}
+
+async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
+    let mut rx = state.snapshot_tx.subscribe();
+    info!("Android client connected");
+
+    loop {
+        tokio::select! {
+            Ok(snap) = rx.recv() => {
+                match serde_json::to_string(&snap) {
+                    Ok(json) => {
+                        if socket.send(Message::Text(json.into())).await.is_err() {
+                            break;
+                        }
+                    }
+                    Err(e) => warn!("Serialize error: {e}"),
+                }
+            }
+            Some(msg) = socket.recv() => {
+                match msg {
+                    Ok(Message::Text(text)) => handle_input(text.as_str()),
+                    Ok(Message::Close(_)) | Err(_) => break,
+                    _ => {}
+                }
+            }
+        }
+    }
+    info!("Android client disconnected");
+}
+
+fn handle_input(json: &str) {
+    #[derive(serde::Deserialize)]
+    struct Event {
+        #[serde(rename = "type")]
+        kind: String,
+        x: Option<f32>,
+        y: Option<f32>,
+        button: Option<String>,
+        double_click: Option<bool>,
+        delta_x: Option<f32>,
+        delta_y: Option<f32>,
+        key: Option<String>,
+        id: Option<String>,
+        action: Option<String>,
+    }
+
+    let Ok(ev) = serde_json::from_str::<Event>(json) else { return };
+
+    match ev.kind.as_str() {
+        "mouse_move"   => input::mouse_move(ev.x.unwrap_or(0.0), ev.y.unwrap_or(0.0)),
+        "mouse_click"  => input::mouse_click(
+            ev.button.as_deref().unwrap_or("left"),
+            ev.double_click.unwrap_or(false),
+        ),
+        "mouse_scroll" => input::mouse_scroll(ev.delta_x.unwrap_or(0.0), ev.delta_y.unwrap_or(0.0)),
+        "key_press"    => input::key_press(ev.key.as_deref().unwrap_or("")),
+        "button_press" => {
+            debug!("Button {} → {}", ev.id.as_deref().unwrap_or("?"), ev.action.as_deref().unwrap_or("?"));
+            input::button_action(ev.action.as_deref().unwrap_or(""));
+        }
+        other => debug!("Unknown event type: {other}"),
     }
 }

@@ -1,44 +1,42 @@
-use anyhow::Result;
-use tracing::info;
-use crate::{Transport, TransportKind};
+// USB transport helper.
+// The WebSocket server itself is in agent-core (axum). This module handles
+// ADB reverse-tunnel setup so Android can reach ws://127.0.0.1:7437/ws.
 
-/// USB transport via ADB reverse tunnel.
-/// Android side: `adb reverse tcp:7437 tcp:7437`
-pub struct UsbTransport {
-    port: u16,
-    connected: bool,
-}
+use anyhow::{Result, bail};
+use tokio::process::Command;
+use tracing::{info, warn};
 
-impl UsbTransport {
-    pub fn new(port: u16) -> Self {
-        Self { port, connected: false }
+/// Run `adb reverse tcp:{port} tcp:{port}` to establish the tunnel.
+/// Requires ADB in PATH. Called once at agent startup when USB mode is active.
+pub async fn setup_adb_reverse(port: u16) -> Result<()> {
+    let rule = format!("tcp:{port}");
+    let out = Command::new("adb")
+        .args(["reverse", &rule, &rule])
+        .output()
+        .await;
+
+    match out {
+        Err(e) => {
+            warn!("ADB not found or failed: {e}");
+            bail!("ADB not available: {e}");
+        }
+        Ok(o) if !o.status.success() => {
+            let stderr = String::from_utf8_lossy(&o.stderr);
+            warn!("adb reverse failed: {stderr}");
+            bail!("adb reverse: {stderr}");
+        }
+        Ok(_) => {
+            info!("ADB reverse tunnel active on port {port}");
+            Ok(())
+        }
     }
 }
 
-#[async_trait::async_trait]
-impl Transport for UsbTransport {
-    async fn connect(&mut self) -> Result<()> {
-        info!("USB transport: connecting on port {}", self.port);
-        // TODO: establish TCP connection over ADB reverse tunnel
-        self.connected = true;
-        Ok(())
-    }
-
-    async fn disconnect(&mut self) -> Result<()> {
-        self.connected = false;
-        Ok(())
-    }
-
-    async fn send(&self, _data: &[u8]) -> Result<()> {
-        // TODO: write framed data to TCP stream
-        Ok(())
-    }
-
-    async fn recv(&self) -> Result<Vec<u8>> {
-        // TODO: read framed data from TCP stream
-        Ok(vec![])
-    }
-
-    fn kind(&self) -> TransportKind { TransportKind::Usb }
-    fn is_connected(&self) -> bool { self.connected }
+/// Remove the ADB reverse rule on shutdown.
+pub async fn teardown_adb_reverse(port: u16) {
+    let rule = format!("tcp:{port}");
+    let _ = Command::new("adb")
+        .args(["reverse", "--remove", &rule])
+        .output()
+        .await;
 }

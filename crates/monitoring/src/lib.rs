@@ -25,6 +25,12 @@ impl SystemMonitor {
         (Self { sys: System::new_all(), tx }, rx)
     }
 
+    pub fn snapshot(&mut self) -> Result<Snapshot> {
+        self.sys.refresh_cpu_all();
+        self.sys.refresh_memory();
+        Ok(self.collect())
+    }
+
     pub async fn run(&mut self, interval_ms: u64) -> Result<()> {
         loop {
             self.sys.refresh_all();

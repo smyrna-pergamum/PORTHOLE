@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    kotlin("plugin.serialization") version "2.1.0"
 }
 
 android {
@@ -44,8 +45,14 @@ dependencies {
     // Protobuf
     implementation(libs.protobuf.kotlin.lite)
 
-    // Dashboard drag & drop
-    implementation(libs.compose.reorderable)
+    // Navigation
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+    // ViewModel
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    // JSON serialization
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    // WebSocket transport
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
