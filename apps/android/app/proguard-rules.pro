@@ -1,0 +1,3 @@
+-keep class com.januam.porthole.** { *; }
+-keepattributes *Annotation*
+-dontwarn okhttp3.**
