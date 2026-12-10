@@ -57,58 +57,40 @@
 adb install app-release.apk
 ```
 
-> **Note:** The Windows virtual display driver (for Extend/Mirror mode) requires a separate install from the release page.
+> **Note:** *Extend* and *Second screen only* need a second display on the PC — a monitor or a virtual display (IddCx) driver. Without one the agent warns and streams the main screen.
 
 ---
 
 ## Features
 
-| Mode | Description |
-|------|-------------|
-| **Display** | Extend / Mirror; USB or Wi-Fi; pen and multitouch; H.264 → H.265/AV1 |
-| **System Health** | CPU, GPU, RAM, disk, temperature, fan, battery, network, processes |
-| **Remote Input** | Touchpad, scroll, drag, keyboard, Bluetooth HID |
-| **Control Deck** | Media, mic, shortcuts, macros, OBS, per-app audio, output switcher |
-| **Developer** | AI coding sessions, GitHub CI status, token usage dashboard |
-| **Automation** | Webhook, MQTT, Home Assistant, local rule engine |
+| Screen | What it does |
+|--------|--------------|
+| **Home** | Animated status, **QR pairing with the camera**, menus, settings (pointer speed, haptics, keep screen on, auto-reconnect, forget pairing) |
+| **Display** | Win+P modes — *PC screen only · Duplicate · Extend · Second screen only* — with the chosen screen streamed live (JPEG) and touch-to-click, long-press right click, drag |
+| **System Health** | CPU, RAM, disk, I/O, network, swap and top processes; **close (kill) a process** after confirmation |
+| **Remote Input** | Touchpad with scroll strip and left / middle / right click, and a **Windows-style on-screen keyboard** (F-keys, sticky Shift/Ctrl/Alt/Win, Caps Lock, arrows, Home/End/PgUp/PgDn) plus a Unicode text sender |
+| **Control Deck** | Play/Pause, Next, master volume, screen brightness, mute on/off, screenshot, lock PC, calculator open/close, Start menu, Alt+Tab, keyboard backlight* |
 
-**124+ widgets · 30+ templates · 15+ languages · No cloud · No account**
+\* Windows has no vendor-neutral keyboard-backlight API; the phone explains this instead of failing silently.
 
----
+## PC agent
 
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────┐
-│                Desktop Agent (Rust + Tauri)          │
-│  ┌──────────┐  ┌──────────┐  ┌───────────────────┐  │
-│  │ Display  │  │  Input   │  │  System Health    │  │
-│  │ Engine   │  │ Handler  │  │  Monitor          │  │
-│  └──────────┘  └──────────┘  └───────────────────┘  │
-│  ┌──────────┐  ┌──────────┐  ┌───────────────────┐  │
-│  │  Media   │  │Automation│  │  Dashboard API    │  │
-│  │ Control  │  │  Engine  │  │  (WebSocket)      │  │
-│  └──────────┘  └──────────┘  └───────────────────┘  │
-│          Transport Layer  (USB / Wi-Fi / BT)         │
-└─────────────────────────────────────────────────────┘
-                    │  Encrypted (TLS 1.3)
-┌─────────────────────────────────────────────────────┐
-│            Android Client (Kotlin + Compose)         │
-│  ┌──────────┐  ┌──────────┐  ┌───────────────────┐  │
-│  │ Display  │  │  Input   │  │  Dashboard        │  │
-│  │ Renderer │  │ Capture  │  │  Builder          │  │
-│  │(SurfaceV)│  │          │  │  (drag & drop)    │  │
-│  └──────────┘  └──────────┘  └───────────────────┘  │
-└─────────────────────────────────────────────────────┘
-```
-
-## Connection Options
+The desktop app is only the **agent**: one window with the connection choice
+(**Wi-Fi · USB · Bluetooth**), the pairing QR code and the connected phones.
+Minimising or closing it hides it to the **system tray**; *Çıkış* in the tray menu quits.
 
 ```
-Android ──USB──────► Desktop Agent   (≤ 40 ms latency @ 1080p60)
-Android ──Wi-Fi────► Desktop Agent   (≤ 70 ms, TLS 1.3, mDNS / QR pairing)
-Android ──Bluetooth► Desktop Agent   (HID input only, Android 9+)
+Phone ── QR scan ──► porthole://pair?t=wifi|usb|bluetooth&host=…&port=7437&token=…
+Phone ══ WebSocket ws://host:7437/ws?token=… ══► Agent  (JSON events + JPEG frames)
 ```
+
+| Link | How it works |
+|------|--------------|
+| **Wi-Fi** | Phone and PC on the same network; the QR carries the PC's LAN IP |
+| **USB** | The agent runs `adb reverse tcp:7437 tcp:7437`; needs USB debugging and Android platform-tools |
+| **Bluetooth** | RFCOMM server with an SDP record on the PC; the phone bridges it to the same WebSocket. Pair the devices when Windows/Android asks. Slower, so Display streaming is best over Wi-Fi/USB |
+
+Every connection needs the secret token from the QR code; *Eşleşmeyi sıfırla* issues a new one.
 
 ---
 

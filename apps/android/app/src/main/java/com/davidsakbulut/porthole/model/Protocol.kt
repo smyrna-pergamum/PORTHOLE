@@ -3,7 +3,7 @@ package com.davidsakbulut.porthole.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// ── Server → Android ─────────────────────────────────────────────────────────
+// ── PC → phone ───────────────────────────────────────────────────────────────
 
 @Serializable
 data class ProcessInfo(
@@ -15,7 +15,6 @@ data class ProcessInfo(
 
 @Serializable
 data class SystemSnapshot(
-    val type: String = "snapshot",
     val cpu_usage: Float = 0f,
     val cpu_per_core: List<Float> = emptyList(),
     val mem_used_mb: Long = 0,
@@ -23,32 +22,43 @@ data class SystemSnapshot(
     val swap_used_mb: Long = 0,
     val swap_total_mb: Long = 0,
     val uptime_secs: Long = 0,
-    // Disk
     val disk_read_kb: Long = 0,
     val disk_write_kb: Long = 0,
     val disk_used_gb: Double = 0.0,
     val disk_total_gb: Double = 0.0,
-    // Network
     val net_rx_kb: Long = 0,
     val net_tx_kb: Long = 0,
-    // Top processes
     val processes: List<ProcessInfo> = emptyList(),
 )
 
-@Serializable
 data class NowPlaying(
     val title: String = "",
     val artist: String = "",
-    val album: String = "",
     val is_playing: Boolean = false,
     val has_media: Boolean = false,
 )
 
-/** Discriminated union for all server → client messages. */
+/** Audio / brightness state of the PC. Null fields could not be read. */
+data class PcStatus(
+    val volume: Int? = null,
+    val muted: Boolean? = null,
+    val brightness: Int? = null,
+    val monitors: Int = 0,
+    val host: String = "",
+)
+
+data class DisplayInfo(val active: Boolean, val mode: String, val width: Int, val height: Int)
+
+data class Notice(val ok: Boolean, val text: String)
+
+/**
+ * Every JSON message from the agent, flattened; [msg_type] says which fields apply:
+ * `snapshot`, `now_playing`, `status`, `notice`, `display_info`.
+ */
 @Serializable
 data class ServerMessage(
     val msg_type: String = "",
-    // snapshot fields (inlined for compatibility)
+    // snapshot
     val cpu_usage: Float = 0f,
     val cpu_per_core: List<Float> = emptyList(),
     val mem_used_mb: Long = 0,
@@ -63,12 +73,25 @@ data class ServerMessage(
     val net_rx_kb: Long = 0,
     val net_tx_kb: Long = 0,
     val processes: List<ProcessInfo> = emptyList(),
-    // now_playing fields
+    // now_playing
     val title: String = "",
     val artist: String = "",
-    val album: String = "",
     val is_playing: Boolean = false,
     val has_media: Boolean = false,
+    // status
+    val volume: Int? = null,
+    val muted: Boolean? = null,
+    val brightness: Int? = null,
+    val monitors: Int = 0,
+    val host: String = "",
+    // notice
+    val ok: Boolean = false,
+    val text: String = "",
+    // display_info
+    val active: Boolean = false,
+    val mode: String = "",
+    val width: Int = 0,
+    val height: Int = 0,
 )
 
 fun ServerMessage.toSnapshot() = SystemSnapshot(
@@ -82,12 +105,12 @@ fun ServerMessage.toSnapshot() = SystemSnapshot(
     processes = processes,
 )
 
-fun ServerMessage.toNowPlaying() = NowPlaying(
-    title = title, artist = artist, album = album,
-    is_playing = is_playing, has_media = has_media,
-)
+fun ServerMessage.toNowPlaying() = NowPlaying(title, artist, is_playing, has_media)
+fun ServerMessage.toStatus() = PcStatus(volume, muted, brightness, monitors, host)
+fun ServerMessage.toNotice() = Notice(ok, text)
+fun ServerMessage.toDisplayInfo() = DisplayInfo(active, mode, width, height)
 
-// ── Android → Server ─────────────────────────────────────────────────────────
+// ── Phone → PC (the agent reads the `type` field) ───────────────────────────
 
 @Serializable
 sealed class InputEvent {
@@ -103,9 +126,36 @@ sealed class InputEvent {
     @Serializable @SerialName("key_press")
     data class KeyPress(val key: String) : InputEvent()
 
-    @Serializable @SerialName("button_press")
-    data class ButtonPress(val id: String, val action: String) : InputEvent()
+    /** Windows virtual-key codes pressed together, e.g. [Shift, A]. */
+    @Serializable @SerialName("key_combo")
+    data class KeyCombo(val vks: List<Int>) : InputEvent()
 
     @Serializable @SerialName("type_text")
     data class TypeText(val text: String) : InputEvent()
+
+    @Serializable @SerialName("button_press")
+    data class ButtonPress(val action: String) : InputEvent()
+
+    /** Touch on the streamed screen; [x], [y] are 0..1 of the frame. */
+    @Serializable @SerialName("pointer_abs")
+    data class PointerAbs(val x: Float, val y: Float, val action: String) : InputEvent()
+
+    @Serializable @SerialName("kill_process")
+    data class KillProcess(val pid: Int) : InputEvent()
+
+    @Serializable @SerialName("set_volume")
+    data class SetVolume(val level: Float) : InputEvent()
+
+    @Serializable @SerialName("set_brightness")
+    data class SetBrightness(val level: Float) : InputEvent()
+
+    /** [mode]: pc_only · duplicate · extend · second_only */
+    @Serializable @SerialName("display_start")
+    data class DisplayStart(val mode: String) : InputEvent()
+
+    @Serializable @SerialName("display_stop")
+    data object DisplayStop : InputEvent()
+
+    @Serializable @SerialName("request_status")
+    data object RequestStatus : InputEvent()
 }

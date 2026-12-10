@@ -5,6 +5,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.ByteString
 import java.util.concurrent.TimeUnit
 
 /**
@@ -16,8 +17,9 @@ class WsTransport {
     interface Listener {
         fun onOpen()
         fun onMessage(text: String)
-        /** [error] is null for a clean close. */
-        fun onClosed(error: String?)
+        fun onBinary(bytes: ByteArray)
+        /** [error] is null for a clean close; [httpCode] is set when the upgrade was refused. */
+        fun onClosed(error: String?, httpCode: Int?)
     }
 
     private val client = OkHttpClient.Builder()
@@ -32,7 +34,7 @@ class WsTransport {
     fun connect(url: String, listener: Listener) {
         close()
         val request = runCatching { Request.Builder().url(url).build() }.getOrElse {
-            listener.onClosed("Geçersiz adres: $url")
+            listener.onClosed("Geçersiz adres", null)
             return
         }
         ws = client.newWebSocket(request, object : WebSocketListener() {
@@ -44,17 +46,21 @@ class WsTransport {
                 if (webSocket === ws) listener.onMessage(text)
             }
 
+            override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                if (webSocket === ws) listener.onBinary(bytes.toByteArray())
+            }
+
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (webSocket === ws) {
                     ws = null
-                    listener.onClosed(t.message ?: t.javaClass.simpleName)
+                    listener.onClosed(t.message ?: t.javaClass.simpleName, response?.code)
                 }
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                 if (webSocket === ws) {
                     ws = null
-                    listener.onClosed(null)
+                    listener.onClosed(null, null)
                 }
             }
         })

@@ -5,6 +5,28 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-10
+
+### Changed
+- PC app is now only the agent: QR code + connection status, Wi-Fi / USB / Bluetooth choice,
+  hides to the system tray when minimised or closed; styled like the Android app
+- Android Home holds the menus and general settings; pairing is done by scanning the PC's QR code
+- Connections require the pairing token from the QR code (`401` otherwise)
+- New animated app icon (brass porthole + radar sweep) for Android (adaptive, themed, animated
+  splash on Android 12+) and Windows (installer, tray, window)
+
+### Added
+- Bluetooth transport: RFCOMM/SDP bridge on the PC, loopback bridge on Android
+- Display: Win+P topology (PC only / duplicate / extend / second screen only) and live
+  JPEG stream with touch control
+- System Health: close a process from the phone (system processes are protected)
+- Remote Input: Windows-style on-screen keyboard with sticky modifiers; middle click
+- Control Deck: master volume and brightness sliders backed by the PC, mute toggle, lock
+  (LockWorkStation), calculator toggle, Start menu, Alt+Tab, screenshot (Win+PrtScn)
+
+### Removed
+- Developer and Automation screens, GitHub CI widget, mDNS host picker
+
 ## [1.0.1] - 2026-12-10
 
 ### Fixed

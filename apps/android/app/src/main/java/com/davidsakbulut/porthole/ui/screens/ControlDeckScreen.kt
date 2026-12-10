@@ -8,11 +8,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,141 +24,147 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.davidsakbulut.porthole.transport.ConnState
 import com.davidsakbulut.porthole.ui.components.*
 import com.davidsakbulut.porthole.ui.theme.*
 import com.davidsakbulut.porthole.viewmodel.AppViewModel
 
-private data class DeckTile(
-    val label: String,
-    val icon: ImageVector,
-    val tint: Color,
-    val action: String,
-    val confirmation: String,
-    val danger: Boolean = false,
-)
+private data class DeckTile(val action: String, val label: String, val icon: ImageVector, val color: Color)
 
-private val deckTiles = listOf(
-    DeckTile("Play / Pause", Icons.Outlined.PlayArrow, Teal500, "media_play_pause", "Medya: Oynat / Duraklat"),
-    DeckTile("OBS: Coding", Icons.Outlined.Videocam, Cyan400, "obs_scene_coding", "OBS sahnesi: Coding"),
-    DeckTile("Audio Out", Icons.Outlined.Headphones, Teal500, "audio_output_switch", "Ses çıkışı değiştirildi"),
-    DeckTile("Screenshot", Icons.Outlined.PhotoCamera, Slate200, "screenshot", "Ekran görüntüsü aracı açıldı"),
-    DeckTile("CI Sync", Icons.Outlined.Sync, Emerald400, "ci_sync", "GitHub CI durumu yenilendi"),
-    DeckTile("Cargo Build", Icons.Outlined.Build, Amber400, "cargo_build", "cargo build --release gönderildi"),
-    DeckTile("Next Track", Icons.Outlined.SkipNext, Cyan400, "media_next", "Sonraki parça"),
-    DeckTile("Desk Lamp", Icons.Outlined.Lightbulb, Teal500, "mqtt_desk_lamp", "Masa lambası MQTT komutu gönderildi"),
-    DeckTile("Lock PC", Icons.Outlined.Lock, Rose400, "lock_screen", "PC kilitlendi (Win+L)", danger = true),
+private val tiles = listOf(
+    DeckTile("media_play_pause", "Oynat / Duraklat", Icons.Outlined.PlayArrow, Teal500),
+    DeckTile("media_next", "Sonraki", Icons.Outlined.SkipNext, Teal500),
+    DeckTile("mute_toggle", "Sesi kapat / aç", Icons.AutoMirrored.Outlined.VolumeOff, Cyan400),
+    DeckTile("screenshot", "Ekran görüntüsü", Icons.Outlined.Screenshot, Cyan400),
+    DeckTile("lock", "PC'yi kilitle", Icons.Outlined.Lock, Rose400),
+    DeckTile("calculator", "Hesap makinesi", Icons.Outlined.Calculate, Amber400),
+    DeckTile("kb_backlight", "Klavye ışığı", Icons.Outlined.Keyboard, Amber400),
+    DeckTile("start_menu", "Başlat menüsü", Icons.Outlined.Window, Cyan400),
+    DeckTile("alt_tab", "Uygulama değiştir", Icons.Outlined.SwitchAccessShortcut, Teal500),
 )
 
 @Composable
 fun ControlDeckScreen(vm: AppViewModel) {
-    val deck by vm.deck.collectAsState()
-    val nowPlaying by vm.nowPlaying.collectAsState()
+    val conn by vm.connState.collectAsState()
+    val status by vm.pcStatus.collectAsState()
+    val np by vm.nowPlaying.collectAsState()
+    var confirmLock by remember { mutableStateOf(false) }
+    val connected = conn is ConnState.Connected
+
+    LaunchedEffect(connected) { if (connected) vm.requestStatus() }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("Control Deck", "Makrolar, Medya & Uygulama Sesleri") { MicButton(deck.micMuted, vm::toggleMic) }
+        ScreenTitle("Control Deck", "Medya, ses, ekran ışığı ve kısayollar")
 
-        nowPlaying?.takeIf { it.has_media }?.let { np ->
+        np?.takeIf { it.has_media }?.let { media ->
             PCard(Modifier.fillMaxWidth(), padding = 12.dp) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (np.is_playing) Icons.Outlined.GraphicEq else Icons.Outlined.PauseCircle, null, tint = Teal500)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(np.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Text(np.artist, color = Slate400, fontSize = 11.sp, maxLines = 1)
-                    }
-                }
+                SectionLabel(if (media.is_playing) "Şimdi çalıyor" else "Duraklatıldı")
+                Text(media.title.ifBlank { "Bilinmeyen parça" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (media.artist.isNotBlank()) Text(media.artist, color = Slate400, fontSize = 12.sp, maxLines = 1)
             }
         }
 
-        PCard(Modifier.fillMaxWidth()) {
-            VolumeRow("Master Volume", deck.masterVolume, Teal500, big = true) { vm.setMasterVolume(it) }
-            Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Navy700))
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                deck.appVolumes.forEach { (app, value) ->
-                    Column(Modifier.weight(1f)) {
-                        VolumeRow(app, value, Cyan400, big = false) { vm.setAppVolume(app, it) }
-                    }
-                }
-            }
-        }
-
-        SectionLabel("Makro & Kontrol Tuşları (3×3)")
-        deckTiles.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { tile ->
-                    DeckButton(tile, Modifier.weight(1f)) {
-                        if (tile.action == "ci_sync") {
-                            vm.refreshCi()
-                            vm.toast(tile.confirmation)
-                        } else {
-                            vm.action("deck", tile.action, tile.confirmation)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MicButton(muted: Boolean, onClick: () -> Unit) {
-    val color = if (muted) Rose400 else Teal400
-    val shape = RoundedCornerShape(12.dp)
-    Row(
-        Modifier.clip(shape).background(color.copy(alpha = 0.15f)).border(1.dp, color.copy(alpha = 0.4f), shape)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(if (muted) Icons.Outlined.MicOff else Icons.Outlined.Mic, null, tint = color, modifier = Modifier.size(14.dp))
-        Text(if (muted) "Mic Muted" else "Mic Live", color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun VolumeRow(label: String, value: Int, valueColor: Color, big: Boolean, onChange: (Int) -> Unit) {
-    var local by remember(value) { mutableFloatStateOf(value.toFloat()) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            label, color = if (big) Color.White else Slate300, fontSize = if (big) 12.sp else 10.sp,
-            fontWeight = if (big) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f), maxLines = 1,
+        LevelSlider(
+            title = "Ana ses",
+            icon = if (status?.muted == true) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
+            value = status?.volume,
+            unavailable = "Ses seviyesi okunamadı",
+            onCommit = vm::setVolume,
+            trailing = if (status?.muted == true) "SESSİZ" else null,
         )
-        MonoText("${local.toInt()}%", valueColor, if (big) 12.sp else 10.sp)
+        LevelSlider(
+            title = "Ekran ışığı",
+            icon = Icons.Outlined.LightMode,
+            value = status?.brightness,
+            unavailable = "Bu ekranın parlaklığı Windows'tan ayarlanamıyor",
+            onCommit = vm::setBrightness,
+        )
+
+        tiles.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { tile ->
+                    val muted = tile.action == "mute_toggle" && status?.muted == true
+                    DeckButton(tile, active = muted, modifier = Modifier.weight(1f)) {
+                        if (tile.action == "lock") confirmLock = true
+                        else vm.button(tile.action)
+                    }
+                }
+            }
+        }
+        MonoText("Klavye ışığı için Windows'ta ortak bir arayüz yok; destekleyen cihazlarda üretici tuşu gerekir.", Slate500, 10.sp)
     }
-    Slider(
-        value = local,
-        onValueChange = { local = it },
-        onValueChangeFinished = { onChange(local.toInt()) },
-        valueRange = 0f..100f,
-        colors = SliderDefaults.colors(
-            thumbColor = Teal500,
-            activeTrackColor = Teal500,
-            inactiveTrackColor = Navy900,
-        ),
-        modifier = Modifier.height(28.dp),
-    )
+
+    if (confirmLock) {
+        AlertDialog(
+            onDismissRequest = { confirmLock = false },
+            containerColor = Navy800,
+            title = { Text("PC kilitlensin mi?", color = Color.White, fontSize = 16.sp) },
+            text = { Text("Tekrar açmak için PC'de parolanızı girmeniz gerekecek.", color = Slate300, fontSize = 13.sp) },
+            confirmButton = {
+                TextButton(onClick = { vm.button("lock"); confirmLock = false }) { Text("Kilitle", color = Rose400, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { confirmLock = false }) { Text("Vazgeç", color = Slate300) } },
+        )
+    }
+}
+
+/** Slider that follows the PC's value and sends the new level when released. */
+@Composable
+private fun LevelSlider(
+    title: String,
+    icon: ImageVector,
+    value: Int?,
+    unavailable: String,
+    onCommit: (Int) -> Unit,
+    trailing: String? = null,
+) {
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val shown = dragging ?: value?.toFloat()
+    PCard(Modifier.fillMaxWidth(), padding = 12.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = Teal500, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(title, color = Slate200, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            if (trailing != null) Badge(trailing, Rose400, Rose400.copy(alpha = 0.15f))
+            Spacer(Modifier.width(6.dp))
+            MonoText(shown?.let { "%${it.toInt()}" } ?: "—", Teal500, 13.sp, FontWeight.Bold)
+        }
+        if (shown == null) {
+            Text(unavailable, color = Slate500, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+        } else {
+            Slider(
+                value = shown,
+                onValueChange = { dragging = it },
+                onValueChangeFinished = { dragging?.let { onCommit(it.toInt()) }; dragging = null },
+                valueRange = 0f..100f,
+                colors = SliderDefaults.colors(thumbColor = Teal500, activeTrackColor = Teal500, inactiveTrackColor = Navy600),
+            )
+        }
+    }
 }
 
 @Composable
-private fun DeckButton(tile: DeckTile, modifier: Modifier, onClick: () -> Unit) {
+private fun DeckButton(tile: DeckTile, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
-        modifier.height(80.dp).clip(shape).background(Navy800)
-            .border(1.dp, if (tile.danger) Rose500.copy(alpha = 0.35f) else Navy600, shape)
-            .clickable(onClick = onClick).padding(8.dp),
+        modifier.height(92.dp).clip(shape)
+            .background(if (active) tile.color.copy(alpha = 0.25f) else Navy800)
+            .border(1.dp, if (active) tile.color else Navy600, shape)
+            .clickable(onClick = onClick)
+            .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(tile.icon, null, tint = tile.tint, modifier = Modifier.size(20.dp))
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(tile.color.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(tile.icon, null, tint = tile.color, modifier = Modifier.size(22.dp))
+        }
         Spacer(Modifier.height(6.dp))
-        Text(tile.label, color = Slate100, fontSize = 10.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
+        Text(tile.label, color = Slate200, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

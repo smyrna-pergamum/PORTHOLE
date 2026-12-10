@@ -1,6 +1,6 @@
 {
   "name": "porthole-desktop",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,16 +12,8 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-notification": "^2",
-    "@tauri-apps/plugin-shell": "^2",
-    "framer-motion": "^12",
     "react": "^19",
-    "react-dnd": "^16",
-    "react-dnd-html5-backend": "^16",
-    "react-dom": "^19",
-    "react-router-dom": "^7",
-    "recharts": "^2",
-    "zustand": "^5"
+    "react-dom": "^19"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

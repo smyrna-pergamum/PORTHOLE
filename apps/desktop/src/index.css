@@ -1,62 +1,95 @@
-/* ── Dark Neumorphism Token Sheet ────────────────────────────── */
 :root {
-  --neu-surface:      #1c2d3e;
-  --neu-shadow-dark:  #0e1a24;
-  --neu-shadow-light: #2d4a60;
-  --neu-accent:       #00c4b4;
-  --neu-accent-dim:   #007a73;
-  --neu-text-primary: #c8dce8;
-  --neu-text-second:  #7cb7c5;
-  --neu-text-dim:     #4a7a8f;
-  --neu-pressed:      #162433;
-
-  --radius-sm:  8px;
-  --radius-md:  14px;
-  --radius-lg:  22px;
-  --shadow-off: 6px;
-  --shadow-blur: 12px;
+  --navy-950: #050912;
+  --navy-900: #080e1a;
+  --navy-800: #0f1b2d;
+  --navy-700: #16263e;
+  --navy-600: #1e324f;
+  --teal-400: #6ee7b7;
+  --teal-500: #4fc3a1;
+  --cyan-400: #38bdf8;
+  --amber-400: #fbbf24;
+  --slate-100: #f1f5f9;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+  color: var(--slate-100);
+  background: var(--navy-900);
 }
 
-/* ── Reset ──────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--navy-900); user-select: none; }
+button { font: inherit; cursor: pointer; }
 
-body {
-  background: var(--neu-surface);
-  color: var(--neu-text-primary);
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
-  font-size: 13px;
-  line-height: 1.5;
-  user-select: none;
-  -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+.app { display: flex; flex-direction: column; gap: 14px; padding: 18px; min-height: 100vh; }
+.grow { flex: 1; min-width: 0; }
+.center { text-align: center; }
+.right { text-align: right; }
+.mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; }
+.muted { color: var(--slate-400); font-size: 12px; }
+.strong { font-weight: 600; font-size: 13px; }
+
+.header { display: flex; align-items: center; gap: 12px; }
+.header h1 { font-size: 16px; font-weight: 700; }
+.logo { flex: none; filter: drop-shadow(0 4px 10px rgb(45 212 191 / 0.25)); }
+.logo-sweep { transform-origin: 54px 54px; animation: sweep 3.2s linear infinite; }
+.logo-live .logo-sweep { animation-duration: 1.6s; }
+.logo-blip { transform-origin: 60.4px 41px; opacity: 0.35; }
+.logo-live .logo-blip { opacity: 1; animation: blip 1.6s ease-in-out infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@keyframes blip { 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .logo-sweep, .logo-blip { animation: none; } }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; color: var(--slate-400); background: var(--navy-800); border: 1px solid var(--navy-600);
+}
+.pill-ok { color: var(--teal-400); border-color: rgb(79 195 161 / 0.4); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--slate-500); flex: none; }
+.dot-live { background: var(--teal-500); box-shadow: 0 0 0 0 rgb(79 195 161 / 0.7); animation: pulse 1.8s infinite; }
+@keyframes pulse { to { box-shadow: 0 0 0 8px rgb(79 195 161 / 0); } }
+
+.card {
+  background: var(--navy-800); border: 1px solid var(--navy-600); border-radius: 16px;
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--slate-400); display: flex; justify-content: space-between;
 }
 
-/* ── Neumorphic helpers ─────────────────────────────────────── */
-.neu-raised {
-  background: var(--neu-surface);
-  box-shadow:
-    calc(-1 * var(--shadow-off)) calc(-1 * var(--shadow-off)) var(--shadow-blur) var(--neu-shadow-light),
-    var(--shadow-off) var(--shadow-off) var(--shadow-blur) var(--neu-shadow-dark);
-  border-radius: var(--radius-md);
+.segmented {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px;
+  background: var(--navy-900); border: 1px solid var(--navy-600); border-radius: 12px;
+}
+.segmented button {
+  border: 0; border-radius: 9px; padding: 7px 0; background: transparent; color: var(--slate-400);
+  font-size: 12px; font-weight: 500;
+}
+.segmented button.active { background: var(--teal-500); color: var(--navy-900); font-weight: 600; }
+.segmented button:disabled { cursor: progress; }
+
+.qr-area {
+  min-height: 260px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--navy-950); border: 1px solid rgb(79 195 161 / 0.35);
+}
+.qr { background: #fff; padding: 8px; border-radius: 12px; line-height: 0; }
+.qr svg { width: 232px; height: 232px; }
+
+.note { font-size: 12px; padding: 8px 10px; border-radius: 10px; }
+.note.ok { color: var(--teal-400); background: rgb(79 195 161 / 0.1); }
+.note.warn { color: var(--amber-400); background: rgb(251 191 36 / 0.1); }
+.hint { font-size: 11px; color: var(--slate-500); }
+.hint b { color: var(--teal-500); }
+
+.client {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+  background: var(--navy-900); border: 1px solid var(--navy-700);
+}
+.badge {
+  font-family: "Cascadia Mono", Consolas, monospace; font-size: 10px; color: var(--cyan-400);
+  background: rgb(56 189 248 / 0.15); padding: 1px 6px; border-radius: 6px;
 }
 
-.neu-pressed {
-  background: var(--neu-pressed);
-  box-shadow:
-    inset calc(-1 * var(--shadow-off)) calc(-1 * var(--shadow-off)) var(--shadow-blur) var(--neu-shadow-light),
-    inset var(--shadow-off) var(--shadow-off) var(--shadow-blur) var(--neu-shadow-dark);
-  border-radius: var(--radius-md);
-}
-
-.neu-flat {
-  background: var(--neu-surface);
-  box-shadow:
-    calc(-2px) calc(-2px) 4px var(--neu-shadow-light),
-    2px 2px 4px var(--neu-shadow-dark);
-  border-radius: var(--radius-md);
-}
-
-/* ── Scrollbar ──────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--neu-shadow-light); border-radius: 2px; }
+.footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+.link { background: none; border: 0; color: var(--slate-400); font-size: 12px; text-decoration: underline; }
+.link:hover { color: var(--teal-400); }

@@ -1,19 +1,28 @@
 package com.davidsakbulut.porthole.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.davidsakbulut.porthole.model.ProcessInfo
 import com.davidsakbulut.porthole.model.SystemSnapshot
 import com.davidsakbulut.porthole.ui.components.*
 import com.davidsakbulut.porthole.ui.theme.*
@@ -40,12 +49,13 @@ fun SystemHealthScreen(vm: AppViewModel) {
     val snap by vm.snapshot.collectAsState()
     val cpuHistory by vm.cpuHistory.collectAsState()
     val memHistory by vm.memHistory.collectAsState()
+    var target by remember { mutableStateOf<ProcessInfo?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("System Health", "Canlı telemetri · 1 s örnekleme") {
+        ScreenTitle("System Health", "Canlı telemetri · süreçleri buradan kapatın") {
             if (snap != null) Badge("LIVE", Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
             else Badge("OFFLINE", Slate400, Navy800, Navy600)
         }
@@ -59,13 +69,35 @@ fun SystemHealthScreen(vm: AppViewModel) {
                 )
             }
         } else {
-            HealthContent(s, cpuHistory, memHistory)
+            HealthContent(s, cpuHistory, memHistory, onKill = { target = it })
         }
+    }
+
+    target?.let { p ->
+        AlertDialog(
+            onDismissRequest = { target = null },
+            containerColor = Navy800,
+            title = { Text("${p.name} kapatılsın mı?", color = Color.White, fontSize = 16.sp) },
+            text = {
+                Text(
+                    "PID ${p.pid} sonlandırılacak. Kaydedilmemiş veriler kaybolabilir.",
+                    color = Slate300, fontSize = 13.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.killProcess(p.pid); target = null }) {
+                    Text("Kapat", color = Rose400, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { target = null }) { Text("Vazgeç", color = Slate300) }
+            },
+        )
     }
 }
 
 @Composable
-private fun HealthContent(s: SystemSnapshot, cpuHistory: List<Float>, memHistory: List<Float>) {
+private fun HealthContent(s: SystemSnapshot, cpuHistory: List<Float>, memHistory: List<Float>, onKill: (ProcessInfo) -> Unit) {
     val memPct = if (s.mem_total_mb > 0) s.mem_used_mb * 100f / s.mem_total_mb else 0f
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         MetricCard(
@@ -98,13 +130,25 @@ private fun HealthContent(s: SystemSnapshot, cpuHistory: List<Float>, memHistory
     }
 
     PCard(Modifier.fillMaxWidth(), padding = 12.dp) {
-        SectionLabel("Aktif Süreçler", trailing = "Top ${s.processes.size}")
-        Spacer(Modifier.height(8.dp))
+        SectionLabel("Aktif Süreçler", trailing = "CPU'ya göre ilk ${s.processes.size}")
+        Spacer(Modifier.height(6.dp))
         s.processes.forEachIndexed { i, p ->
             val color = when (i) { 0 -> Teal500; 1 -> Cyan400; else -> Slate400 }
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                MonoText(p.name, Slate200, 12.sp, modifier = Modifier.weight(1f))
-                MonoText(String.format(Locale.US, "%.1f%% CPU · %d MB", p.cpu, p.mem_mb), color, 11.sp)
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    MonoText(p.name, Slate200, 12.sp)
+                    MonoText(String.format(Locale.US, "PID %d · %.1f%% CPU · %d MB", p.pid, p.cpu, p.mem_mb), color, 10.sp)
+                }
+                val shape = RoundedCornerShape(8.dp)
+                Row(
+                    Modifier.clip(shape).background(Rose500.copy(alpha = 0.12f)).border(1.dp, Rose400.copy(alpha = 0.4f), shape)
+                        .clickable { onKill(p) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Close, null, tint = Rose400, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Kapat", color = Rose400, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

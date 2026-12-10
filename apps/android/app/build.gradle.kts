@@ -13,8 +13,8 @@ android {
         applicationId = "com.davidsakbulut.porthole"
         minSdk = 23
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
     }
 
     // Release signing comes from env (CI secrets). Without them the release APK is
@@ -67,6 +67,12 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     // WebSocket transport
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // QR pairing: CameraX preview + ZXing decoder
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

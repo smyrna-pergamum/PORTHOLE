@@ -35,6 +35,7 @@ pub fn mouse_move(dx: f32, dy: f32) {
 pub fn mouse_click(button: &str, double_click: bool) {
     let (down, up) = match button {
         "right" => (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP),
+        "middle" => (MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP),
         _ => (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP),
     };
     let clicks = if double_click { 2 } else { 1 };
@@ -118,61 +119,97 @@ pub fn key_press(key: &str) {
     ]);
 }
 
-pub fn button_action(action: &str) {
+/// Named shortcut buttons from the phone. Returns false for unknown actions.
+pub fn button_action(action: &str) -> bool {
     match action {
-        "media_play_pause" => key_press("media_play_pause"),
-        "media_next" => key_press("media_next"),
-        "media_prev" => key_press("media_prev"),
-        "vol_up" => key_press("vol_up"),
-        "vol_down" => key_press("vol_down"),
-        "vol_mute" => key_press("vol_mute"),
-        "screenshot" => {
-            // Win + Shift + S
-            send_combo(&[VK_LWIN.0, VK_SHIFT.0, 0x53]);
-        }
-        "lock_screen" => {
-            send_combo(&[VK_LWIN.0, 0x4C]);
-        }
-        "open_terminal" => {
-            send_combo(&[VK_LWIN.0, 0x52]); // Win+R — user can type wt
-        }
+        "media_play_pause" | "media_next" | "media_prev" => key_press(action),
+        // Win+PrtScn saves straight to Pictures\Screenshots.
+        "screenshot" => send_combo(&[VK_LWIN.0, VK_SNAPSHOT.0]),
+        "start_menu" => send_combo(&[VK_LWIN.0]),
+        "alt_tab" => send_combo(&[VK_MENU.0, VK_TAB.0]),
         "copy" => send_combo(&[VK_CONTROL.0, 0x43]),
         "paste" => send_combo(&[VK_CONTROL.0, 0x56]),
-        "alt_tab" => send_combo(&[VK_MENU.0, VK_TAB.0]),
         "show_desktop" => send_combo(&[VK_LWIN.0, 0x44]),
-        _ => {}
+        _ => return false,
+    }
+    true
+}
+
+/// Presses every key in order, then releases them in reverse — one
+/// on-screen-keyboard stroke such as `[Shift, A]` or `[Ctrl, Alt, Del]`.
+pub fn key_combo(vks: &[u16]) {
+    let vks: Vec<u16> = vks
+        .iter()
+        .copied()
+        .filter(|&v| v != 0 && v < 0xFF)
+        .take(6)
+        .collect();
+    send_combo(&vks);
+}
+
+/// Keys that need KEYEVENTF_EXTENDEDKEY to reach the right scan code.
+fn is_extended(vk: u16) -> bool {
+    matches!(
+        vk,
+        0x21..=0x28 | 0x2C | 0x2D | 0x2E | 0x5B | 0x5C | 0x5D | 0x6F | 0x90 | 0xA3 | 0xA5
+    )
+}
+
+/// Moves the cursor to an absolute desktop position and optionally clicks.
+pub fn pointer_abs(x: i32, y: i32, action: &str) {
+    unsafe {
+        let _ = windows::Win32::UI::WindowsAndMessaging::SetCursorPos(x, y);
+    }
+    let flags = match action {
+        "down" => vec![MOUSEEVENTF_LEFTDOWN],
+        "up" => vec![MOUSEEVENTF_LEFTUP],
+        "click" => vec![MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP],
+        "right_click" => vec![MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP],
+        _ => return,
+    };
+    let inputs: Vec<INPUT> = flags
+        .into_iter()
+        .map(|f| INPUT {
+            r#type: INPUT_MOUSE,
+            Anonymous: INPUT_0 {
+                mi: MOUSEINPUT {
+                    dwFlags: f,
+                    ..Default::default()
+                },
+            },
+        })
+        .collect();
+    send(&inputs);
+}
+
+fn key_input(vk: u16, up: bool) -> INPUT {
+    let mut flags = if up {
+        KEYEVENTF_KEYUP
+    } else {
+        KEYBD_EVENT_FLAGS(0)
+    };
+    if is_extended(vk) {
+        flags |= KEYEVENTF_EXTENDEDKEY;
+    }
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: VIRTUAL_KEY(vk),
+                dwFlags: flags,
+                ..Default::default()
+            },
+        },
     }
 }
 
 fn send_combo(vks: &[u16]) {
-    let downs: Vec<INPUT> = vks
+    let inputs: Vec<INPUT> = vks
         .iter()
-        .map(|&v| INPUT {
-            r#type: INPUT_KEYBOARD,
-            Anonymous: INPUT_0 {
-                ki: KEYBDINPUT {
-                    wVk: VIRTUAL_KEY(v),
-                    ..Default::default()
-                },
-            },
-        })
+        .map(|&v| key_input(v, false))
+        .chain(vks.iter().rev().map(|&v| key_input(v, true)))
         .collect();
-    let ups: Vec<INPUT> = vks
-        .iter()
-        .rev()
-        .map(|&v| INPUT {
-            r#type: INPUT_KEYBOARD,
-            Anonymous: INPUT_0 {
-                ki: KEYBDINPUT {
-                    wVk: VIRTUAL_KEY(v),
-                    dwFlags: KEYEVENTF_KEYUP,
-                    ..Default::default()
-                },
-            },
-        })
-        .collect();
-    send(&downs);
-    send(&ups);
+    send(&inputs);
 }
 
 fn key_to_vk(key: &str) -> u16 {

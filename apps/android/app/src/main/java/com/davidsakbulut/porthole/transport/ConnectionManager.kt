@@ -1,35 +1,45 @@
 package com.davidsakbulut.porthole.transport
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
 import android.os.SystemClock
+import com.davidsakbulut.porthole.model.DisplayInfo
 import com.davidsakbulut.porthole.model.InputEvent
+import com.davidsakbulut.porthole.model.Notice
 import com.davidsakbulut.porthole.model.NowPlaying
+import com.davidsakbulut.porthole.model.PcStatus
 import com.davidsakbulut.porthole.model.ServerMessage
 import com.davidsakbulut.porthole.model.SystemSnapshot
+import com.davidsakbulut.porthole.model.toDisplayInfo
+import com.davidsakbulut.porthole.model.toNotice
 import com.davidsakbulut.porthole.model.toNowPlaying
 import com.davidsakbulut.porthole.model.toSnapshot
+import com.davidsakbulut.porthole.model.toStatus
+import com.davidsakbulut.porthole.pairing.Pairing
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 
-enum class TransportKind(val label: String) { USB("USB"), WIFI("WI-FI"), BLUETOOTH("BT HID") }
-
 sealed class ConnState {
+    data object Unpaired : ConnState()
     data object Idle : ConnState()
-    data class Connecting(val via: TransportKind, val host: String) : ConnState()
-    data class Connected(val via: TransportKind, val host: String, val handshakeMs: Long) : ConnState()
-    data class Failed(val via: TransportKind, val reason: String) : ConnState()
+    data class Connecting(val pairing: Pairing) : ConnState()
+    data class Connected(val pairing: Pairing, val handshakeMs: Long) : ConnState()
+    data class Failed(val pairing: Pairing, val reason: String, val unauthorized: Boolean) : ConnState()
 }
-
-const val AGENT_PORT = 7437
 
 private val json = Json { ignoreUnknownKeys = true; isLenient = true; encodeDefaults = true }
 
-/** Owns the single WebSocket link to the desktop agent and exposes its data as flows. */
-class ConnectionManager {
+/** Owns the single WebSocket link to the PC agent and exposes its data as flows. */
+class ConnectionManager(private val bluetooth: BluetoothBridge) {
     private val transport = WsTransport()
 
-    private val _state = MutableStateFlow<ConnState>(ConnState.Idle)
+    private val _state = MutableStateFlow<ConnState>(ConnState.Unpaired)
     val state: StateFlow<ConnState> = _state.asStateFlow()
 
     private val _snapshots = MutableStateFlow<SystemSnapshot?>(null)
@@ -38,34 +48,56 @@ class ConnectionManager {
     private val _nowPlaying = MutableStateFlow<NowPlaying?>(null)
     val nowPlaying: StateFlow<NowPlaying?> = _nowPlaying.asStateFlow()
 
-    /** USB uses `adb reverse tcp:7437 tcp:7437`, so the agent appears on localhost. */
-    fun connectUsb() = connect(TransportKind.USB, "127.0.0.1")
+    private val _status = MutableStateFlow<PcStatus?>(null)
+    val status: StateFlow<PcStatus?> = _status.asStateFlow()
 
-    fun connectWifi(host: String) = connect(TransportKind.WIFI, host.trim())
+    private val _display = MutableStateFlow<DisplayInfo?>(null)
+    val display: StateFlow<DisplayInfo?> = _display.asStateFlow()
 
-    private fun connect(kind: TransportKind, host: String) {
-        val authority = if (host.contains(':')) host else "$host:$AGENT_PORT"
+    private val _frame = MutableStateFlow<Bitmap?>(null)
+    val frame: StateFlow<Bitmap?> = _frame.asStateFlow()
+
+    private val _notices = MutableSharedFlow<Notice>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val notices: SharedFlow<Notice> = _notices
+
+    fun connect(pairing: Pairing) {
         val started = SystemClock.elapsedRealtime()
-        _state.value = ConnState.Connecting(kind, host)
-        transport.connect("ws://$authority/ws", object : WsTransport.Listener {
+        _state.value = ConnState.Connecting(pairing)
+        val device = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
+        val bridgePort = if (pairing.isBluetooth) {
+            runCatching { bluetooth.start(pairing.host) }.getOrElse { e ->
+                _state.value = ConnState.Failed(pairing, e.message ?: "Bluetooth başlatılamadı", unauthorized = false)
+                return
+            }
+        } else {
+            bluetooth.stop()
+            null
+        }
+        transport.connect(pairing.socketUrl(device, bridgePort), object : WsTransport.Listener {
             override fun onOpen() {
-                _state.value = ConnState.Connected(kind, host, SystemClock.elapsedRealtime() - started)
+                _state.value = ConnState.Connected(pairing, SystemClock.elapsedRealtime() - started)
             }
 
             override fun onMessage(text: String) = handleMessage(text)
 
-            override fun onClosed(error: String?) {
-                _snapshots.value = null
-                _nowPlaying.value = null
-                _state.value = ConnState.Failed(kind, failureReason(kind, host, error))
+            override fun onBinary(bytes: ByteArray) {
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { _frame.value = it }
+            }
+
+            override fun onClosed(error: String?, httpCode: Int?) {
+                clearSession()
+                val unauthorized = httpCode == 401
+                _state.value = ConnState.Failed(pairing, failureReason(pairing, error, unauthorized), unauthorized)
             }
         })
     }
 
-    private fun failureReason(kind: TransportKind, host: String, error: String?): String = when {
-        kind == TransportKind.USB -> "USB bağlantısı yok — PC'de: adb reverse tcp:$AGENT_PORT tcp:$AGENT_PORT"
-        error == null -> "$host bağlantıyı kapattı"
-        else -> "$host erişilemiyor ($error)"
+    private fun failureReason(p: Pairing, error: String?, unauthorized: Boolean): String = when {
+        unauthorized -> "Eşleşme geçersiz — PC'deki QR kodu yeniden okutun"
+        p.isBluetooth -> bluetooth.lastError ?: "Bluetooth bağlantısı koptu"
+        p.isUsb -> "USB bağlantısı yok — PC ajanında USB'yi seçin ve kabloyu kontrol edin"
+        error == null -> "${p.name} bağlantıyı kapattı"
+        else -> "${p.name} erişilemiyor ($error)"
     }
 
     private fun handleMessage(raw: String) {
@@ -73,16 +105,30 @@ class ConnectionManager {
         when (msg.msg_type) {
             "snapshot" -> _snapshots.value = msg.toSnapshot()
             "now_playing" -> _nowPlaying.value = msg.toNowPlaying()
+            "status" -> _status.value = msg.toStatus()
+            "notice" -> _notices.tryEmit(msg.toNotice())
+            "display_info" -> {
+                _display.value = msg.toDisplayInfo()
+                if (!msg.active) _frame.value = null
+            }
         }
     }
 
     fun send(event: InputEvent): Boolean =
-        transport.send(json.encodeToString(InputEvent.serializer(), event))
+        _state.value is ConnState.Connected && transport.send(json.encodeToString(InputEvent.serializer(), event))
 
-    fun disconnect() {
-        transport.close()
-        _state.value = ConnState.Idle
+    private fun clearSession() {
         _snapshots.value = null
         _nowPlaying.value = null
+        _status.value = null
+        _display.value = null
+        _frame.value = null
+    }
+
+    fun disconnect(unpaired: Boolean = false) {
+        transport.close()
+        bluetooth.stop()
+        clearSession()
+        _state.value = if (unpaired) ConnState.Unpaired else ConnState.Idle
     }
 }

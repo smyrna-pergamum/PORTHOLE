@@ -1,4 +1,4 @@
-﻿[package]
+[package]
 name = "display"
 version.workspace = true
 edition.workspace = true
@@ -7,10 +7,9 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-tokio.workspace = true
-serde.workspace = true
 anyhow.workspace = true
-thiserror.workspace = true
-tracing.workspace = true
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+platform = { path = "../platform" }
 
-protocol = { path = "../protocol" }
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Graphics_Gdi"] }
