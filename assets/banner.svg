@@ -105,8 +105,9 @@
   <rect x="162" y="185" width="7" height="24" rx="2" fill="#00c4b4" opacity="0.60"/>
   <rect x="172" y="180" width="7" height="29" rx="2" fill="#00c4b4" opacity="0.50"/>
   <rect x="182" y="177" width="7" height="32" rx="2" fill="#00c4b4" opacity="0.35"/>
-  <rect x="215" y="224" width="11" height="7" rx="2" fill="none" stroke="#6a8fa6" stroke-width="1.5"/>
-  <rect x="203" y="230" width="35" height="3.5" rx="1.75" fill="none" stroke="#6a8fa6" stroke-width="1.5"/>
+  <!-- stand neck + base centred at monitor centre x=175 -->
+  <rect x="168" y="224" width="14" height="10" rx="2" fill="none" stroke="#6a8fa6" stroke-width="1.5"/>
+  <rect x="150" y="233" width="50" height="4"  rx="2"  fill="none" stroke="#6a8fa6" stroke-width="1.5"/>
 
   <!-- Phone -->
   <rect x="246" y="166" width="29" height="50" rx="6"
