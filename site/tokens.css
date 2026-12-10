@@ -12,7 +12,7 @@
   --color-ink: oklch(95% 0.01 230); --color-ink-2: oklch(84% 0.018 235); --color-muted: oklch(72% 0.022 240);
   --color-rule: oklch(33% 0.03 250);
   --color-accent: oklch(81% 0.13 178); --color-accent-ink: oklch(19% 0.03 252); --color-focus: oklch(80% 0.18 178);
-  --color-key: oklch(30% 0.034 252); --color-key-edge: oklch(38% 0.034 252);
+  --color-shade: oklch(6% 0.02 252); --color-key: oklch(30% 0.034 252); --color-key-edge: oklch(38% 0.034 252);
   --font-display: "Rethink Sans", ui-sans-serif, system-ui, sans-serif; --font-body: "Rethink Sans", ui-sans-serif, system-ui, sans-serif; --font-outlier: "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 16px; --radius-key: 8px; --radius-control: 12px;
   --text-hero: clamp(3rem, 6.4vw, 7rem); --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none; --shadow-tile: 0 18px 40px oklch(8% 0.02 252 / 0.45);

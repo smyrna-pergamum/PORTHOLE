@@ -28,7 +28,7 @@
 </header>
 
 <main id="top">
-  <section class="hero" data-trail aria-labelledby="hero-title">
+  <section class="hero" data-lens aria-labelledby="hero-title">
     <div class="container hero-grid">
       <div class="hero-text">
         <h1 id="hero-title">Telefonun, bilgisayarının bir parçası.</h1>
@@ -52,7 +52,9 @@
         </div>
       </div>
     </div>
-    <p class="container hint">İmleci gezdir: PORTHOLE’un düğmeleri peşinden gelir.</p>
+    <p class="container hint">İmleç bir lomboz: içinden telefonun gördüğü görünür. Hızlı gezdir.</p>
+    <div class="hero-reveal" aria-hidden="true"></div>
+    <div class="lens-ring" aria-hidden="true"></div>
   </section>
 
   <section id="ekran" class="band" aria-labelledby="ekran-title">
@@ -69,10 +71,15 @@
         </fieldset>
         <p class="mode-note" aria-live="polite" data-note>Telefon, PC ekranının aynısını gösterir.</p>
       </div>
-      <figure class="diagram" data-mode="duplicate" aria-label="Ekran modu diyagramı: PC monitörü ve telefon">
-        <div class="monitor"><span class="screen" data-pc>1</span><span class="stand"></span></div>
-        <div class="phone"><span class="screen" data-phone>1</span></div>
-        <figcaption>Genişlet ve yalnızca telefon için PC’de ikinci bir ekran ya da sanal ekran sürücüsü gerekir.</figcaption>
+      <figure class="diagram" data-mode="duplicate" aria-label="Ekran modu diyagramı: PC monitörü ve telefon, sürüklenebilir bir pencereyle">
+        <div class="monitor">
+          <div class="screen" data-pc><span class="snum">1</span><div class="win" data-win><span class="win-bar">Not Defteri</span><span class="win-body"></span></div></div>
+          <span class="stand"></span>
+        </div>
+        <div class="phone">
+          <div class="screen" data-phone><span class="snum">1</span><div class="win" data-win><span class="win-bar">Not Defteri</span><span class="win-body"></span></div></div>
+        </div>
+        <figcaption>Pencereyi sürükle. Genişlet ve yalnızca telefon için PC’de ikinci bir ekran ya da sanal ekran sürücüsü gerekir.</figcaption>
       </figure>
     </div>
   </section>
@@ -80,23 +87,27 @@
   <section id="kumanda" class="deck-section" aria-labelledby="kumanda-title">
     <div class="container">
       <h2 id="kumanda-title">Sekiz düğme, iki sürgü</h2>
-      <p class="section-lede">Kumanda ekranındaki her düğme PC’de tek bir işi yapar. Dene:</p>
+      <p class="section-lede">Her düğme PC’de bir iş yapar. Burada da bu sayfada yapar: dene.</p>
       <div class="deck">
         <div class="deck-grid" role="group" aria-label="Kumanda düğmeleri">
-          <button type="button" class="pad" data-say="Çalan medyayı duraklatır ya da sürdürür."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>Oynat / Duraklat</button>
-          <button type="button" class="pad" data-say="Sıradaki parçaya geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>Sonraki</button>
-          <button type="button" class="pad" data-say="Ana sesi kapatır, bir daha basınca açar." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" /></svg>Sessiz</button>
-          <button type="button" class="pad" data-say="Win+PrtSc: ekran görüntüsünü Resimler klasörüne kaydeder."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Ekran görüntüsü</button>
-          <button type="button" class="pad" data-say="Bilgisayarı kilitler; açmak için parolan gerekir."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kilitle</button>
-          <button type="button" class="pad" data-say="Hesap makinesini açar, açıksa kapatır." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 6h6v3H9zM9 12h1M14 12h1M9 16h1M14 16h1"/></svg>Hesap makinesi</button>
-          <button type="button" class="pad" data-say="Başlat menüsünü açar ya da kapatır."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Başlat</button>
-          <button type="button" class="pad" data-say="Alt+Tab: açık pencereler arasında geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v10H3zM8 18h13V8"/></svg>Alt+Tab</button>
+          <button type="button" class="pad" data-act="play" data-say="Çalan medyayı duraklatır ya da sürdürür." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>Oynat / Duraklat</button>
+          <button type="button" class="pad" data-act="next" data-say="Sıradaki parçaya geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>Sonraki</button>
+          <button type="button" class="pad" data-act="mute" data-say="Ana sesi kapatır, bir daha basınca açar." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" /></svg>Sessiz</button>
+          <button type="button" class="pad" data-act="shot" data-say="Win+PrtSc: ekran görüntüsünü Resimler klasörüne kaydeder."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Ekran görüntüsü</button>
+          <button type="button" class="pad" data-act="lock" data-say="Bilgisayarı kilitler; açmak için parolan gerekir."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kilitle</button>
+          <button type="button" class="pad" data-act="calc" data-say="Hesap makinesini açar, açıksa kapatır." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 6h6v3H9zM9 12h1M14 12h1M9 16h1M14 16h1"/></svg>Hesap makinesi</button>
+          <button type="button" class="pad" data-act="start" data-say="Başlat menüsünü açar ya da kapatır."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Başlat</button>
+          <button type="button" class="pad" data-act="alttab" data-say="Alt+Tab: açık pencereler arasında geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v10H3zM8 18h13V8"/></svg>Alt+Tab</button>
         </div>
         <div class="sliders">
+          <div class="np" aria-live="off">
+            <p class="np-title"><span data-np-title>Örnek parça 1</span><span class="np-state" data-np-state>Durdu</span></p>
+            <div class="np-bar"><span data-np-bar></span></div>
+          </div>
           <label class="slider">Ana ses <output class="num" for="vol">%56</output>
             <input id="vol" type="range" min="0" max="100" value="56" data-out></label>
-          <label class="slider">Ekran parlaklığı <output class="num" for="bri">%80</output>
-            <input id="bri" type="range" min="0" max="100" value="80" data-out></label>
+          <label class="slider">Ekran parlaklığı <output class="num" for="bri">%100</output>
+            <input id="bri" type="range" min="10" max="100" value="100" data-out data-dim></label>
           <p class="deck-say" role="status" data-say-out>Bir düğmeye bas, PC’de ne olacağını gör.</p>
         </div>
       </div>
@@ -124,7 +135,7 @@
     <div class="container connect-grid">
       <figure class="shot">
         <img src="img/pc-agent.png" width="436" height="699" alt="PORTHOLE Agent penceresi: bağlantı türü seçimi, eşleşme QR kodu ve bağlı iki telefon">
-        <figcaption>PC’deki ajan yalnızca QR kodu ve bağlı cihazları gösterir; küçültünce sistem tepsisine iner. QR ve adresler bulanıklaştırıldı.</figcaption>
+        <figcaption>PC’deki ajan yalnızca QR kodu ve bağlı cihazları gösterir; küçültünce sistem tepsisine iner. Görüntüdeki QR bu sitenin adresini taşır; IP adresleri bulanıklaştırıldı.</figcaption>
       </figure>
       <div class="connect-text">
         <h2 id="baglanti-title">QR’ı okut, bağlan</h2>
@@ -157,7 +168,7 @@
   <section id="indir" class="get" data-trail aria-labelledby="indir-title">
     <div class="container">
       <div class="get-grid">
-      <img class="get-icon" src="img/icon-512.png" width="512" height="512" alt="PORTHOLE uygulama simgesi">
+      <figure class="site-qr"><svg class="qr-svg" viewBox="0 0 33 33" role="img" aria-label="Bu sitenin adresi: smyrna-pergamum.github.io/PORTHOLE" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM23 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM32 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM14 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM31 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM7 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM22 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM22 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM1 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM26 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM11 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1z"/></svg><figcaption>Telefonla okut, bu sayfa açılsın; APK’yı oradan indir.</figcaption></figure>
       <div>
       <h2 id="indir-title">İki dosya, bir QR kod</h2>
       <ul class="downloads">
@@ -192,6 +203,30 @@
   <div class="tcard"><p class="tc-label">İşlemci</p><p class="tc-figure num">%23</p><div class="tc-bar"><span style="--v:.23"></span></div></div>
   <div class="tcard"><p class="tc-label">Kumanda</p><p class="tc-title">Bilgisayarı kilitle</p></div>
 </template>
-<script src="site.js" defer></script>
+<div class="dim" aria-hidden="true"></div>
+<div class="flash" aria-hidden="true"></div>
+<div class="lock" role="dialog" aria-modal="true" aria-label="Kilit ekranı" hidden>
+  <p class="lock-time num" data-clock></p>
+  <p class="lock-date" data-date></p>
+  <button type="button" class="btn btn-primary" data-unlock>Kilidi aç</button>
+</div>
+<div class="switcher" role="dialog" aria-label="Alt+Tab: bölümler arasında geç" hidden>
+  <ul data-switch></ul>
+</div>
+<nav class="startmenu" aria-label="Başlat menüsü" hidden>
+  <p class="start-title">Bu sayfada</p>
+  <a href="#top">Giriş</a><a href="#ekran">Ekran modları</a><a href="#kumanda">Kumanda</a><a href="#klavye">Ekran klavyesi</a><a href="#baglanti">Bağlantı</a><a href="#coklu">Birden çok telefon</a><a href="#indir">İndir</a>
+</nav>
+<div class="calc" role="dialog" aria-label="Hesap makinesi" hidden>
+  <div class="calc-head"><span>Hesap makinesi</span><button type="button" class="calc-close" data-calc-close aria-label="Hesap makinesini kapat">×</button></div>
+  <output class="calc-out num" data-calc-out>0</output>
+  <div class="calc-keys">
+    <button type="button" data-c="7">7</button><button type="button" data-c="8">8</button><button type="button" data-c="9">9</button><button type="button" data-c="÷" class="op">÷</button>
+    <button type="button" data-c="4">4</button><button type="button" data-c="5">5</button><button type="button" data-c="6">6</button><button type="button" data-c="×" class="op">×</button>
+    <button type="button" data-c="1">1</button><button type="button" data-c="2">2</button><button type="button" data-c="3">3</button><button type="button" data-c="−" class="op">−</button>
+    <button type="button" data-c="C">C</button><button type="button" data-c="0">0</button><button type="button" data-c="=" class="eq">=</button><button type="button" data-c="+" class="op">+</button>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
