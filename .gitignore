@@ -1,0 +1,49 @@
+# Rust
+target/
+Cargo.lock
+*.pdb
+
+# Node
+node_modules/
+dist/
+.vite/
+.parcel-cache/
+
+# Android
+*.iml
+.gradle/
+local.properties
+.idea/
+*.keystore
+*.jks
+build/
+app/build/
+
+# Windows native
+*.obj
+*.lib
+*.dll
+*.exp
+*.pdb
+x64/
+x86/
+Debug/
+Release/
+
+# General
+.DS_Store
+Thumbs.db
+.env
+.env.local
+*.log
+*.tmp
+*.swp
+
+# Tauri
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/WixTools/
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal

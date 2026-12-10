@@ -1,0 +1,29 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1f2d"/>
+      <stop offset="100%" stop-color="#1a3a52"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00c4b4"/>
+      <stop offset="100%" stop-color="#1e88e5"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)"/>
+  <!-- Main monitor -->
+  <rect x="10" y="22" width="80" height="58" rx="6" fill="#0a1929" stroke="url(#accent)" stroke-width="3"/>
+  <rect x="14" y="26" width="72" height="46" rx="3" fill="#0d2a3f"/>
+  <!-- Extend arrow -->
+  <line x1="90" y1="51" x2="104" y2="51" stroke="#00c4b4" stroke-width="2.5" stroke-dasharray="4,2"/>
+  <polygon points="104,46 114,51 104,56" fill="#00c4b4"/>
+  <!-- Second (smaller) monitor -->
+  <rect x="100" y="34" width="22" height="34" rx="4" fill="#0a1929" stroke="#00c4b4" stroke-width="2.5"/>
+  <rect x="103" y="37" width="16" height="24" rx="2" fill="#0d2a3f"/>
+  <!-- Monitor stands -->
+  <rect x="44" y="80" width="8" height="8" rx="1" fill="#0a1929" stroke="#00c4b4" stroke-width="1.5"/>
+  <rect x="34" y="87" width="28" height="4" rx="2" fill="#0a1929" stroke="#00c4b4" stroke-width="1.5"/>
+  <!-- Screen content (waveform) -->
+  <polyline points="18,52 24,44 30,56 36,40 42,56 48,46 54,52 60,48 66,54 72,42 80,52" fill="none" stroke="#00c4b4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  <!-- Label -->
+  <text x="64" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1" fill="#00c4b4">DISPLAY</text>
+</svg>

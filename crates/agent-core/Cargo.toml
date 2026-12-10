@@ -1,0 +1,27 @@
+[package]
+name = "agent-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+rusqlite.workspace = true
+
+protocol = { path = "../protocol" }
+transport = { path = "../transport" }
+security = { path = "../security" }
+display = { path = "../display" }
+input = { path = "../input" }
+monitoring = { path = "../monitoring" }
+media = { path = "../media" }
+automation = { path = "../automation" }
+platform = { path = "../platform" }

@@ -1,0 +1,18 @@
+# PORTHOLE — Code Ownership
+
+# Default: all changes need review
+*                               @smyrna-pergamum
+
+# Display driver and native Windows code: extra scrutiny
+native/windows/**               @smyrna-pergamum
+crates/display/**               @smyrna-pergamum
+
+# Protocol changes affect all components
+crates/protocol/**              @smyrna-pergamum
+
+# Security-sensitive paths
+crates/security/**              @smyrna-pergamum
+apps/android/app/src/main/java/com/januam/companion/security/  @smyrna-pergamum
+
+# CI/CD changes
+.github/**                      @smyrna-pergamum

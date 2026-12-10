@@ -1,0 +1,73 @@
+name: Bug Report
+description: Report a bug in PORTHOLE
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for reporting a bug! Please fill out the sections below."
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Affected Mode
+      options:
+        - Display
+        - System Health
+        - Remote Input
+        - Control Deck
+        - Developer
+        - Automation
+        - Connection / Transport
+        - Dashboard Builder
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection Type
+      options:
+        - USB
+        - Wi-Fi
+        - Bluetooth
+        - Not applicable
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      placeholder: "What went wrong?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        - PORTHOLE version:
+        - Desktop OS: Windows 11 / Ubuntu 24.04 / macOS 15
+        - Android version:
+        - Android device:
+        - GPU:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Paste relevant log output (agent.log or Android logcat)"
+      render: shell

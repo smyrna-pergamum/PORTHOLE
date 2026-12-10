@@ -1,0 +1,45 @@
+{
+  "app_name": "PORTHOLE",
+  "modes": {
+    "display": "Ekran",
+    "system_health": "Sistem Sağlığı",
+    "remote_input": "Uzaktan Giriş",
+    "control_deck": "Kontrol Paneli",
+    "developer": "Geliştirici",
+    "automation": "Otomasyon"
+  },
+  "connection": {
+    "usb": "USB ile Bağlan",
+    "wifi": "Wi-Fi ile Bağlan",
+    "bluetooth": "Bluetooth ile Bağlan",
+    "scan_qr": "QR Kodu Tara",
+    "connected": "Bağlandı",
+    "disconnected": "Bağlantı Kesildi",
+    "connecting": "Bağlanıyor...",
+    "pair": "Eşleştir"
+  },
+  "display": {
+    "extend": "Genişlet",
+    "mirror": "Yansıt",
+    "fps": "FPS",
+    "bitrate": "Bit Hızı",
+    "resolution": "Çözünürlük"
+  },
+  "monitoring": {
+    "cpu": "İşlemci",
+    "gpu": "Grafik İşlemci",
+    "ram": "Bellek",
+    "disk": "Disk",
+    "network": "Ağ",
+    "temperature": "Sıcaklık",
+    "fan_speed": "Fan Hızı",
+    "battery": "Pil"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "language": "Dil",
+    "theme": "Tema",
+    "startup": "Başlangıçta Çalıştır",
+    "notifications": "Bildirimler"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "system.memory",
+  "version": "1",
+  "name": "Memory",
+  "name_tr": "Bellek",
+  "name_de": "Arbeitsspeicher",
+  "category": "system",
+  "data_source": "monitoring.memory",
+  "refresh_ms": 2000,
+  "sizes": ["1x1", "2x1"],
+  "default_size": "1x1",
+  "variants": [
+    { "id": "bar",    "label": "Progress Bar" },
+    { "id": "donut",  "label": "Donut Chart" },
+    { "id": "text",   "label": "Text Only" }
+  ],
+  "config_schema": {
+    "show_swap":      { "type": "boolean", "default": false },
+    "unit":           { "type": "enum", "values": ["GB", "MB", "percent"], "default": "GB" },
+    "warn_threshold": { "type": "number", "default": 85 },
+    "crit_threshold": { "type": "number", "default": 95 }
+  }
+}

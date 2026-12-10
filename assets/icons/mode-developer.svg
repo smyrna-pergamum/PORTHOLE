@@ -1,0 +1,35 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1f2d"/>
+      <stop offset="100%" stop-color="#1a3a52"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)"/>
+  <!-- Terminal window -->
+  <rect x="12" y="22" width="104" height="78" rx="8" fill="#061217" stroke="#00c4b4" stroke-width="2.5"/>
+  <!-- Title bar -->
+  <rect x="12" y="22" width="104" height="18" rx="8" fill="#0d2a3f"/>
+  <rect x="12" y="30" width="104" height="10" fill="#0d2a3f"/>
+  <!-- Window buttons -->
+  <circle cx="26" cy="31" r="4" fill="#ff5f57"/>
+  <circle cx="40" cy="31" r="4" fill="#ffbd2e"/>
+  <circle cx="54" cy="31" r="4" fill="#28ca41"/>
+  <!-- Terminal title -->
+  <text x="88" y="35" text-anchor="middle" font-family="monospace" font-size="9" fill="#00c4b4" opacity="0.7">PORTHOLE DEV</text>
+  <!-- Terminal content -->
+  <text x="20" y="56" font-family="'Courier New', monospace" font-size="9" fill="#00c4b4">$ cargo build --release</text>
+  <text x="20" y="68" font-family="'Courier New', monospace" font-size="9" fill="#28ca41">   Compiling agent-core v0.1.0</text>
+  <text x="20" y="80" font-family="'Courier New', monospace" font-size="9" fill="#28ca41">   Finished in 2.4s</text>
+  <!-- Cursor -->
+  <rect x="20" y="84" width="6" height="9" rx="1" fill="#00c4b4" opacity="0.9">
+    <animate attributeName="opacity" values="0.9;0;0.9" dur="1s" repeatCount="indefinite"/>
+  </rect>
+  <!-- GitHub CI status dots -->
+  <circle cx="96" cy="68" r="5" fill="#28ca41"/>
+  <circle cx="108" cy="68" r="5" fill="#28ca41"/>
+  <circle cx="96" cy="80" r="5" fill="#ffbd2e"/>
+  <circle cx="108" cy="80" r="5" fill="#28ca41"/>
+  <!-- Label -->
+  <text x="64" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1" fill="#00c4b4">DEVELOPER</text>
+</svg>

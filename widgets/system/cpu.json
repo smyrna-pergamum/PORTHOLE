@@ -1,0 +1,23 @@
+{
+  "id": "system.cpu",
+  "version": "1",
+  "name": "CPU Usage",
+  "name_tr": "İşlemci Kullanımı",
+  "name_de": "CPU-Auslastung",
+  "category": "system",
+  "data_source": "monitoring.cpu",
+  "refresh_ms": 1000,
+  "sizes": ["1x1", "2x1", "2x2"],
+  "default_size": "2x1",
+  "variants": [
+    { "id": "gauge",   "label": "Gauge",    "preview": "circular gauge showing overall CPU %" },
+    { "id": "graph",   "label": "Graph",    "preview": "60-second sparkline" },
+    { "id": "per-core","label": "Per Core", "preview": "bar per logical core" }
+  ],
+  "config_schema": {
+    "show_frequency": { "type": "boolean", "default": true },
+    "show_model":     { "type": "boolean", "default": false },
+    "warn_threshold": { "type": "number",  "default": 80, "min": 0, "max": 100 },
+    "crit_threshold": { "type": "number",  "default": 95, "min": 0, "max": 100 }
+  }
+}

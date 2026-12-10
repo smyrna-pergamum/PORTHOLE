@@ -1,0 +1,35 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1f2d"/>
+      <stop offset="100%" stop-color="#1a3a52"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)"/>
+  <!-- Phone frame -->
+  <rect x="34" y="10" width="60" height="104" rx="10" fill="#0a1929" stroke="#00c4b4" stroke-width="3"/>
+  <!-- Phone screen -->
+  <rect x="38" y="22" width="52" height="84" rx="6" fill="#061217"/>
+  <!-- Notch -->
+  <rect x="52" y="10" width="24" height="6" rx="3" fill="#0a1929"/>
+  <!-- Home bar -->
+  <rect x="52" y="108" width="24" height="4" rx="2" fill="#00c4b4" opacity="0.5"/>
+  <!-- Dashboard widgets -->
+  <!-- Widget 1: CPU donut -->
+  <circle cx="54" cy="44" r="12" fill="none" stroke="#0d2a3f" stroke-width="4"/>
+  <circle cx="54" cy="44" r="12" fill="none" stroke="#00c4b4" stroke-width="4"
+    stroke-dasharray="45 30" stroke-dashoffset="23" transform="rotate(-90 54 44)"/>
+  <text x="54" y="47" text-anchor="middle" font-family="Arial" font-size="6" font-weight="700" fill="#00c4b4">72%</text>
+  <!-- Widget 2: RAM bar -->
+  <rect x="70" y="34" width="14" height="20" rx="3" fill="#0d2a3f" stroke="#1e88e5" stroke-width="1.5"/>
+  <rect x="71" y="40" width="12" height="13" rx="2" fill="#1e88e5" opacity="0.7"/>
+  <!-- Widget 3: Temp gauge -->
+  <rect x="38" y="62" width="52" height="14" rx="4" fill="#0d2a3f"/>
+  <rect x="40" y="64" width="30" height="10" rx="3" fill="#00c4b4" opacity="0.7"/>
+  <text x="84" y="72" text-anchor="middle" font-family="Arial" font-size="7" fill="#00c4b4">67°C</text>
+  <!-- Widget 4: Network sparkline -->
+  <rect x="38" y="82" width="52" height="20" rx="4" fill="#0d2a3f"/>
+  <polyline points="42,98 48,94 54,96 60,88 66,92 72,86 78,90 84,84" fill="none" stroke="#1e88e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Label -->
+  <text x="64" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1" fill="#00c4b4">DASHBOARD</text>
+</svg>

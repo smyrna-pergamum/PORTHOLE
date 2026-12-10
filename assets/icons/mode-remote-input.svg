@@ -1,0 +1,33 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1f2d"/>
+      <stop offset="100%" stop-color="#1a3a52"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)"/>
+  <!-- Touchpad body -->
+  <rect x="22" y="28" width="84" height="62" rx="10" fill="#0a1929" stroke="#00c4b4" stroke-width="3"/>
+  <!-- Touchpad surface -->
+  <rect x="28" y="34" width="72" height="44" rx="6" fill="#0d2a3f"/>
+  <!-- Divider line (left/right click) -->
+  <line x1="64" y1="78" x2="64" y2="90" stroke="#00c4b4" stroke-width="2" opacity="0.6"/>
+  <!-- Left click zone -->
+  <rect x="22" y="78" width="42" height="12" rx="0" fill="#1e88e5" opacity="0.3"/>
+  <rect x="22" y="78" width="42" height="12" rx="0" fill="none" stroke="#1e88e5" stroke-width="1.5" opacity="0.5"/>
+  <!-- Right click zone -->
+  <rect x="64" y="78" width="42" height="12" rx="0" fill="#00c4b4" opacity="0.1"/>
+  <rect x="64" y="78" width="42" height="12" rx="0" fill="none" stroke="#00c4b4" stroke-width="1.5" opacity="0.4"/>
+  <!-- Two-finger touch indicator -->
+  <circle cx="52" cy="52" r="7" fill="none" stroke="#00c4b4" stroke-width="2.5"/>
+  <circle cx="76" cy="50" r="7" fill="none" stroke="#00c4b4" stroke-width="2.5"/>
+  <!-- Scroll gesture arrows -->
+  <line x1="64" y1="62" x2="64" y2="70" stroke="#1e88e5" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="60,70 64,76 68,70" fill="#1e88e5"/>
+  <!-- Bluetooth / connection dots -->
+  <circle cx="34" cy="108" r="4" fill="#00c4b4"/>
+  <circle cx="46" cy="108" r="4" fill="#00c4b4" opacity="0.6"/>
+  <circle cx="58" cy="108" r="4" fill="#00c4b4" opacity="0.3"/>
+  <!-- Label -->
+  <text x="64" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="1" fill="#00c4b4">REMOTE INPUT</text>
+</svg>

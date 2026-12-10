@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PORTHOLE</string>
+    <string name="mode_display">Display</string>
+    <string name="mode_system_health">System Health</string>
+    <string name="mode_remote_input">Remote Input</string>
+    <string name="mode_control_deck">Control Deck</string>
+    <string name="mode_developer">Developer</string>
+    <string name="mode_automation">Automation</string>
+    <string name="connect_via_usb">USB ile Bağlan</string>
+    <string name="connect_via_wifi">Wi-Fi ile Bağlan</string>
+    <string name="connect_via_bluetooth">Bluetooth ile Bağlan</string>
+    <string name="scan_qr">QR Kodu Tara</string>
+    <string name="disconnect">Bağlantıyı Kes</string>
+    <string name="settings">Ayarlar</string>
+</resources>

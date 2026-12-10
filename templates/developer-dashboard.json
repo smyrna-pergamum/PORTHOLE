@@ -1,0 +1,18 @@
+{
+  "id": "template.developer",
+  "version": "1",
+  "name": "Developer Dashboard",
+  "name_tr": "Geliştirici Paneli",
+  "name_de": "Entwickler-Dashboard",
+  "description": "AI coding session + system health + GitHub CI status",
+  "orientation": "portrait",
+  "pages": 1,
+  "widgets": [
+    { "widget": "system.cpu",        "x": 0, "y": 0, "w": 2, "h": 1, "variant": "graph" },
+    { "widget": "system.memory",     "x": 2, "y": 0, "w": 1, "h": 1, "variant": "donut" },
+    { "widget": "system.gpu",        "x": 3, "y": 0, "w": 1, "h": 1, "variant": "gauge" },
+    { "widget": "developer.ai-usage","x": 0, "y": 1, "w": 2, "h": 2 },
+    { "widget": "developer.github-ci","x": 2, "y": 1, "w": 2, "h": 2 },
+    { "widget": "system.network",    "x": 0, "y": 3, "w": 4, "h": 1, "variant": "sparkline" }
+  ]
+}

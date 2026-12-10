@@ -1,0 +1,45 @@
+{
+  "app_name": "PORTHOLE",
+  "modes": {
+    "display": "Bildschirm",
+    "system_health": "Systemzustand",
+    "remote_input": "Fernsteuerung",
+    "control_deck": "Steuerpult",
+    "developer": "Entwickler",
+    "automation": "Automatisierung"
+  },
+  "connection": {
+    "usb": "Per USB verbinden",
+    "wifi": "Per WLAN verbinden",
+    "bluetooth": "Per Bluetooth verbinden",
+    "scan_qr": "QR-Code scannen",
+    "connected": "Verbunden",
+    "disconnected": "Getrennt",
+    "connecting": "Verbinde...",
+    "pair": "Koppeln"
+  },
+  "display": {
+    "extend": "Erweitern",
+    "mirror": "Spiegeln",
+    "fps": "FPS",
+    "bitrate": "Bitrate",
+    "resolution": "Auflösung"
+  },
+  "monitoring": {
+    "cpu": "CPU",
+    "gpu": "GPU",
+    "ram": "Arbeitsspeicher",
+    "disk": "Festplatte",
+    "network": "Netzwerk",
+    "temperature": "Temperatur",
+    "fan_speed": "Lüftergeschwindigkeit",
+    "battery": "Akku"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "language": "Sprache",
+    "theme": "Design",
+    "startup": "Beim Start ausführen",
+    "notifications": "Benachrichtigungen"
+  }
+}

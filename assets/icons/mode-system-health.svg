@@ -1,0 +1,45 @@
+<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1f2d"/>
+      <stop offset="100%" stop-color="#1a3a52"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)"/>
+  <!-- CPU chip -->
+  <rect x="34" y="34" width="60" height="60" rx="6" fill="#0a1929" stroke="#00c4b4" stroke-width="2.5"/>
+  <rect x="42" y="42" width="44" height="44" rx="3" fill="#0d2a3f"/>
+  <!-- CPU grid -->
+  <line x1="55" y1="42" x2="55" y2="86" stroke="#00c4b4" stroke-width="1" opacity="0.4"/>
+  <line x1="64" y1="42" x2="64" y2="86" stroke="#00c4b4" stroke-width="1" opacity="0.4"/>
+  <line x1="73" y1="42" x2="73" y2="86" stroke="#00c4b4" stroke-width="1" opacity="0.4"/>
+  <line x1="42" y1="55" x2="86" y2="55" stroke="#00c4b4" stroke-width="1" opacity="0.4"/>
+  <line x1="42" y1="64" x2="86" y2="64" stroke="#00c4b4" stroke-width="1" opacity="0.4"/>
+  <line x1="42" y1="73" x2="86" y2="73" stroke="#00c4b4" stroke-width="1" opacity="0.4"/>
+  <!-- CPU center glow -->
+  <rect x="51" y="51" width="26" height="26" rx="2" fill="#1e88e5" opacity="0.3"/>
+  <!-- CPU pins left -->
+  <line x1="34" y1="45" x2="26" y2="45" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="34" y1="55" x2="26" y2="55" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="34" y1="65" x2="26" y2="65" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="34" y1="75" x2="26" y2="75" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <!-- CPU pins right -->
+  <line x1="94" y1="45" x2="102" y2="45" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="94" y1="55" x2="102" y2="55" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="94" y1="65" x2="102" y2="65" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="94" y1="75" x2="102" y2="75" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <!-- CPU pins top -->
+  <line x1="45" y1="34" x2="45" y2="26" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="55" y1="34" x2="55" y2="26" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="65" y1="34" x2="65" y2="26" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="75" y1="34" x2="75" y2="26" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <!-- CPU pins bottom -->
+  <line x1="45" y1="94" x2="45" y2="102" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="55" y1="94" x2="55" y2="102" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="65" y1="94" x2="65" y2="102" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <line x1="75" y1="94" x2="75" y2="102" stroke="#00c4b4" stroke-width="2" stroke-linecap="round"/>
+  <!-- Activity pulse in center -->
+  <polyline points="51,64 55,58 59,70 63,54 67,70 71,60 75,64 77,64" fill="none" stroke="#00c4b4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Label -->
+  <text x="64" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="600" letter-spacing="1" fill="#00c4b4">SYSTEM HEALTH</text>
+</svg>
