@@ -1,4 +1,4 @@
-use sysinfo::{System, Disks, Networks};
+use sysinfo::System;
 use tokio::sync::watch;
 use anyhow::Result;
 use tracing::debug;

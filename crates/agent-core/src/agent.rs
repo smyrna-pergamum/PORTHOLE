@@ -7,7 +7,7 @@ use axum::{
     response::IntoResponse,
     routing::get,
 };
-use monitoring::{Snapshot, SystemMonitor};
+use monitoring::SystemMonitor;
 use std::sync::Arc;
 use tokio::{net::TcpListener, time::{interval, Duration}};
 use tracing::{info, warn, debug};

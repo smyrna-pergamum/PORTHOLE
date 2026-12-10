@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Sidebar } from "./components/Sidebar";
 import { useStore } from "./store/useStore";
@@ -30,7 +30,7 @@ export default function App() {
     });
   }, []);
 
-  const screens: Record<string, { title: string; el: JSX.Element }> = {
+  const screens: Record<string, { title: string; el: React.ReactElement }> = {
     "display":       { title: "Display",       el: <DisplayScreen /> },
     "system-health": { title: "System Health", el: <SystemHealthScreen /> },
     "remote-input":  { title: "Remote Input",  el: <RemoteInputScreen /> },

@@ -26,7 +26,7 @@
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
     },
     "trayIcon": {
-      "iconPath": "../../../assets/icons/app-icon.png",
+      "iconPath": "icons/icon.png",
       "iconAsTemplate": true,
       "menuOnLeftClick": false,
       "tooltip": "PORTHOLE"
@@ -36,10 +36,10 @@
     "active": true,
     "targets": "all",
     "icon": [
-      "../../../assets/icons/app-icon.png"
-    ],
-    "resources": {
-      "../../../assets/": "assets/"
-    }
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
   }
 }
