@@ -1,10 +1,7 @@
 package com.januam.companion.transport
 
-import android.content.Context
-import com.januam.companion.model.InputEvent
-import com.januam.companion.model.SystemSnapshot
+import com.januam.companion.model.*
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -30,9 +27,11 @@ class ConnectionManager(private val scope: CoroutineScope) {
     private val _snapshots = MutableStateFlow<SystemSnapshot?>(null)
     val snapshots: StateFlow<SystemSnapshot?> = _snapshots.asStateFlow()
 
-    fun connectUsb() = connect(TransportKind.USB, "ws://127.0.0.1:7437/ws")
+    private val _nowPlaying = MutableStateFlow<NowPlaying?>(null)
+    val nowPlaying: StateFlow<NowPlaying?> = _nowPlaying.asStateFlow()
 
-    fun connectWifi(host: String) = connect(TransportKind.WIFI, "ws://$host:7437/ws")
+    fun connectUsb()               = connect(TransportKind.USB,  "ws://127.0.0.1:7437/ws")
+    fun connectWifi(host: String)  = connect(TransportKind.WIFI, "ws://$host:7437/ws")
 
     private fun connect(kind: TransportKind, url: String) {
         _state.value = ConnState.Connecting(kind)
@@ -40,7 +39,7 @@ class ConnectionManager(private val scope: CoroutineScope) {
         transport.connect(url) { ok ->
             if (ok) {
                 _state.value = ConnState.Connected(kind, url)
-                scope.launch { collectSnapshots() }
+                scope.launch { collectMessages() }
             } else {
                 _state.value = ConnState.Failed(
                     if (kind == TransportKind.USB)
@@ -51,10 +50,15 @@ class ConnectionManager(private val scope: CoroutineScope) {
         }
     }
 
-    private suspend fun collectSnapshots() {
+    private suspend fun collectMessages() {
         transport.incoming.collect { raw ->
-            runCatching { json.decodeFromString<SystemSnapshot>(raw) }
-                .onSuccess { _snapshots.value = it }
+            runCatching { json.decodeFromString<ServerMessage>(raw) }
+                .onSuccess { msg ->
+                    when (msg.msg_type) {
+                        "snapshot"    -> _snapshots.value = msg.toSnapshot()
+                        "now_playing" -> _nowPlaying.value = msg.toNowPlaying()
+                    }
+                }
         }
     }
 
@@ -64,7 +68,8 @@ class ConnectionManager(private val scope: CoroutineScope) {
 
     fun disconnect() {
         transport.close()
-        _state.value = ConnState.Idle
-        _snapshots.value = null
+        _state.value  = ConnState.Idle
+        _snapshots.value   = null
+        _nowPlaying.value  = null
     }
 }

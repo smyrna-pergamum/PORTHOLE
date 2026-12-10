@@ -8,11 +8,14 @@ license.workspace = true
 [dependencies]
 tokio.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 anyhow.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 rustls.workspace = true
 quinn.workspace = true
+mdns-sd = "0.11"
+hostname = "0.4"
 
 protocol = { path = "../protocol" }
 security = { path = "../security" }
