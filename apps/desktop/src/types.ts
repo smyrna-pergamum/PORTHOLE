@@ -1,5 +1,5 @@
 export interface SystemSnapshot {
-  type: "snapshot";
+  msg_type: "snapshot";
   cpu_usage: number;
   cpu_per_core: number[];
   mem_used_mb: number;

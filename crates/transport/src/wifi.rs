@@ -7,7 +7,7 @@ use mdns_sd::{ServiceDaemon, ServiceInfo};
 use tracing::{info, warn};
 
 const SERVICE_TYPE: &str = "_porthole._tcp.local.";
-const SERVICE_NAME: &str = "PORTHOLE-Agent";
+const SERVICE_NAME: &str = "PORTHOLE";
 
 pub struct MdnsHandle {
     daemon: Option<ServiceDaemon>,
@@ -17,19 +17,22 @@ pub struct MdnsHandle {
 impl MdnsHandle {
     /// A no-op handle used when mDNS fails to start (non-fatal).
     pub fn noop() -> Self {
-        Self { daemon: None, fullname: String::new() }
+        Self {
+            daemon: None,
+            fullname: String::new(),
+        }
     }
 }
 
 impl Drop for MdnsHandle {
     fn drop(&mut self) {
-        if let Some(d) = &self.daemon {
-            if !self.fullname.is_empty() {
-                if let Err(e) = d.unregister(&self.fullname) {
-                    warn!("mDNS unregister failed: {e}");
-                }
-                info!("mDNS: stopped advertising {}", self.fullname);
+        if let Some(d) = &self.daemon
+            && !self.fullname.is_empty()
+        {
+            if let Err(e) = d.unregister(&self.fullname) {
+                warn!("mDNS unregister failed: {e}");
             }
+            info!("mDNS: stopped advertising {}", self.fullname);
         }
     }
 }
@@ -40,21 +43,28 @@ pub fn advertise_mdns(port: u16) -> Result<MdnsHandle> {
     let daemon = ServiceDaemon::new()?;
 
     let hostname = hostname_or_fallback();
-    let fullname = format!("{SERVICE_NAME}.{SERVICE_TYPE}");
+    // Instance name carries the host name so several PCs can coexist on a LAN.
+    let instance = format!("{SERVICE_NAME}-{hostname}");
+    let fullname = format!("{instance}.{SERVICE_TYPE}");
 
     let service = ServiceInfo::new(
         SERVICE_TYPE,
-        SERVICE_NAME,
+        &instance,
         &format!("{hostname}.local."),
-        "",   // IP resolved automatically
+        "", // IP resolved automatically
         port,
         None, // no extra TXT properties
-    )?;
+    )?
+    // Without this the record carries no A/AAAA addresses and clients cannot connect.
+    .enable_addr_auto();
 
     daemon.register(service)?;
     info!("mDNS: advertising {fullname} on port {port}");
 
-    Ok(MdnsHandle { daemon: Some(daemon), fullname })
+    Ok(MdnsHandle {
+        daemon: Some(daemon),
+        fullname,
+    })
 }
 
 /// Parse a QR-code payload `porthole://pair/{uuid}@{host}:{port}` → (host, port).

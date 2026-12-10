@@ -4,7 +4,7 @@
 // Actions: webhook POST, desktop notification, button remap.
 
 use serde::{Deserialize, Serialize};
-use tracing::{debug, info, warn};
+use tracing::{debug, info};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Rule {
@@ -85,7 +85,7 @@ impl RuleEngine {
                     used_pct as f32 > *percent
                 }
                 Trigger::Schedule { every_secs } => {
-                    *every_secs > 0 && self.tick % every_secs == 0
+                    *every_secs > 0 && self.tick.is_multiple_of(*every_secs)
                 }
             };
 

@@ -25,7 +25,8 @@ export default function App() {
 
   useEffect(() => {
     // Start the Rust agent in the background on app launch.
-    invoke("start_agent", { config: { listen_port: 7437 } }).catch(() => {
+    invoke("start_agent", { config: { listen_port: 7437 } }).catch((err) => {
+      console.warn("start_agent failed:", err);
       // Agent may already be running (e.g. launched externally); ignore error.
     });
   }, []);

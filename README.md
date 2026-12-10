@@ -205,4 +205,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md). Branch strategy: `main`, `feature/*`, `
 
 ## License
 
-[MIT](LICENSE) © 2026 Januam
+[MIT](LICENSE) © 2026 davidsakbulut

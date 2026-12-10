@@ -54,12 +54,11 @@ impl Agent {
         });
 
         // ── mDNS advertisement ────────────────────────────────────────────
-        let _mdns = transport::wifi::advertise_mdns(self.config.listen_port)
-            .unwrap_or_else(|e| {
-                warn!("mDNS start failed (non-fatal): {e}");
-                // Return a no-op handle
-                transport::wifi::MdnsHandle::noop()
-            });
+        let _mdns = transport::wifi::advertise_mdns(self.config.listen_port).unwrap_or_else(|e| {
+            warn!("mDNS start failed (non-fatal): {e}");
+            // Return a no-op handle
+            transport::wifi::MdnsHandle::noop()
+        });
 
         // ── HTTP + WebSocket server ───────────────────────────────────────
         let app = Router::new()
@@ -102,15 +101,13 @@ async fn handle_socket(mut socket: WebSocket, state: Arc<AppState>) {
         tokio::select! {
             Ok(snap) = snap_rx.recv() => {
                 let msg = ServerMessage::Snapshot(&snap);
-                if let Ok(json) = serde_json::to_string(&msg) {
-                    if socket.send(Message::Text(json.into())).await.is_err() { break; }
-                }
+                if let Ok(json) = serde_json::to_string(&msg)
+                    && socket.send(Message::Text(json.into())).await.is_err() { break; }
             }
             Ok(np) = media_rx.recv() => {
                 let msg = ServerMessage::NowPlaying(&np);
-                if let Ok(json) = serde_json::to_string(&msg) {
-                    if socket.send(Message::Text(json.into())).await.is_err() { break; }
-                }
+                if let Ok(json) = serde_json::to_string(&msg)
+                    && socket.send(Message::Text(json.into())).await.is_err() { break; }
             }
             Some(msg) = socket.recv() => {
                 match msg {
@@ -138,20 +135,28 @@ fn handle_input(json: &str) {
         key: Option<String>,
         id: Option<String>,
         action: Option<String>,
+        text: Option<String>,
     }
 
-    let Ok(ev) = serde_json::from_str::<Event>(json) else { return; };
+    let Ok(ev) = serde_json::from_str::<Event>(json) else {
+        return;
+    };
 
     match ev.kind.as_str() {
-        "mouse_move"   => input::mouse_move(ev.x.unwrap_or(0.0), ev.y.unwrap_or(0.0)),
-        "mouse_click"  => input::mouse_click(
+        "mouse_move" => input::mouse_move(ev.x.unwrap_or(0.0), ev.y.unwrap_or(0.0)),
+        "mouse_click" => input::mouse_click(
             ev.button.as_deref().unwrap_or("left"),
             ev.double_click.unwrap_or(false),
         ),
         "mouse_scroll" => input::mouse_scroll(ev.delta_x.unwrap_or(0.0), ev.delta_y.unwrap_or(0.0)),
-        "key_press"    => input::key_press(ev.key.as_deref().unwrap_or("")),
+        "key_press" => input::key_press(ev.key.as_deref().unwrap_or("")),
+        "type_text" => input::type_text(ev.text.as_deref().unwrap_or("")),
         "button_press" => {
-            debug!("Button {} → {}", ev.id.as_deref().unwrap_or("?"), ev.action.as_deref().unwrap_or("?"));
+            debug!(
+                "Button {} → {}",
+                ev.id.as_deref().unwrap_or("?"),
+                ev.action.as_deref().unwrap_or("?")
+            );
             input::button_action(ev.action.as_deref().unwrap_or(""));
         }
         other => debug!("Unknown event type: {other}"),

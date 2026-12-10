@@ -5,7 +5,8 @@ on:
     branches: [main, "feature/**", "fix/**"]
     paths:
       - "apps/desktop/src/**"
-      - "apps/dashboard-editor/**"
+      - "apps/desktop/package*.json"
+      - "apps/desktop/eslint.config.js"
       - ".github/workflows/ci-frontend.yml"
   pull_request:
     branches: [main]
@@ -27,21 +28,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm run build
-
-  dashboard-editor:
-    name: Dashboard Editor
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/dashboard-editor
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: "npm"
-          cache-dependency-path: apps/dashboard-editor/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
       - run: npm run build

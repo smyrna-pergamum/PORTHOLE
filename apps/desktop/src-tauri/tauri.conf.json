@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "PORTHOLE",
-  "version": "0.1.0",
-  "identifier": "com.januam.porthole",
+  "version": "1.0.1",
+  "identifier": "com.davidsakbulut.porthole",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -23,7 +23,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:7437 ws://localhost:7437 ws://*:7437"
     },
     "trayIcon": {
       "iconPath": "icons/icon.png",

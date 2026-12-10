@@ -1,0 +1,70 @@
+package com.davidsakbulut.porthole.transport
+
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import java.util.concurrent.TimeUnit
+
+/**
+ * Thin OkHttp WebSocket wrapper. Each [connect] opens a fresh socket; callbacks
+ * from a socket that has since been replaced or closed are ignored, so a stale
+ * failure can never clobber the state of a newer connection.
+ */
+class WsTransport {
+    interface Listener {
+        fun onOpen()
+        fun onMessage(text: String)
+        /** [error] is null for a clean close. */
+        fun onClosed(error: String?)
+    }
+
+    private val client = OkHttpClient.Builder()
+        .pingInterval(15, TimeUnit.SECONDS)
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(0, TimeUnit.SECONDS)
+        .build()
+
+    @Volatile
+    private var ws: WebSocket? = null
+
+    fun connect(url: String, listener: Listener) {
+        close()
+        val request = runCatching { Request.Builder().url(url).build() }.getOrElse {
+            listener.onClosed("Geçersiz adres: $url")
+            return
+        }
+        ws = client.newWebSocket(request, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                if (webSocket === ws) listener.onOpen()
+            }
+
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                if (webSocket === ws) listener.onMessage(text)
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                if (webSocket === ws) {
+                    ws = null
+                    listener.onClosed(t.message ?: t.javaClass.simpleName)
+                }
+            }
+
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                if (webSocket === ws) {
+                    ws = null
+                    listener.onClosed(null)
+                }
+            }
+        })
+    }
+
+    fun send(json: String): Boolean = ws?.send(json) ?: false
+
+    fun close() {
+        val current = ws
+        ws = null
+        current?.close(1000, "user_disconnect")
+    }
+}

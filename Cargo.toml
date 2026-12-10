@@ -15,9 +15,9 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
-authors = ["Januam <info@januam.com>"]
+authors = ["davidsakbulut"]
 license = "MIT"
 repository = "https://github.com/smyrna-pergamum/PORTHOLE"
 
@@ -30,7 +30,6 @@ prost = "0.14"
 rustls = "0.23"
 quinn = "0.11"
 sysinfo = "0.33"
-rusqlite = { version = "0.32", features = ["bundled"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 anyhow = "1"

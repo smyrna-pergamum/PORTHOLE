@@ -49,7 +49,7 @@ export const useStore = create<Store>((set, get) => ({
     ws.onmessage = (ev) => {
       try {
         const data = JSON.parse(ev.data as string) as SystemSnapshot;
-        if (data.type === "snapshot") get()._onSnapshot(data);
+        if (data.msg_type === "snapshot") get()._onSnapshot(data);
       } catch { /* non-JSON frame */ }
     };
 

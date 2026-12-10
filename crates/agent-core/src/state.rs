@@ -11,7 +11,10 @@ impl AppState {
     pub fn new() -> Self {
         let (snapshot_tx, _) = broadcast::channel(32);
         let (media_tx, _) = broadcast::channel(16);
-        Self { snapshot_tx, media_tx }
+        Self {
+            snapshot_tx,
+            media_tx,
+        }
     }
 }
 

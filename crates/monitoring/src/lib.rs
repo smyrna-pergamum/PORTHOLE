@@ -60,7 +60,8 @@ impl SystemMonitor {
     pub fn snapshot(&mut self) -> Result<Snapshot> {
         self.sys.refresh_cpu_all();
         self.sys.refresh_memory();
-        self.sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+        self.sys
+            .refresh_processes(sysinfo::ProcessesToUpdate::All, true);
         self.disks.refresh(false);
         self.networks.refresh(false);
         Ok(self.collect())
@@ -72,7 +73,10 @@ impl SystemMonitor {
             self.disks.refresh(false);
             self.networks.refresh(false);
             let snap = self.collect();
-            debug!("CPU: {:.1}%  MEM: {}/{}MB", snap.cpu_usage, snap.mem_used_mb, snap.mem_total_mb);
+            debug!(
+                "CPU: {:.1}%  MEM: {}/{}MB",
+                snap.cpu_usage, snap.mem_used_mb, snap.mem_total_mb
+            );
             let _ = self.tx.send(snap);
             tokio::time::sleep(tokio::time::Duration::from_millis(interval_ms)).await;
         }
@@ -90,7 +94,7 @@ impl SystemMonitor {
             disk_total_bytes += disk.total_space();
         }
         // Per-process disk I/O (read/write bytes since last refresh)
-        for (_pid, proc) in self.sys.processes() {
+        for proc in self.sys.processes().values() {
             let du = proc.disk_usage();
             disk_read_kb += du.read_bytes / 1024;
             disk_write_kb += du.written_bytes / 1024;
@@ -98,7 +102,7 @@ impl SystemMonitor {
 
         // Network
         let (mut rx_kb, mut tx_kb) = (0u64, 0u64);
-        for (_name, net) in self.networks.iter() {
+        for net in self.networks.values() {
             rx_kb += net.received() / 1024;
             tx_kb += net.transmitted() / 1024;
         }
@@ -115,7 +119,11 @@ impl SystemMonitor {
                 mem_mb: p.memory() / 1024 / 1024,
             })
             .collect();
-        procs.sort_by(|a, b| b.cpu.partial_cmp(&a.cpu).unwrap_or(std::cmp::Ordering::Equal));
+        procs.sort_by(|a, b| {
+            b.cpu
+                .partial_cmp(&a.cpu)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
         procs.truncate(8);
 
         Snapshot {

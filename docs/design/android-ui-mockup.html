@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PORTHOLE — Android APK UI Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#050912',
+              900: '#080E1A',
+              800: '#0F1B2D',
+              700: '#16263E',
+              600: '#1E324F',
+            },
+            tealp: {
+              400: '#6EE7B7',
+              500: '#4FC3A1',
+              600: '#3AA384',
+            },
+            cyanp: {
+              400: '#38BDF8',
+              500: '#0EA5E9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Özel kaydırma çubukları ve dokunmatik efektler */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .scan-bar {
+      animation: scanline 2.4s linear infinite;
+    }
+
+    /* Özel range slider stili */
+    input[type="range"].porthole-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #080E1A;
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid #1E324F;
+    }
+    input[type="range"].porthole-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #4FC3A1;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(79, 195, 161, 0.6);
+      border: 2px solid #080E1A;
+    }
+  </style>
+</head>
+<body class="bg-navy-950 text-slate-100 min-h-screen flex flex-col items-center justify-between p-3 sm:p-6 selection:bg-tealp-500/30">
+
+  <!-- Üst Kontrol Çubuğu (Mockup Cihaz Görünümü ve Bağlantı Simülasyonu) -->
+  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 bg-navy-900/90 border border-navy-600/80 rounded-2xl px-4 py-3 mb-4 shadow-xl backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <!-- Porthole SVG Logo -->
+      <div class="w-9 h-9 rounded-xl bg-tealp-500/15 border border-tealp-500/40 flex items-center justify-center text-tealp-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold tracking-wide text-white">PORTHOLE APK</h1>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-tealp-500/15 text-tealp-500 border border-tealp-500/30">v1.0.0 UI Mockup</span>
+        </div>
+        <p class="text-xs text-slate-400 hidden sm:block">Android Desktop Companion · Kotlin + Jetpack Compose Prototipi</p>
+      </div>
+    </div>
+
+    <!-- Cihaz Form Faktörü ve Bağlantı Türü Test Kontrolleri -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Telefon / Yatay Tablet Geçişi -->
+      <div class="flex items-center bg-navy-950 p-1 rounded-xl border border-navy-600">
+        <button id="btn-device-phone" onclick="setDeviceMode('phone')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-tealp-500 text-navy-900 shadow">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+          <span>Phone</span>
+        </button>
+        <button id="btn-device-tablet" onclick="setDeviceMode('tablet')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-white">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+            <line x1="18" y1="12" x2="18.01" y2="12"/>
+          </svg>
+          <span>Tablet</span>
+        </button>
+      </div>
+
+      <!-- Hızlı Mod Atlama Seçici -->
+      <select id="quick-screen-select" onchange="navigateTo(this.value)" class="bg-navy-800 text-xs text-slate-200 border border-navy-600 rounded-xl px-3 py-2 focus:outline-none focus:border-tealp-500">
+        <option value="home">Ekran: Home (Mode Picker)</option>
+        <option value="display">Ekran: Display (Extend/Mirror)</option>
+        <option value="health">Ekran: System Health</option>
+        <option value="input">Ekran: Remote Input</option>
+        <option value="deck">Ekran: Control Deck</option>
+        <option value="dev">Ekran: Developer & Automation</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Cihaz Çerçevesi (Android Frame) -->
+  <main class="flex-1 w-full flex items-center justify-center my-1">
+    <div id="device-shell" class="relative w-full max-w-[400px] h-[790px] bg-[#0B1220] rounded-[42px] p-[11px] shadow-[0_25px_80px_-15px_rgba(0,0,0,0.85),0_0_0_2px_#1E324F] transition-all duration-500 ease-out flex flex-col">
+      
+      <!-- Fiziksel Yan Tuşlar (Dekoratif) -->
+      <div class="hidden sm:block absolute -right-[4px] top-28 w-[3px] h-12 bg-navy-600 rounded-r"></div>
+      <div class="hidden sm:block absolute -right-[4px] top-44 w-[3px] h-20 bg-navy-600 rounded-r"></div>
+
+      <!-- Android İç Ekran -->
+      <div class="relative w-full h-full bg-navy-900 rounded-[32px] overflow-hidden flex flex-col border border-navy-700/80">
+        
+        <!-- Android Sistem Durum Çubuğu -->
+        <div class="flex items-center justify-between px-6 pt-2.5 pb-1.5 text-[11px] font-mono text-slate-300 bg-navy-900 select-none z-20">
+          <span id="android-clock">20:20</span>
+          <!-- Ön Kamera Deliği (Punch-hole) -->
+          <div id="camera-cutout" class="w-3.5 h-3.5 rounded-full bg-black border border-navy-700 shadow-inner"></div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-tealp-500 font-semibold">TLS 1.3</span>
+            <!-- Wi-Fi İkonu -->
+            <svg class="w-3.5 h-3.5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+            </svg>
+            <!-- Pil İkonu -->
+            <div class="flex items-center gap-0.5">
+              <div class="w-5 h-2.5 border border-slate-400 rounded-[3px] p-[1px] flex items-center">
+                <div class="w-4/5 h-full bg-tealp-500 rounded-[1px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Uygulama Üst Bağlantı Çubuğu (Top Connection Bar) -->
+        <div class="px-4 py-2 bg-navy-900/95 border-b border-navy-700/80 flex items-center justify-between gap-2 z-20">
+          <button onclick="openPairingModal()" class="flex items-center gap-2.5 text-left group min-w-0 flex-1 bg-navy-800/90 hover:bg-navy-700/80 border border-navy-600/80 rounded-xl px-2.5 py-1.5 transition-all">
+            <div class="relative flex items-center justify-center w-2.5 h-2.5 shrink-0">
+              <span class="absolute w-2.5 h-2.5 rounded-full bg-tealp-500 animate-pulse-ring"></span>
+              <span class="relative w-2 h-2 rounded-full bg-tealp-500"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="host-name-display" class="text-xs font-semibold text-white truncate">WORKSTATION-DE</span>
+                <span id="latency-badge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-tealp-500/15 text-tealp-500 shrink-0">14 ms</span>
+              </div>
+              <p id="transport-subtitle" class="text-[10px] font-mono text-slate-400 truncate">Wi-Fi · QUIC/TLS 1.3</p>
+            </div>
+            <!-- QR Eşleştirme Tetikleyici İkonu -->
+            <div class="p-1.5 rounded-lg bg-navy-900 text-tealp-500 group-hover:scale-105 transition-transform">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z"/>
+              </svg>
+            </div>
+          </button>
+
+          <!-- Hızlı Transport Seçici (USB / Wi-Fi / BT) -->
+          <div class="flex flex-col gap-1 shrink-0">
+            <button onclick="cycleTransport()" title="Bağlantı Katmanını Değiştir" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-tealp-500/40 text-[11px] font-mono font-semibold text-tealp-500 flex items-center gap-1 transition-all">
+              <span id="transport-pill-label">WI-FI</span>
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M7 10l5 5 5-5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- EKRAN İÇERİK ALANI (Dinamik Sayfalar) -->
+        <div id="app-viewport" class="flex-1 overflow-y-auto no-scrollbar relative bg-navy-900">
+
+          <!-- ========================================================= -->
+          <!-- 1. HOME (MODE PICKER) EKRANI                              -->
+          <!-- ========================================================= -->
+          <section id="screen-home" class="p-4 space-y-4">
+            <!-- Başlık & Yerel Gizlilik Rozeti -->
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-bold tracking-tight text-white">PORTHOLE</h2>
+                <p class="text-[11px] text-slate-400">Android Desktop Companion</p>
+              </div>
+              <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navy-800 border border-navy-600 text-[10px] font-medium text-tealp-400">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>No cloud · No account</span>
+              </div>
+            </div>
+
+            <!-- 6 Ana Mod Kartı (Grid) -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Modlar (6)</span>
+                <span class="text-[10px] font-mono text-slate-500">124+ widgets</span>
+              </div>
+
+              <div id="home-modes-grid" class="grid grid-cols-2 gap-2.5">
+                <!-- Display -->
+                <button onclick="navigateTo('display')" class="group text-left bg-navy-800 hover:bg-navy-700/90 border border-navy-600 hover:border-tealp-500/60 rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col justify-between h-[112px]">
+                  <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-xl bg-tealp-500/15 text-tealp-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                        <path d="M8 21h8M12 17v4"/>
+                      </svg>
+                    </div>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-navy-900 text-cyanp-400">1080p60</span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-white">Display</div>
+                    <div class="text-[11px] text-slate-400 truncate">Extend / Mirror · Pen</div>
+                  </div>
+                </button>
+
+                <!-- System Health -->
+                <button onclick="navigateTo('health')" class="group text-left bg-navy-800 hover:bg-navy-700/90 border border-navy-600 hover:border-tealp-500/60 rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col justify-between h-[112px]">
+                  <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-xl bg-cyanp-500/15 text-cyanp-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                      </svg>
+                    </div>
+                    <span id="home-cpu-mini" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-navy-900 text-tealp-500">CPU 28%</span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-white">System Health</div>
+                    <div class="text-[11px] text-slate-400 truncate">CPU · GPU · RAM · Temp</div>
+                  </div>
+                </button>
+
+                <!-- Remote Input -->
+                <button onclick="navigateTo('input')" class="group text-left bg-navy-800 hover:bg-navy-700/90 border border-navy-600 hover:border-tealp-500/60 rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col justify-between h-[112px]">
+                  <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-xl bg-tealp-500/15 text-tealp-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="4" y="2" width="16" height="20" rx="3"/>
+                        <path d="M4 14h16M12 14v8"/>
+                      </svg>
+                    </div>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-navy-900 text-slate-300">HID</span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-white">Remote Input</div>
+                    <div class="text-[11px] text-slate-400 truncate">Touchpad · KB · BT HID</div>
+                  </div>
+                </button>
+
+                <!-- Control Deck -->
+                <button onclick="navigateTo('deck')" class="group text-left bg-navy-800 hover:bg-navy-700/90 border border-navy-600 hover:border-tealp-500/60 rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col justify-between h-[112px]">
+                  <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-xl bg-cyanp-500/15 text-cyanp-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                      </svg>
+                    </div>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-navy-900 text-tealp-500">3×3</span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-white">Control Deck</div>
+                    <div class="text-[11px] text-slate-400 truncate">Media · OBS · Per-App</div>
+                  </div>
+                </button>
+
+                <!-- Developer -->
+                <button onclick="navigateTo('dev')" class="group text-left bg-navy-800 hover:bg-navy-700/90 border border-navy-600 hover:border-tealp-500/60 rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col justify-between h-[112px]">
+                  <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-xl bg-tealp-500/15 text-tealp-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 17 10 11 4 5"/>
+                        <line x1="12" y1="19" x2="20" y2="19"/>
+                      </svg>
+                    </div>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">CI OK</span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-white">Developer</div>
+                    <div class="text-[11px] text-slate-400 truncate">AI Tokens · GitHub CI</div>
+                  </div>
+                </button>
+
+                <!-- Automation -->
+                <button onclick="navigateTo('dev', 'auto')" class="group text-left bg-navy-800 hover:bg-navy-700/90 border border-navy-600 hover:border-tealp-500/60 rounded-2xl p-3.5 transition-all active:scale-[0.98] flex flex-col justify-between h-[112px]">
+                  <div class="flex items-center justify-between">
+                    <div class="w-9 h-9 rounded-xl bg-cyanp-500/15 text-cyanp-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                      </svg>
+                    </div>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-navy-900 text-slate-300">MQTT</span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-white">Automation</div>
+                    <div class="text-[11px] text-slate-400 truncate">Webhook · Home Asst.</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hızlı Şablonlar (Quick Templates) -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Hızlı Şablonlar (30+ Templates)</span>
+              </div>
+              <div class="space-y-2">
+                <button onclick="applyTemplate('Coding Setup', 'dev')" class="w-full flex items-center justify-between bg-navy-800/70 hover:bg-navy-800 border border-navy-600/80 rounded-xl px-3.5 py-2.5 transition-all">
+                  <div class="flex items-center gap-3">
+                    <span class="w-2 h-2 rounded-full bg-tealp-500"></span>
+                    <div class="text-left">
+                      <div class="text-xs font-semibold text-white">Coding Setup</div>
+                      <div class="text-[10px] text-slate-400">GitHub CI + AI Token + Cargo Build Deck</div>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-mono text-tealp-500">Aç →</span>
+                </button>
+
+                <button onclick="applyTemplate('Streaming / OBS', 'deck')" class="w-full flex items-center justify-between bg-navy-800/70 hover:bg-navy-800 border border-navy-600/80 rounded-xl px-3.5 py-2.5 transition-all">
+                  <div class="flex items-center gap-3">
+                    <span class="w-2 h-2 rounded-full bg-cyanp-400"></span>
+                    <div class="text-left">
+                      <div class="text-xs font-semibold text-white">Streaming / OBS</div>
+                      <div class="text-[10px] text-slate-400">Sahne Geçişi + Mic Mute + Per-App Ses</div>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-mono text-tealp-500">Aç →</span>
+                </button>
+
+                <button onclick="applyTemplate('Server Monitor', 'health')" class="w-full flex items-center justify-between bg-navy-800/70 hover:bg-navy-800 border border-navy-600/80 rounded-xl px-3.5 py-2.5 transition-all">
+                  <div class="flex items-center gap-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <div class="text-left">
+                      <div class="text-xs font-semibold text-white">Server Monitor</div>
+                      <div class="text-[10px] text-slate-400">CPU/GPU Termaller + NVMe I/O + Süreçler</div>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-mono text-tealp-500">Aç →</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- 2. DISPLAY (EXTEND / MIRROR) EKRANI                       -->
+          <!-- ========================================================= -->
+          <section id="screen-display" class="hidden p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white">Second Screen</h2>
+                <p class="text-[11px] text-slate-400">IddCx Virtual Display · SurfaceView</p>
+              </div>
+              <!-- Extend / Mirror Geçişi -->
+              <div class="flex bg-navy-800 p-0.5 rounded-xl border border-navy-600 text-[11px]">
+                <button id="btn-mode-extend" onclick="setDisplayStreamMode('Extend')" class="px-2.5 py-1 rounded-lg font-semibold bg-tealp-500 text-navy-900 transition-all">Extend</button>
+                <button id="btn-mode-mirror" onclick="setDisplayStreamMode('Mirror')" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Mirror</button>
+              </div>
+            </div>
+
+            <!-- Canlı Masaüstü Akış Önizlemesi (Simulated SurfaceView) -->
+            <div id="virtual-screen-canvas" onclick="triggerPenRipple(event)" class="relative w-full h-56 rounded-2xl bg-gradient-to-br from-[#0B172A] via-[#0F233C] to-[#081220] border border-tealp-500/40 overflow-hidden shadow-inner cursor-crosshair select-none">
+              <!-- Masaüstü Duvar Kağıdı Izgarası -->
+              <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#4FC3A1 1px, transparent 1px); background-size: 16px 16px;"></div>
+
+              <!-- Üst Stream Bilgi Rozetleri -->
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-10">
+                <span id="stream-mode-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-navy-950/80 border border-tealp-500/40 text-tealp-400">DISPLAY 2 · EXTEND</span>
+                <span id="stream-codec-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-navy-950/80 border border-navy-600 text-slate-200">1080p60 · H.265</span>
+              </div>
+
+              <!-- Simüle Edilmiş Masaüstü Penceresi (VS Code / Terminal) -->
+              <div class="absolute top-11 left-4 right-8 bottom-10 bg-navy-950/90 border border-navy-600 rounded-xl p-2.5 shadow-lg flex flex-col justify-between">
+                <div class="flex items-center justify-between border-b border-navy-700 pb-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span class="text-[9px] font-mono text-slate-400 ml-1">crates/display/src/encoder.rs</span>
+                  </div>
+                  <span class="text-[9px] font-mono text-tealp-500">DXGI Capture</span>
+                </div>
+                <div class="font-mono text-[9px] leading-relaxed text-slate-300 space-y-0.5 my-auto">
+                  <div><span class="text-cyanp-400">pub fn</span> <span class="text-tealp-400">encode_frame</span>(gpu_tex: &amp;Texture) -&gt; Packet {</div>
+                  <div class="pl-3 text-slate-400">// Hardware NVENC zero-copy pipeline</div>
+                  <div class="pl-3">encoder.submit(gpu_tex, Codec::<span id="code-codec-label" class="text-amber-300">H265</span>)</div>
+                  <div>}</div>
+                </div>
+                <div class="flex items-center justify-between text-[9px] font-mono text-slate-500">
+                  <span>Bitrate: 18.4 Mbps</span>
+                  <span>FPS: 60.0</span>
+                </div>
+              </div>
+
+              <!-- Yüzen Sanal Araç Çubuğu (Floating Toolbar) -->
+              <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-navy-950/90 border border-navy-600 rounded-full px-3 py-1 shadow-xl backdrop-blur">
+                <button onclick="event.stopPropagation(); togglePenMode()" id="btn-pen-toggle" class="flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-tealp-500 text-navy-900">
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                  </svg>
+                  <span id="pen-mode-label">Stylus Pen</span>
+                </button>
+                <span class="text-navy-600">|</span>
+                <button onclick="event.stopPropagation(); showToast('Sanal klavye katmanı açıldı')" class="text-[10px] text-slate-300 hover:text-white px-1.5">KB</button>
+                <button onclick="event.stopPropagation(); showToast('Tam ekran akış moduna geçildi')" class="text-[10px] text-slate-300 hover:text-white px-1.5">Fullscreen</button>
+              </div>
+            </div>
+
+            <!-- Codec ve Akış Ayarları -->
+            <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-white">Video Codec</span>
+                <div class="flex gap-1.5">
+                  <button onclick="setCodec('H.264')" id="codec-H264" class="codec-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-navy-900 text-slate-400 border border-navy-600">H.264</button>
+                  <button onclick="setCodec('H.265')" id="codec-H265" class="codec-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-tealp-500/20 text-tealp-400 border border-tealp-500">H.265</button>
+                  <button onclick="setCodec('AV1')" id="codec-AV1" class="codec-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-navy-900 text-slate-400 border border-navy-600">AV1</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-1 border-t border-navy-700 text-center">
+                <div class="bg-navy-900 rounded-xl p-2">
+                  <div class="text-[10px] text-slate-400">Çözünürlük</div>
+                  <div class="text-xs font-mono font-semibold text-white mt-0.5">1920×1080</div>
+                </div>
+                <div class="bg-navy-900 rounded-xl p-2">
+                  <div class="text-[10px] text-slate-400">Yenileme</div>
+                  <div class="text-xs font-mono font-semibold text-tealp-500 mt-0.5">60 Hz</div>
+                </div>
+                <div class="bg-navy-900 rounded-xl p-2">
+                  <div class="text-[10px] text-slate-400">Giriş</div>
+                  <div class="text-xs font-mono font-semibold text-cyanp-400 mt-0.5">10-pt Touch</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- 3. SYSTEM HEALTH EKRANI                                   -->
+          <!-- ========================================================= -->
+          <section id="screen-health" class="hidden p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white">System Health</h2>
+                <p class="text-[11px] text-slate-400">Canlı Telemetri · 500ms örnekleme</p>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-1 rounded-lg bg-tealp-500/15 text-tealp-500 border border-tealp-500/30">LIVE</span>
+            </div>
+
+            <!-- CPU & GPU Kartları -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- CPU -->
+              <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-300">CPU</span>
+                  <span id="cpu-temp-val" class="text-[11px] font-mono text-amber-400">58°C</span>
+                </div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span id="cpu-pct-val" class="text-xl font-bold font-mono text-white">28%</span>
+                  <span class="text-[10px] font-mono text-slate-400">16 Threads</span>
+                </div>
+                <div class="w-full h-1.5 bg-navy-900 rounded-full overflow-hidden mt-2">
+                  <div id="cpu-bar" class="h-full bg-tealp-500 rounded-full transition-all duration-500" style="width: 28%"></div>
+                </div>
+                <!-- Mini Sparkline SVG -->
+                <svg class="w-full h-7 mt-2 text-tealp-500" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <polyline id="cpu-sparkline" fill="none" stroke="currentColor" stroke-width="2" points="0,18 15,15 30,17 45,11 60,14 75,9 90,13 100,10"/>
+                </svg>
+              </div>
+
+              <!-- GPU -->
+              <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-300">GPU</span>
+                  <span id="gpu-temp-val" class="text-[11px] font-mono text-cyanp-400">63°C</span>
+                </div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span id="gpu-pct-val" class="text-xl font-bold font-mono text-white">41%</span>
+                  <span class="text-[10px] font-mono text-slate-400">4.2/8 GB</span>
+                </div>
+                <div class="w-full h-1.5 bg-navy-900 rounded-full overflow-hidden mt-2">
+                  <div id="gpu-bar" class="h-full bg-cyanp-400 rounded-full transition-all duration-500" style="width: 41%"></div>
+                </div>
+                <!-- Mini Sparkline SVG -->
+                <svg class="w-full h-7 mt-2 text-cyanp-400" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <polyline id="gpu-sparkline" fill="none" stroke="currentColor" stroke-width="2" points="0,16 15,14 30,12 45,15 60,10 75,11 90,8 100,9"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- RAM Bar Kartı -->
+            <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-semibold text-white">RAM (DDR5 6000 MT/s)</span>
+                <span id="ram-val" class="text-xs font-mono font-semibold text-tealp-500">20.5 / 32.0 GB (64%)</span>
+              </div>
+              <div class="w-full h-2 bg-navy-900 rounded-full overflow-hidden">
+                <div id="ram-bar" class="h-full bg-gradient-to-r from-tealp-500 to-cyanp-400 rounded-full transition-all duration-500" style="width: 64%"></div>
+              </div>
+            </div>
+
+            <!-- Disk, Fan & Network Mini Grid -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-navy-800 border border-navy-600 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">NVMe Disk</div>
+                <div class="text-xs font-mono font-bold text-white mt-0.5">78%</div>
+                <div class="text-[10px] font-mono text-tealp-500">1.8 GB/s</div>
+              </div>
+              <div class="bg-navy-800 border border-navy-600 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">Fan RPM</div>
+                <div id="fan-rpm-val" class="text-xs font-mono font-bold text-white mt-0.5">1450</div>
+                <div class="text-[10px] font-mono text-slate-400">Quiet Curve</div>
+              </div>
+              <div class="bg-navy-800 border border-navy-600 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">Network</div>
+                <div id="net-speed-val" class="text-xs font-mono font-bold text-cyanp-400 mt-0.5">420 Mbps</div>
+                <div class="text-[10px] font-mono text-slate-400">↑ 38 Mbps</div>
+              </div>
+            </div>
+
+            <!-- En Çok Kaynak Kullanan Süreçler -->
+            <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Aktif Süreçler</div>
+              <div class="space-y-2 text-xs font-mono">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-200">porthole-agent.exe</span>
+                  <span class="text-tealp-500">4.2% CPU · 142 MB</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-200">rust-analyzer</span>
+                  <span class="text-cyanp-400">11.8% CPU · 2.4 GB</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-200">obs64.exe</span>
+                  <span class="text-slate-400">7.5% CPU · 890 MB</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- 4. REMOTE INPUT (TOUCHPAD & KEYBOARD) EKRANI              -->
+          <!-- ========================================================= -->
+          <section id="screen-input" class="hidden p-4 h-full flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white">Remote Input</h2>
+                <p class="text-[11px] text-slate-400">Multi-touch Trackpad &amp; Klavye</p>
+              </div>
+              <button onclick="toggleBtHid()" id="bt-hid-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyanp-500/15 border border-cyanp-400/40 text-[10px] font-mono text-cyanp-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyanp-400"></span>
+                <span>BT HID Ready</span>
+              </button>
+            </div>
+
+            <!-- Etkileşimli Dokunmatik Yüzey (Trackpad + Sağ Scroll Şeridi) -->
+            <div class="flex-1 flex gap-2 min-h-[270px]">
+              <div id="trackpad-surface"
+                   onmousemove="handleTrackpadMove(event)"
+                   ontouchmove="handleTrackpadTouch(event)"
+                   onclick="handleTrackpadClick(event)"
+                   class="relative flex-1 bg-navy-800 border-2 border-dashed border-navy-600 hover:border-tealp-500/60 rounded-2xl overflow-hidden flex flex-col items-center justify-center cursor-none select-none transition-colors">
+                <!-- Izgara Deseni -->
+                <div class="absolute inset-0 opacity-15" style="background-image: linear-gradient(to right, #4FC3A1 1px, transparent 1px), linear-gradient(to bottom, #4FC3A1 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+                <div class="text-center pointer-events-none z-10 px-4">
+                  <svg class="w-8 h-8 text-tealp-500/60 mx-auto mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
+                    <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                  </svg>
+                  <p class="text-xs font-medium text-slate-300">Dokunmatik Yüzey</p>
+                  <p id="trackpad-coords" class="text-[10px] font-mono text-tealp-500 mt-0.5">X: 0 · Y: 0</p>
+                </div>
+
+                <!-- Canlı İmleç Noktası -->
+                <div id="trackpad-cursor" class="hidden absolute w-5 h-5 -ml-2.5 -mt-2.5 rounded-full bg-tealp-500/30 border-2 border-tealp-400 pointer-events-none shadow-[0_0_12px_#4FC3A1]"></div>
+              </div>
+
+              <!-- Dikey Scroll Şeridi -->
+              <div onclick="showToast('Sayfa kaydırma (Scroll) gönderildi')" class="w-9 bg-navy-800 hover:bg-navy-700 border border-navy-600 rounded-2xl flex flex-col items-center justify-between py-3 text-slate-400 cursor-pointer select-none">
+                <span class="text-[10px]">▲</span>
+                <span class="text-[9px] font-mono [writing-mode:vertical-rl] tracking-widest">SCROLL</span>
+                <span class="text-[10px]">▼</span>
+              </div>
+            </div>
+
+            <!-- Sol / Orta / Sağ Fare Tuşları -->
+            <div class="grid grid-cols-5 gap-2">
+              <button onclick="showToast('Sol Tık (Left Click)')" class="col-span-2 py-3 bg-navy-800 hover:bg-navy-700 active:bg-tealp-500 active:text-navy-900 border border-navy-600 rounded-xl text-xs font-semibold transition-all">Left Click</button>
+              <button onclick="toggleVirtualKeyboard()" class="col-span-1 py-3 bg-tealp-500/15 hover:bg-tealp-500/25 border border-tealp-500/40 text-tealp-400 rounded-xl flex items-center justify-center transition-all" title="Sanal Klavye">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+                </svg>
+              </button>
+              <button onclick="showToast('Sağ Tık (Right Click)')" class="col-span-2 py-3 bg-navy-800 hover:bg-navy-700 active:bg-tealp-500 active:text-navy-900 border border-navy-600 rounded-xl text-xs font-semibold transition-all">Right Click</button>
+            </div>
+
+            <!-- Açılır Hızlı Klavye / Kısayol Çubuğu -->
+            <div id="virtual-keyboard-drawer" class="hidden bg-navy-800 border border-navy-600 rounded-2xl p-2.5 space-y-2">
+              <div class="flex gap-1.5">
+                <input id="remote-text-input" type="text" placeholder="PC'ye metin gönder..." class="flex-1 bg-navy-900 border border-navy-600 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-tealp-500" />
+                <button onclick="sendRemoteText()" class="px-3 py-1.5 rounded-lg bg-tealp-500 text-navy-900 text-xs font-semibold">Gönder</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-[10px] font-mono">
+                <button onclick="showToast('Kısayol: Ctrl + C')" class="py-1.5 bg-navy-900 hover:bg-navy-700 rounded-lg border border-navy-600">Ctrl+C</button>
+                <button onclick="showToast('Kısayol: Ctrl + V')" class="py-1.5 bg-navy-900 hover:bg-navy-700 rounded-lg border border-navy-600">Ctrl+V</button>
+                <button onclick="showToast('Kısayol: Alt + Tab')" class="py-1.5 bg-navy-900 hover:bg-navy-700 rounded-lg border border-navy-600">Alt+Tab</button>
+                <button onclick="showToast('Kısayol: Win + D')" class="py-1.5 bg-navy-900 hover:bg-navy-700 rounded-lg border border-navy-600">Win+D</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- 5. CONTROL DECK EKRANI                                    -->
+          <!-- ========================================================= -->
+          <section id="screen-deck" class="hidden p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white">Control Deck</h2>
+                <p class="text-[11px] text-slate-400">Makrolar, Medya &amp; Uygulama Sesleri</p>
+              </div>
+              <button id="btn-mic-mute" onclick="toggleMicMute()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tealp-500/15 border border-tealp-500/40 text-tealp-400 text-xs font-semibold transition-all">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+                </svg>
+                <span id="mic-status-label">Mic Live</span>
+              </button>
+            </div>
+
+            <!-- Master Ses ve Per-App Audio Mikseri -->
+            <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="font-semibold text-white">Master Volume</span>
+                  <span id="master-vol-label" class="font-mono text-tealp-500">72%</span>
+                </div>
+                <input type="range" min="0" max="100" value="72" oninput="updateVolume('master', this.value)" class="w-full porthole-slider" />
+              </div>
+
+              <!-- Per-App Audio Sliders -->
+              <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-navy-700 text-[10px]">
+                <div>
+                  <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Browser</span>
+                    <span id="vol-browser" class="font-mono text-cyanp-400">80%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="80" oninput="updateVolume('browser', this.value)" class="w-full porthole-slider" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Discord</span>
+                    <span id="vol-discord" class="font-mono text-cyanp-400">95%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="95" oninput="updateVolume('discord', this.value)" class="w-full porthole-slider" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-slate-300 mb-1">
+                    <span>Spotify</span>
+                    <span id="vol-spotify" class="font-mono text-cyanp-400">45%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="45" oninput="updateVolume('spotify', this.value)" class="w-full porthole-slider" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3x3 Özelleştirilebilir Makro & Widget Izgarası -->
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Makro &amp; Kontrol Tuşları (3×3)</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="triggerDeckTile(this, 'Medya: Oynat / Duraklat')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-tealp-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">Play / Pause</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'OBS Sahne: Coding geçişi yapıldı')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-cyanp-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 7l-7 5 7 5V7z"/>
+                    <rect x="1" y="5" width="15" height="14" rx="2"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">OBS: Coding</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'Ses Çıkışı: Kulaklık ↔ Hoparlör')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-tealp-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">Audio Out</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'Ekran Görüntüsü panoya kopyalandı')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">Screenshot</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'GitHub CI durumu yenilendi')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">CI Sync</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'Cargo Build --release başlatıldı')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">Cargo Build</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'Önceki / Sonraki Parça')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-cyanp-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 4 15 12 5 20 5 4"/>
+                    <line x1="19" y1="5" x2="19" y2="19"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">Next Track</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'Ofis Işıkları MQTT komutu gönderildi')" class="bg-navy-800 hover:bg-navy-700 active:scale-95 border border-navy-600 hover:border-tealp-500 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-tealp-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">Desk Lamp</span>
+                </button>
+
+                <button onclick="triggerDeckTile(this, 'Workstation kilitlendi (Win+L)')" class="bg-navy-800 hover:bg-rose-950/50 active:scale-95 border border-navy-600 hover:border-rose-500/60 rounded-2xl p-2.5 h-20 flex flex-col items-center justify-center gap-1.5 text-center transition-all">
+                  <svg class="w-5 h-5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                  <span class="text-[10px] font-medium leading-tight">Lock PC</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- 6. DEVELOPER & AUTOMATION EKRANI                          -->
+          <!-- ========================================================= -->
+          <section id="screen-dev" class="hidden p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white">Developer &amp; Automation</h2>
+                <p class="text-[11px] text-slate-400">CI Pipelines, AI Tokens &amp; Local Rules</p>
+              </div>
+            </div>
+
+            <!-- Alt Sekmeler (Developer vs Automation) -->
+            <div class="grid grid-cols-2 gap-1.5 bg-navy-800 p-1 rounded-xl border border-navy-600 text-xs">
+              <button id="subtab-dev" onclick="switchDevSubtab('dev')" class="py-1.5 rounded-lg font-semibold bg-tealp-500 text-navy-900 transition-all">Developer</button>
+              <button id="subtab-auto" onclick="switchDevSubtab('auto')" class="py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Automation</button>
+            </div>
+
+            <!-- Developer Bölümü -->
+            <div id="panel-developer" class="space-y-3">
+              <!-- AI Coding Session Kartı -->
+              <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-white">AI Coding Session</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-tealp-500/15 text-tealp-400">Active · 42m</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-navy-900 rounded-xl p-2.5">
+                    <div class="text-[10px] text-slate-400">Token Kullanımı</div>
+                    <div class="text-sm font-mono font-bold text-white mt-0.5">148.2k</div>
+                    <div class="text-[10px] font-mono text-tealp-500">Context: 62%</div>
+                  </div>
+                  <div class="bg-navy-900 rounded-xl p-2.5">
+                    <div class="text-[10px] text-slate-400">Tahmini Maliyet</div>
+                    <div class="text-sm font-mono font-bold text-cyanp-400 mt-0.5">$1.84</div>
+                    <div class="text-[10px] font-mono text-slate-400">PORTHOLE Repo</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- GitHub CI Durumları -->
+              <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-white">GitHub Actions (smyrna-pergamum/PORTHOLE)</span>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                  <div class="flex items-center justify-between bg-navy-900 rounded-xl px-3 py-2 border border-navy-700">
+                    <div>
+                      <div class="font-mono font-semibold text-slate-200">ci-rust.yml</div>
+                      <div class="text-[10px] text-slate-400">cargo test --workspace · 1m 42s</div>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PASS</span>
+                  </div>
+
+                  <div class="flex items-center justify-between bg-navy-900 rounded-xl px-3 py-2 border border-navy-700">
+                    <div>
+                      <div class="font-mono font-semibold text-slate-200">ci-android.yml</div>
+                      <div class="text-[10px] text-slate-400">assembleDebug · Kotlin Compose</div>
+                    </div>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">PASS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Automation Bölümü -->
+            <div id="panel-automation" class="hidden space-y-2.5">
+              <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-white">MQTT Broker (Local)</div>
+                  <div class="text-[10px] font-mono text-slate-400">mqtt://192.168.1.10:1883</div>
+                </div>
+                <button onclick="toggleAutomationSwitch(this, 'MQTT Bridge')" data-active="true" class="w-11 h-6 rounded-full bg-tealp-500 p-0.5 transition-colors flex items-center justify-end">
+                  <span class="w-5 h-5 rounded-full bg-navy-900 shadow"></span>
+                </button>
+              </div>
+
+              <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-white">Home Assistant Sync</div>
+                  <div class="text-[10px] font-mono text-slate-400">Sensör: PC Aktif / Ekran Kilidi</div>
+                </div>
+                <button onclick="toggleAutomationSwitch(this, 'Home Assistant')" data-active="true" class="w-11 h-6 rounded-full bg-tealp-500 p-0.5 transition-colors flex items-center justify-end">
+                  <span class="w-5 h-5 rounded-full bg-navy-900 shadow"></span>
+                </button>
+              </div>
+
+              <div class="bg-navy-800 border border-navy-600 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-white">Webhook Trigger</div>
+                  <div class="text-[10px] font-mono text-slate-400">POST /api/v1/hooks/deploy</div>
+                </div>
+                <button onclick="showToast('Webhook tetiklendi: 200 OK')" class="px-3 py-1.5 rounded-xl bg-cyanp-500/20 border border-cyanp-400/50 text-cyanp-400 text-xs font-semibold">Tetikle</button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Alt Navigasyon Çubuğu (Material 3 Bottom Navigation) -->
+        <nav class="bg-navy-950/95 border-t border-navy-700/90 px-2 py-1.5 grid grid-cols-5 gap-1 z-20 select-none">
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-item flex flex-col items-center justify-center py-1 rounded-xl text-tealp-500 bg-tealp-500/10 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span class="text-[10px] font-semibold mt-0.5">Home</span>
+          </button>
+
+          <button onclick="navigateTo('display')" data-nav="display" class="nav-item flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-200 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <path d="M8 21h8M12 17v4"/>
+            </svg>
+            <span class="text-[10px] font-medium mt-0.5">Display</span>
+          </button>
+
+          <button onclick="navigateTo('health')" data-nav="health" class="nav-item flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-200 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+            <span class="text-[10px] font-medium mt-0.5">Health</span>
+          </button>
+
+          <button onclick="navigateTo('input')" data-nav="input" class="nav-item flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-200 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="2" width="16" height="20" rx="3"/>
+              <path d="M4 14h16"/>
+            </svg>
+            <span class="text-[10px] font-medium mt-0.5">Input</span>
+          </button>
+
+          <button onclick="navigateTo('deck')" data-nav="deck" class="nav-item flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-slate-200 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span class="text-[10px] font-medium mt-0.5">Deck</span>
+          </button>
+        </nav>
+
+        <!-- Android Gesture Bar -->
+        <div class="bg-navy-950 py-1.5 flex justify-center">
+          <div class="w-28 h-1 rounded-full bg-slate-600/70"></div>
+        </div>
+
+        <!-- Uygulama İçi Toast Bildirim Kutusu -->
+        <div id="app-toast" class="hidden absolute bottom-16 left-4 right-4 bg-navy-800/95 border border-tealp-500/60 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl shadow-2xl backdrop-blur flex items-center gap-2 z-40">
+          <span class="w-2 h-2 rounded-full bg-tealp-500 shrink-0"></span>
+          <span id="app-toast-text" class="truncate">Bildirim</span>
+        </div>
+
+        <!-- QR / mDNS Eşleştirme Modalı -->
+        <div id="pairing-modal" class="hidden absolute inset-0 bg-navy-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div class="w-full bg-navy-800 border border-navy-600 rounded-3xl p-4 space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white">Desktop Agent Eşleştirme</h3>
+                <p class="text-[10px] text-slate-400">TLS 1.3 Sertifika Doğrulamalı Yerel Bağlantı</p>
+              </div>
+              <button onclick="closePairingModal()" class="p-1.5 rounded-lg bg-navy-900 text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <!-- Simüle Edilmiş QR Tarayıcı Alanı -->
+            <div class="relative h-36 bg-navy-950 rounded-2xl border border-tealp-500/40 overflow-hidden flex flex-col items-center justify-center">
+              <div class="w-24 h-24 border-2 border-tealp-500 rounded-xl relative flex items-center justify-center">
+                <div class="absolute inset-x-0 top-0 h-0.5 bg-tealp-400 shadow-[0_0_8px_#4FC3A1] scan-bar"></div>
+                <span class="text-[10px] font-mono text-tealp-400 text-center px-1">QR Kodu Okutun</span>
+              </div>
+            </div>
+
+            <!-- mDNS Keşfedilen Cihazlar -->
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">mDNS Yerel Ağ Cihazları</div>
+              <button onclick="selectHost('WORKSTATION-DE', 'Wi-Fi · QUIC/TLS 1.3', '14 ms')" class="w-full flex items-center justify-between bg-navy-900 hover:bg-navy-700 border border-tealp-500/40 rounded-xl px-3 py-2 text-left">
+                <div>
+                  <div class="text-xs font-semibold text-white">WORKSTATION-DE</div>
+                  <div class="text-[10px] font-mono text-slate-400">192.168.1.42 · Windows 11</div>
+                </div>
+                <span class="text-[10px] font-mono text-tealp-500">Bağlı</span>
+              </button>
+
+              <button onclick="selectHost('DEV-LINUX-RIG', 'USB ADB Reverse', '8 ms')" class="w-full flex items-center justify-between bg-navy-900 hover:bg-navy-700 border border-navy-600 rounded-xl px-3 py-2 text-left">
+                <div>
+                  <div class="text-xs font-semibold text-white">DEV-LINUX-RIG</div>
+                  <div class="text-[10px] font-mono text-slate-400">USB-C · Arch Linux</div>
+                </div>
+                <span class="text-[10px] font-mono text-cyanp-400">Seç</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Uygulama Durumu (State)
+    const state = {
+      currentScreen: 'home',
+      deviceMode: 'phone',
+      transportIndex: 0,
+      transports: [
+        { label: 'WI-FI', subtitle: 'Wi-Fi · QUIC/TLS 1.3', latency: '14 ms' },
+        { label: 'USB', subtitle: 'USB ADB Reverse · Zero-Conf', latency: '8 ms' },
+        { label: 'BT HID', subtitle: 'Bluetooth HID Input Only', latency: '22 ms' }
+      ],
+      micMuted: false,
+      penMode: true,
+      displayMode: 'Extend',
+      codec: 'H.265'
+    };
+
+    // Ekranlar arası geçiş fonksiyonu
+    function navigateTo(screenId, subtab = null) {
+      state.currentScreen = screenId;
+
+      // Tüm ekranları gizle
+      document.querySelectorAll('#app-viewport > section').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+
+      // Hedef ekranı göster
+      const target = document.getElementById(`screen-${screenId}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Üst hızlı seçiciyi senkronize et
+      const quickSelect = document.getElementById('quick-screen-select');
+      if (quickSelect) quickSelect.value = screenId;
+
+      // Alt navigasyon aktif durumunu güncelle
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isMatch = btn.dataset.nav === screenId || (screenId === 'dev' && btn.dataset.nav === 'home');
+        if (isMatch) {
+          btn.classList.remove('text-slate-400');
+          btn.classList.add('text-tealp-500', 'bg-tealp-500/10');
+        } else {
+          btn.classList.add('text-slate-400');
+          btn.classList.remove('text-tealp-500', 'bg-tealp-500/10');
+        }
+      });
+
+      if (screenId === 'dev' && subtab) {
+        switchDevSubtab(subtab);
+      }
+    }
+
+    // Telefon / Yatay Tablet Görünümü Değiştirme
+    function setDeviceMode(mode) {
+      state.deviceMode = mode;
+      const shell = document.getElementById('device-shell');
+      const btnPhone = document.getElementById('btn-device-phone');
+      const btnTablet = document.getElementById('btn-device-tablet');
+      const modesGrid = document.getElementById('home-modes-grid');
+
+      if (mode === 'tablet') {
+        shell.classList.remove('max-w-[400px]', 'h-[790px]');
+        shell.classList.add('max-w-[780px]', 'h-[540px]');
+        btnTablet.classList.add('bg-tealp-500', 'text-navy-900', 'shadow');
+        btnTablet.classList.remove('text-slate-400');
+        btnPhone.classList.remove('bg-tealp-500', 'text-navy-900', 'shadow');
+        btnPhone.classList.add('text-slate-400');
+        if (modesGrid) {
+          modesGrid.classList.remove('grid-cols-2');
+          modesGrid.classList.add('grid-cols-3');
+        }
+      } else {
+        shell.classList.add('max-w-[400px]', 'h-[790px]');
+        shell.classList.remove('max-w-[780px]', 'h-[540px]');
+        btnPhone.classList.add('bg-tealp-500', 'text-navy-900', 'shadow');
+        btnPhone.classList.remove('text-slate-400');
+        btnTablet.classList.remove('bg-tealp-500', 'text-navy-900', 'shadow');
+        btnTablet.classList.add('text-slate-400');
+        if (modesGrid) {
+          modesGrid.classList.add('grid-cols-2');
+          modesGrid.classList.remove('grid-cols-3');
+        }
+      }
+    }
+
+    // Bağlantı Katmanı (Wi-Fi / USB / BT HID) Döngüsü
+    function cycleTransport() {
+      state.transportIndex = (state.transportIndex + 1) % state.transports.length;
+      const t = state.transports[state.transportIndex];
+      document.getElementById('transport-pill-label').textContent = t.label;
+      document.getElementById('transport-subtitle').textContent = t.subtitle;
+      document.getElementById('latency-badge').textContent = t.latency;
+      showToast(`Bağlantı modu: ${t.subtitle} (${t.latency})`);
+    }
+
+    // Eşleştirme Modalı Kontrolleri
+    function openPairingModal() {
+      document.getElementById('pairing-modal').classList.remove('hidden');
+    }
+
+    function closePairingModal() {
+      document.getElementById('pairing-modal').classList.add('hidden');
+    }
+
+    function selectHost(name, subtitle, latency) {
+      document.getElementById('host-name-display').textContent = name;
+      document.getElementById('transport-subtitle').textContent = subtitle;
+      document.getElementById('latency-badge').textContent = latency;
+      closePairingModal();
+      showToast(`${name} ile TLS 1.3 bağlantısı kuruldu`);
+    }
+
+    // Şablon Uygulama
+    function applyTemplate(templateName, targetScreen) {
+      navigateTo(targetScreen);
+      showToast(`"${templateName}" şablonu yüklendi`);
+    }
+
+    // Display Modu Kontrolleri
+    function setDisplayStreamMode(mode) {
+      state.displayMode = mode;
+      const btnExt = document.getElementById('btn-mode-extend');
+      const btnMir = document.getElementById('btn-mode-mirror');
+      const badge = document.getElementById('stream-mode-badge');
+
+      if (mode === 'Extend') {
+        btnExt.className = 'px-2.5 py-1 rounded-lg font-semibold bg-tealp-500 text-navy-900 transition-all';
+        btnMir.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
+        badge.textContent = 'DISPLAY 2 · EXTEND';
+      } else {
+        btnMir.className = 'px-2.5 py-1 rounded-lg font-semibold bg-tealp-500 text-navy-900 transition-all';
+        btnExt.className = 'px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
+        badge.textContent = 'DISPLAY 1 · MIRROR';
+      }
+      showToast(`Display modu: ${mode}`);
+    }
+
+    function setCodec(codec) {
+      state.codec = codec;
+      document.querySelectorAll('.codec-btn').forEach(btn => {
+        btn.className = 'codec-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-navy-900 text-slate-400 border border-navy-600';
+      });
+      const cleanId = codec.replace('.', '');
+      const activeBtn = document.getElementById(`codec-${cleanId}`);
+      if (activeBtn) {
+        activeBtn.className = 'codec-btn px-2.5 py-1 rounded-lg text-[11px] font-mono bg-tealp-500/20 text-tealp-400 border border-tealp-500';
+      }
+      document.getElementById('stream-codec-badge').textContent = `1080p60 · ${codec}`;
+      document.getElementById('code-codec-label').textContent = cleanId;
+      showToast(`Donanım çözücü: ${codec}`);
+    }
+
+    function togglePenMode() {
+      state.penMode = !state.penMode;
+      const label = document.getElementById('pen-mode-label');
+      label.textContent = state.penMode ? 'Stylus Pen' : 'Multitouch';
+      showToast(state.penMode ? 'Kalem basıncı (Stylus) aktif' : 'Çoklu dokunuş (Multitouch) aktif');
+    }
+
+    function triggerPenRipple(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = Math.round(e.clientX - rect.left);
+      const y = Math.round(e.clientY - rect.top);
+      showToast(`${state.penMode ? 'Pen' : 'Touch'} koordinatı: (${x}, ${y})`);
+    }
+
+    // Trackpad Etkileşimi
+    function updateTrackpadVisual(clientX, clientY, surface) {
+      const rect = surface.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      const cursor = document.getElementById('trackpad-cursor');
+      cursor.classList.remove('hidden');
+      cursor.style.left = `${x}px`;
+      cursor.style.top = `${y}px`;
+      document.getElementById('trackpad-coords').textContent = `X: ${Math.round(x)} · Y: ${Math.round(y)}`;
+    }
+
+    function handleTrackpadMove(e) {
+      updateTrackpadVisual(e.clientX, e.clientY, e.currentTarget);
+    }
+
+    function handleTrackpadTouch(e) {
+      if (e.touches && e.touches.length > 0) {
+        updateTrackpadVisual(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget);
+      }
+    }
+
+    function handleTrackpadClick() {
+      showToast('Trackpad Dokunma (Tap-to-Click)');
+    }
+
+    function toggleVirtualKeyboard() {
+      const drawer = document.getElementById('virtual-keyboard-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function sendRemoteText() {
+      const input = document.getElementById('remote-text-input');
+      if (input.value.trim()) {
+        showToast(`Metin gönderildi: "${input.value.trim()}"`);
+        input.value = '';
+      }
+    }
+
+    function toggleBtHid() {
+      showToast('Bluetooth HID profili aktif (Android 9+ HID)');
+    }
+
+    // Control Deck Kontrolleri
+    function toggleMicMute() {
+      state.micMuted = !state.micMuted;
+      const btn = document.getElementById('btn-mic-mute');
+      const label = document.getElementById('mic-status-label');
+      if (state.micMuted) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-400 text-xs font-semibold transition-all';
+        label.textContent = 'Mic Muted';
+        showToast('Sistem mikrofonu susturuldu');
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tealp-500/15 border border-tealp-500/40 text-tealp-400 text-xs font-semibold transition-all';
+        label.textContent = 'Mic Live';
+        showToast('Sistem mikrofonu açıldı');
+      }
+    }
+
+    function updateVolume(channel, val) {
+      if (channel === 'master') {
+        document.getElementById('master-vol-label').textContent = `${val}%`;
+      } else {
+        document.getElementById(`vol-${channel}`).textContent = `${val}%`;
+      }
+    }
+
+    function triggerDeckTile(btn, message) {
+      btn.classList.add('border-tealp-500', 'bg-tealp-500/15');
+      setTimeout(() => {
+        btn.classList.remove('border-tealp-500', 'bg-tealp-500/15');
+      }, 280);
+      showToast(message);
+    }
+
+    // Developer & Automation Sekmeleri
+    function switchDevSubtab(tab) {
+      const btnDev = document.getElementById('subtab-dev');
+      const btnAuto = document.getElementById('subtab-auto');
+      const panelDev = document.getElementById('panel-developer');
+      const panelAuto = document.getElementById('panel-automation');
+
+      if (tab === 'dev') {
+        btnDev.className = 'py-1.5 rounded-lg font-semibold bg-tealp-500 text-navy-900 transition-all';
+        btnAuto.className = 'py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
+        panelDev.classList.remove('hidden');
+        panelAuto.classList.add('hidden');
+      } else {
+        btnAuto.className = 'py-1.5 rounded-lg font-semibold bg-tealp-500 text-navy-900 transition-all';
+        btnDev.className = 'py-1.5 rounded-lg font-medium text-slate-400 hover:text-white transition-all';
+        panelAuto.classList.remove('hidden');
+        panelDev.classList.add('hidden');
+      }
+    }
+
+    function toggleAutomationSwitch(btn, name) {
+      const isActive = btn.dataset.active === 'true';
+      const next = !isActive;
+      btn.dataset.active = String(next);
+      if (next) {
+        btn.classList.remove('bg-navy-900', 'justify-start');
+        btn.classList.add('bg-tealp-500', 'justify-end');
+        showToast(`${name} etkinleştirildi`);
+      } else {
+        btn.classList.add('bg-navy-900', 'justify-start');
+        btn.classList.remove('bg-tealp-500', 'justify-end');
+        showToast(`${name} duraklatıldı`);
+      }
+    }
+
+    // Toast Bildirim Yöneticisi
+    let toastTimeout = null;
+    function showToast(text) {
+      const toast = document.getElementById('app-toast');
+      const toastText = document.getElementById('app-toast-text');
+      toastText.textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // Canlı Telemetri Simülasyonu (System Health)
+    const cpuHistory = [18, 15, 17, 11, 14, 9, 13, 10];
+    const gpuHistory = [16, 14, 12, 15, 10, 11, 8, 9];
+
+    setInterval(() => {
+      const cpu = Math.floor(22 + Math.random() * 16);
+      const gpu = Math.floor(35 + Math.random() * 18);
+      const cpuTemp = Math.floor(54 + cpu * 0.25);
+      const gpuTemp = Math.floor(58 + gpu * 0.18);
+      const fanRpm = 1380 + cpu * 12;
+
+      const homeCpuMini = document.getElementById('home-cpu-mini');
+      if (homeCpuMini) homeCpuMini.textContent = `CPU ${cpu}%`;
+
+      const cpuPctEl = document.getElementById('cpu-pct-val');
+      if (cpuPctEl) {
+        cpuPctEl.textContent = `${cpu}%`;
+        document.getElementById('cpu-temp-val').textContent = `${cpuTemp}°C`;
+        document.getElementById('cpu-bar').style.width = `${cpu}%`;
+
+        document.getElementById('gpu-pct-val').textContent = `${gpu}%`;
+        document.getElementById('gpu-temp-val').textContent = `${gpuTemp}°C`;
+        document.getElementById('gpu-bar').style.width = `${gpu}%`;
+
+        document.getElementById('fan-rpm-val').textContent = `${fanRpm}`;
+
+        // Sparkline noktalarını güncelle
+        cpuHistory.shift();
+        cpuHistory.push(24 - Math.round((cpu / 100) * 20));
+        const cpuPoints = cpuHistory.map((y, idx) => `${Math.round((idx / 7) * 100)},${y}`).join(' ');
+        document.getElementById('cpu-sparkline').setAttribute('points', cpuPoints);
+
+        gpuHistory.shift();
+        gpuHistory.push(24 - Math.round((gpu / 100) * 20));
+        const gpuPoints = gpuHistory.map((y, idx) => `${Math.round((idx / 7) * 100)},${y}`).join(' ');
+        document.getElementById('gpu-sparkline').setAttribute('points', gpuPoints);
+      }
+    }, 1800);
+  </script>
+</body>
+</html>

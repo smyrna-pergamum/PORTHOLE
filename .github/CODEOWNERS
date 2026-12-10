@@ -12,7 +12,7 @@ crates/protocol/**              @smyrna-pergamum
 
 # Security-sensitive paths
 crates/security/**              @smyrna-pergamum
-apps/android/app/src/main/java/com/januam/companion/security/  @smyrna-pergamum
+apps/android/app/src/main/java/com/davidsakbulut/porthole/security/  @smyrna-pergamum
 
 # CI/CD changes
 .github/**                      @smyrna-pergamum

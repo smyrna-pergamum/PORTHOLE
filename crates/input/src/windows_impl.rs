@@ -5,7 +5,8 @@
 use std::mem;
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 
-const SENSITIVITY: f32 = 10.0;
+/// Client sends pointer deltas already scaled to desktop pixels.
+const SENSITIVITY: f32 = 1.0;
 
 fn send(inputs: &[INPUT]) {
     if inputs.is_empty() {
@@ -21,8 +22,8 @@ pub fn mouse_move(dx: f32, dy: f32) {
         r#type: INPUT_MOUSE,
         Anonymous: INPUT_0 {
             mi: MOUSEINPUT {
-                dx: (dx * SENSITIVITY) as i32,
-                dy: (dy * SENSITIVITY) as i32,
+                dx: (dx * SENSITIVITY).round() as i32,
+                dy: (dy * SENSITIVITY).round() as i32,
                 dwFlags: MOUSEEVENTF_MOVE,
                 ..Default::default()
             },
@@ -68,7 +69,8 @@ pub fn mouse_scroll(dx: f32, dy: f32) {
             Anonymous: INPUT_0 {
                 mi: MOUSEINPUT {
                     dwFlags: MOUSEEVENTF_WHEEL,
-                    mouseData: ((-dy) * 120.0) as u32,
+                    // Signed wheel delta reinterpreted as u32 (WHEEL_DELTA = 120).
+                    mouseData: ((-dy) * 120.0) as i32 as u32,
                     ..Default::default()
                 },
             },
@@ -80,7 +82,7 @@ pub fn mouse_scroll(dx: f32, dy: f32) {
             Anonymous: INPUT_0 {
                 mi: MOUSEINPUT {
                     dwFlags: MOUSEEVENTF_HWHEEL,
-                    mouseData: (dx * 120.0) as u32,
+                    mouseData: (dx * 120.0) as i32 as u32,
                     ..Default::default()
                 },
             },
@@ -134,6 +136,10 @@ pub fn button_action(action: &str) {
         "open_terminal" => {
             send_combo(&[VK_LWIN.0, 0x52]); // Win+R — user can type wt
         }
+        "copy" => send_combo(&[VK_CONTROL.0, 0x43]),
+        "paste" => send_combo(&[VK_CONTROL.0, 0x56]),
+        "alt_tab" => send_combo(&[VK_MENU.0, VK_TAB.0]),
+        "show_desktop" => send_combo(&[VK_LWIN.0, 0x44]),
         _ => {}
     }
 }
@@ -188,5 +194,27 @@ fn key_to_vk(key: &str) -> u16 {
         "up" => VK_UP.0,
         "down" => VK_DOWN.0,
         _ => 0,
+    }
+}
+
+/// Type arbitrary Unicode text (KEYEVENTF_UNICODE, layout independent).
+pub fn type_text(text: &str) {
+    let inputs: Vec<INPUT> = text
+        .encode_utf16()
+        .flat_map(|unit| {
+            [KEYBD_EVENT_FLAGS(0), KEYEVENTF_KEYUP].map(|flag| INPUT {
+                r#type: INPUT_KEYBOARD,
+                Anonymous: INPUT_0 {
+                    ki: KEYBDINPUT {
+                        wScan: unit,
+                        dwFlags: KEYEVENTF_UNICODE | flag,
+                        ..Default::default()
+                    },
+                },
+            })
+        })
+        .collect();
+    if !inputs.is_empty() {
+        send(&inputs);
     }
 }

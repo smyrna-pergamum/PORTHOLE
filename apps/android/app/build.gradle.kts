@@ -6,19 +6,34 @@ plugins {
 }
 
 android {
-    namespace = "com.januam.porthole"
+    namespace = "com.davidsakbulut.porthole"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.januam.porthole"
+        applicationId = "com.davidsakbulut.porthole"
         minSdk = 23
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.1"
+    }
+
+    // Release signing comes from env (CI secrets). Without them the release APK is
+    // signed with the debug key so it can still be sideloaded.
+    val releaseKeystore = System.getenv("PORTHOLE_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("PORTHOLE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PORTHOLE_KEY_ALIAS")
+                keyPassword = System.getenv("PORTHOLE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -40,6 +55,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation("androidx.compose.material:material-icons-extended")
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.appcompat)
 

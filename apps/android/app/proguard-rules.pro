@@ -1,3 +1,3 @@
--keep class com.januam.porthole.** { *; }
+-keep class com.davidsakbulut.porthole.** { *; }
 -keepattributes *Annotation*
 -dontwarn okhttp3.**

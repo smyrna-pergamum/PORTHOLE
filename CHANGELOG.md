@@ -5,6 +5,27 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-10
+
+### Fixed
+- Android: app crashed on launch — Kotlin package did not match the manifest namespace
+- Android: WebSocket reconnect never worked after the first disconnect; stale sockets could overwrite state
+- Android: touchpad moved the cursor only a few pixels; deltas now arrive in desktop pixels
+- Agent: scroll-down was ignored (negative wheel delta cast to `u32` saturated to 0)
+- Agent: mDNS record carried no IP address, so discovered hosts were unreachable
+- Agent: `start_agent` rejected the desktop UI's partial config, so the agent never started
+- Desktop UI: snapshots were ignored (`type` vs `msg_type`) and the CSP blocked the agent WebSocket
+- Build: vendored `protoc`, removed unused `rusqlite` (RUSTSEC-2026-0459), rustfmt/clippy clean
+- CI: Linux WebKitGTK libraries, executable `gradlew`, audit `checks: write`, ESLint 9 config,
+  removed the non-existent dashboard-editor job, release bundle paths, signed release APK
+
+### Added
+- Android UI redesign (navy / teal): connection bar, mode picker, Display, System Health,
+  Remote Input, Control Deck, Developer & Automation, mDNS pairing dialog, `porthole://pair` deep link
+- Live GitHub Actions status in the Developer screen
+- Agent: `type_text` event and Ctrl+C / Ctrl+V / Alt+Tab / Win+D shortcuts
+- `cargo run -p agent-core --example headless` to run the agent without the desktop UI
+
 ## [Unreleased]
 
 ### Added
