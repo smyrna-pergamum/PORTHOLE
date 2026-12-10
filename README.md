@@ -7,10 +7,57 @@
   touchpad, keyboard, and customizable control deck.
 </p>
 
-[![CI Rust](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml)
-[![CI Android](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml/badge.svg)](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)](#platform-support)
+<p align="center">
+  <a href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest">
+    <img src="https://img.shields.io/github/v/release/smyrna-pergamum/PORTHOLE?color=4fc3a1&label=Release" alt="Latest Release"/>
+  </a>
+  <a href="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml">
+    <img src="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml/badge.svg" alt="CI Rust"/>
+  </a>
+  <a href="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml">
+    <img src="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml/badge.svg" alt="CI Android"/>
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-teal.svg" alt="License: MIT"/>
+  </a>
+  <a href="#platform-support">
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue" alt="Platform"/>
+  </a>
+</p>
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="assets/screenshots/home.svg" width="30%" alt="Home — Mode picker"/>
+  &nbsp;&nbsp;
+  <img src="assets/screenshots/system-health.svg" width="30%" alt="System Health"/>
+  &nbsp;&nbsp;
+  <img src="assets/screenshots/control-deck.svg" width="30%" alt="Control Deck"/>
+</p>
+<p align="center">
+  <sub>Home &nbsp;·&nbsp; System Health &nbsp;·&nbsp; Control Deck</sub>
+</p>
+
+---
+
+## Download
+
+| Platform | File | Notes |
+|----------|------|-------|
+| Windows | `PORTHOLE_x64_en-US.msi` | MSI installer, recommended |
+| Windows | `PORTHOLE_x64-setup.exe` | NSIS portable installer |
+| Android | `app-release.apk` | Sideload (API 23+, Android 6+) |
+
+**[→ Latest Release](https://github.com/smyrna-pergamum/PORTHOLE/releases/latest)**
+
+**Android sideload:**
+```bash
+adb install app-release.apk
+```
+
+> **Note:** The Windows virtual display driver (for Extend/Mirror mode) requires a separate install from the release page.
 
 ---
 
@@ -91,11 +138,6 @@ cd apps/android
 cd apps/desktop
 npm install
 cargo tauri dev
-
-# Dashboard editor
-cd apps/dashboard-editor
-npm install
-npm run dev
 ```
 
 ---
@@ -144,16 +186,16 @@ PORTHOLE/
 
 ## Roadmap
 
-| Version | Week | Milestone |
-|---------|------|-----------|
-| v0.1.0 PoC | 4 | Agent + Android skeleton, USB connection |
-| v0.2.0 | 8 | USB/Wi-Fi pairing, CPU/RAM widgets |
-| v0.3.0 Alpha | 14 | Windows Mirror + Extend, H.264 streaming |
-| v0.4.0 | 18 | Touchpad, keyboard, Bluetooth HID, pen |
-| v0.5.0 | 24 | Dashboard Builder, 30 widgets, Control Deck |
-| v0.9.0 Beta | 30 | Security, performance, platform compatibility |
-| **v1.0.0 Stable** | **32** | **Windows Display + multiplatform Dashboard** |
-| v2.0 | Post | 124+ widgets, 30+ templates, AI, MQTT, Home Assistant |
+| Version | Milestone |
+|---------|-----------|
+| ✅ **v0.1.0** | Agent + Android skeleton, USB connection, CI/CD pipeline |
+| v0.2.0 | USB/Wi-Fi pairing, CPU/RAM widgets |
+| v0.3.0 Alpha | Windows Mirror + Extend, H.264 streaming |
+| v0.4.0 | Touchpad, keyboard, Bluetooth HID, pen |
+| v0.5.0 | Dashboard Builder, 30 widgets, Control Deck |
+| v0.9.0 Beta | Security, performance, platform compatibility |
+| **v1.0.0 Stable** | **Windows Display + multiplatform Dashboard** |
+| v2.0 | 124+ widgets, 30+ templates, AI, MQTT, Home Assistant |
 
 ---
 
