@@ -1,0 +1,62 @@
+/* ── Dark Neumorphism Token Sheet ────────────────────────────── */
+:root {
+  --neu-surface:      #1c2d3e;
+  --neu-shadow-dark:  #0e1a24;
+  --neu-shadow-light: #2d4a60;
+  --neu-accent:       #00c4b4;
+  --neu-accent-dim:   #007a73;
+  --neu-text-primary: #c8dce8;
+  --neu-text-second:  #7cb7c5;
+  --neu-text-dim:     #4a7a8f;
+  --neu-pressed:      #162433;
+
+  --radius-sm:  8px;
+  --radius-md:  14px;
+  --radius-lg:  22px;
+  --shadow-off: 6px;
+  --shadow-blur: 12px;
+}
+
+/* ── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--neu-surface);
+  color: var(--neu-text-primary);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* ── Neumorphic helpers ─────────────────────────────────────── */
+.neu-raised {
+  background: var(--neu-surface);
+  box-shadow:
+    calc(-1 * var(--shadow-off)) calc(-1 * var(--shadow-off)) var(--shadow-blur) var(--neu-shadow-light),
+    var(--shadow-off) var(--shadow-off) var(--shadow-blur) var(--neu-shadow-dark);
+  border-radius: var(--radius-md);
+}
+
+.neu-pressed {
+  background: var(--neu-pressed);
+  box-shadow:
+    inset calc(-1 * var(--shadow-off)) calc(-1 * var(--shadow-off)) var(--shadow-blur) var(--neu-shadow-light),
+    inset var(--shadow-off) var(--shadow-off) var(--shadow-blur) var(--neu-shadow-dark);
+  border-radius: var(--radius-md);
+}
+
+.neu-flat {
+  background: var(--neu-surface);
+  box-shadow:
+    calc(-2px) calc(-2px) 4px var(--neu-shadow-light),
+    2px 2px 4px var(--neu-shadow-dark);
+  border-radius: var(--radius-md);
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--neu-shadow-light); border-radius: 2px; }
