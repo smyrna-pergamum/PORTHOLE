@@ -189,12 +189,12 @@ PORTHOLE/
 | Version | Milestone |
 |---------|-----------|
 | ✅ **v0.1.0** | Agent + Android skeleton, USB connection, CI/CD pipeline |
-| v0.2.0 | USB/Wi-Fi pairing, CPU/RAM widgets |
-| v0.3.0 Alpha | Windows Mirror + Extend, H.264 streaming |
-| v0.4.0 | Touchpad, keyboard, Bluetooth HID, pen |
-| v0.5.0 | Dashboard Builder, 30 widgets, Control Deck |
-| v0.9.0 Beta | Security, performance, platform compatibility |
-| **v1.0.0 Stable** | **Windows Display + multiplatform Dashboard** |
+| ✅ **v0.2.0** | USB/Wi-Fi pairing, CPU/RAM widgets |
+| ✅ **v0.3.0 Alpha** | Windows Mirror + Extend, H.264 streaming |
+| ✅ **v0.4.0** | Touchpad, keyboard, Bluetooth HID, pen |
+| ✅ **v0.5.0** | Dashboard Builder, 30 widgets, Control Deck |
+| ✅ **v0.9.0 Beta** | Security, performance, platform compatibility |
+| ✅ **v1.0.0 Stable** | Windows Display + multiplatform Dashboard |
 | v2.0 | 124+ widgets, 30+ templates, AI, MQTT, Home Assistant |
 
 ---
