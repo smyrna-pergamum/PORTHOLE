@@ -1,86 +1,118 @@
 <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0d1f2d"/>
-      <stop offset="100%" stop-color="#1a3a52"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00c4b4"/>
-      <stop offset="100%" stop-color="#0077cc"/>
-    </linearGradient>
-    <linearGradient id="screen" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e88e5"/>
-      <stop offset="100%" stop-color="#00acc1"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#00c4b4" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="#00c4b4" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="shadow">
-      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="#000" flood-opacity="0.5"/>
+    <!-- Raised disc: dual soft drop shadows -->
+    <filter id="neu-raised" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14" result="blur"/>
+      <feOffset in="blur" dx="10" dy="10" result="d-blur"/>
+      <feFlood flood-color="#0e1a24" result="d-col"/>
+      <feComposite in="d-col" in2="d-blur" operator="in" result="d-shadow"/>
+      <feOffset in="blur" dx="-10" dy="-10" result="l-blur"/>
+      <feFlood flood-color="#2d4a60" result="l-col"/>
+      <feComposite in="l-col" in2="l-blur" operator="in" result="l-shadow"/>
+      <feMerge>
+        <feMergeNode in="l-shadow"/>
+        <feMergeNode in="d-shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
     </filter>
+
+    <!-- Small bolt raised -->
+    <filter id="neu-bolt" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/>
+      <feOffset in="blur" dx="3" dy="3" result="d-blur"/>
+      <feFlood flood-color="#0e1a24" result="d-col"/>
+      <feComposite in="d-col" in2="d-blur" operator="in" result="d-shadow"/>
+      <feOffset in="blur" dx="-3" dy="-3" result="l-blur"/>
+      <feFlood flood-color="#2d4a60" result="l-col"/>
+      <feComposite in="l-col" in2="l-blur" operator="in" result="l-shadow"/>
+      <feMerge>
+        <feMergeNode in="l-shadow"/>
+        <feMergeNode in="d-shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Teal glow pass -->
+    <filter id="teal-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Inset shadow blur (for concave glass) -->
+    <filter id="inner-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+
+    <!-- Clip the glass interior -->
+    <clipPath id="glass-clip">
+      <circle cx="256" cy="256" r="150"/>
+    </clipPath>
   </defs>
 
-  <!-- Background -->
-  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Background: rounded square, surface color -->
+  <rect width="512" height="512" rx="96" fill="#1c2d3e"/>
 
-  <!-- Glow -->
-  <circle cx="256" cy="256" r="200" fill="url(#glow)"/>
+  <!-- Porthole ring — raised disc -->
+  <circle cx="256" cy="256" r="210" fill="#1c2d3e" filter="url(#neu-raised)"/>
 
-  <!-- Outer porthole ring -->
-  <circle cx="256" cy="256" r="195" fill="none" stroke="url(#ring)" stroke-width="18" filter="url(#shadow)"/>
+  <!-- Teal accent ring -->
+  <circle cx="256" cy="256" r="175" fill="none" stroke="#00c4b4" stroke-width="2.5"
+          opacity="0.55" filter="url(#teal-glow)"/>
 
-  <!-- Inner porthole ring (bolt ring) -->
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#00c4b4" stroke-width="6" stroke-opacity="0.6"/>
+  <!-- 8 neumorphic bolts -->
+  <circle cx="256" cy="58"  r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
+  <circle cx="256" cy="454" r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
+  <circle cx="58"  cy="256" r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
+  <circle cx="454" cy="256" r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
+  <circle cx="109" cy="109" r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
+  <circle cx="403" cy="109" r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
+  <circle cx="109" cy="403" r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
+  <circle cx="403" cy="403" r="12" fill="#1c2d3e" filter="url(#neu-bolt)"/>
 
-  <!-- Porthole bolts (8 positions) -->
-  <g fill="#00c4b4" opacity="0.9">
-    <circle cx="256" cy="61"  r="10"/>
-    <circle cx="256" cy="451" r="10"/>
-    <circle cx="61"  cy="256" r="10"/>
-    <circle cx="451" cy="256" r="10"/>
-    <circle cx="118" cy="118" r="10"/>
-    <circle cx="394" cy="118" r="10"/>
-    <circle cx="118" cy="394" r="10"/>
-    <circle cx="394" cy="394" r="10"/>
+  <!-- Inner glass — concave (inset shadow via clip) -->
+  <g clip-path="url(#glass-clip)">
+    <!-- Glass base fill (slightly darker for depth) -->
+    <circle cx="256" cy="256" r="150" fill="#16253380"/>
+    <!-- Actual glass surface -->
+    <circle cx="256" cy="256" r="150" fill="#1a2b3c"/>
+    <!-- Inset: dark inner shadow top-left -->
+    <circle cx="240" cy="240" r="162" fill="#0e1a24" opacity="0.70" filter="url(#inner-blur)"/>
+    <!-- Inset: light inner highlight bottom-right -->
+    <circle cx="272" cy="272" r="162" fill="#2d4a60" opacity="0.45" filter="url(#inner-blur)"/>
   </g>
 
-  <!-- Inner screen / window content -->
-  <circle cx="256" cy="256" r="148" fill="url(#screen)" opacity="0.15"/>
-
-  <!-- Desktop monitor shape inside porthole -->
-  <rect x="166" y="196" width="180" height="120" rx="10" fill="#0d2a3f" stroke="#00c4b4" stroke-width="3"/>
-  <!-- Monitor screen -->
-  <rect x="174" y="204" width="164" height="96" rx="6" fill="#0a1929"/>
-  <!-- Screen content - signal bars -->
-  <rect x="186" y="260" width="12" height="28" rx="3" fill="#00c4b4" opacity="0.9"/>
-  <rect x="204" y="248" width="12" height="40" rx="3" fill="#00c4b4" opacity="0.9"/>
-  <rect x="222" y="236" width="12" height="52" rx="3" fill="#1e88e5" opacity="0.9"/>
-  <rect x="240" y="228" width="12" height="60" rx="3" fill="#1e88e5" opacity="0.9"/>
+  <!-- Scene inside glass: desktop monitor -->
+  <rect x="174" y="208" width="112" height="78" rx="7"
+        fill="none" stroke="#6a8fa6" stroke-width="2.5"/>
+  <rect x="181" y="215" width="98" height="58" rx="4" fill="#1a2b3c"/>
+  <!-- Screen bars: system bars going up -->
+  <rect x="190" y="252" width="9" height="15" rx="2" fill="#00c4b4" opacity="0.80"/>
+  <rect x="203" y="244" width="9" height="23" rx="2" fill="#00c4b4" opacity="0.70"/>
+  <rect x="216" y="236" width="9" height="31" rx="2" fill="#00c4b4" opacity="0.60"/>
+  <rect x="229" y="229" width="9" height="38" rx="2" fill="#00c4b4" opacity="0.50"/>
+  <rect x="242" y="224" width="9" height="43" rx="2" fill="#00c4b4" opacity="0.35"/>
   <!-- Monitor stand -->
-  <rect x="246" y="316" width="20" height="12" rx="2" fill="#0d2a3f" stroke="#00c4b4" stroke-width="2"/>
-  <rect x="228" y="326" width="56" height="6" rx="3" fill="#0d2a3f" stroke="#00c4b4" stroke-width="2"/>
+  <rect x="274" y="286" width="13" height="9" rx="2"
+        fill="none" stroke="#6a8fa6" stroke-width="2"/>
+  <rect x="257" y="294" width="47" height="4" rx="2"
+        fill="none" stroke="#6a8fa6" stroke-width="2"/>
 
-  <!-- Phone shape (second screen) -->
-  <rect x="358" y="208" width="52" height="88" rx="8" fill="#0d2a3f" stroke="#00c4b4" stroke-width="3"/>
-  <rect x="363" y="216" width="42" height="66" rx="4" fill="#0a1929"/>
-  <!-- Phone home button -->
-  <circle cx="384" cy="288" r="4" fill="#00c4b4" opacity="0.7"/>
-  <!-- Phone screen content -->
-  <rect x="368" y="221" width="32" height="4" rx="2" fill="#1e88e5" opacity="0.6"/>
-  <rect x="368" y="230" width="24" height="4" rx="2" fill="#00c4b4" opacity="0.5"/>
-  <rect x="368" y="239" width="28" height="4" rx="2" fill="#1e88e5" opacity="0.4"/>
+  <!-- Phone (second screen) -->
+  <rect x="306" y="213" width="36" height="62" rx="7"
+        fill="none" stroke="#6a8fa6" stroke-width="2.5"/>
+  <rect x="312" y="219" width="24" height="47" rx="4" fill="#1a2b3c"/>
+  <rect x="315" y="224" width="18" height="2.5" rx="1.25" fill="#00c4b4" opacity="0.65"/>
+  <rect x="315" y="230" width="13" height="2.5" rx="1.25" fill="#6a8fa6" opacity="0.50"/>
+  <rect x="315" y="236" width="16" height="2.5" rx="1.25" fill="#6a8fa6" opacity="0.45"/>
+  <rect x="315" y="242" width="11" height="2.5" rx="1.25" fill="#6a8fa6" opacity="0.40"/>
+  <rect x="315" y="248" width="14" height="2.5" rx="1.25" fill="#6a8fa6" opacity="0.35"/>
+  <rect x="317" y="258" width="10" height="2" rx="1" fill="#6a8fa6" opacity="0.30"/>
 
-  <!-- Connection arc between desktop and phone -->
-  <path d="M 346 256 Q 352 230 358 240" stroke="#00c4b4" stroke-width="2.5" fill="none" stroke-dasharray="5,3" opacity="0.8"/>
-
-  <!-- Wi-Fi signal symbol (top right of inner area) -->
-  <g transform="translate(192, 218)" opacity="0.9">
-    <path d="M0 12 Q8 4 16 12" stroke="#00c4b4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <path d="M-5 7 Q8 -3 21 7" stroke="#00c4b4" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
-    <circle cx="8" cy="15" r="2.5" fill="#00c4b4"/>
-  </g>
-
-  <!-- PORTHOLE text -->
-  <text x="256" y="405" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6" fill="#00c4b4">PORTHOLE</text>
+  <!-- Connection dots between monitor and phone -->
+  <circle cx="295" cy="253" r="2.5" fill="#00c4b4" opacity="0.80"/>
+  <circle cx="300" cy="253" r="2.5" fill="#00c4b4" opacity="0.50"/>
+  <circle cx="305" cy="253" r="2.5" fill="#00c4b4" opacity="0.25"/>
 </svg>
