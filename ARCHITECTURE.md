@@ -2,7 +2,7 @@
 
 ## Overview
 
-Android Desktop Companion is a mono-repo containing a Rust desktop agent, a Kotlin/Compose Android client, a React/TypeScript dashboard editor, and a C++20 Windows display driver.
+PORTHOLE is a mono-repo containing a Rust desktop agent, a Kotlin/Compose Android client, a React/TypeScript dashboard editor, and a C++20 Windows display driver.
 
 ## Module Map
 

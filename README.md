@@ -1,6 +1,6 @@
 # PORTHOLE
 
-> Android telefon ve tabletleri ikinci ekran, sistem monitörü, touchpad, klavye ve kişiselleştirilebilir kontrol paneline dönüştüren açık kaynak platform.
+> Turn your Android phone or tablet into a second screen, system monitor, touchpad, keyboard, and customizable control deck — open source, no cloud required.
 
 [![CI Rust](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml)
 [![CI Android](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml/badge.svg)](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml)
@@ -9,26 +9,26 @@
 
 ---
 
-## Özellikler
+## Features
 
-| Mod | Açıklama |
-|-----|----------|
-| **Display** | Extend / Mirror; USB veya Wi-Fi; pen ve multitouch; H.264 → H.265/AV1 |
-| **System Health** | CPU, GPU, RAM, disk, sıcaklık, fan, batarya, ağ, işlemler |
-| **Remote Input** | Touchpad, scroll, drag, klavye, Bluetooth HID |
-| **Control Deck** | Medya, ses/mikrofon, kısayollar, makrolar, OBS, uygulama bazlı ses |
-| **Developer** | AI coding oturumları, GitHub CI durumu, kullanım bilgileri |
-| **Automation** | Webhook, MQTT, Home Assistant, yerel kural motoru |
+| Mode | Description |
+|------|-------------|
+| **Display** | Extend / Mirror; USB or Wi-Fi; pen and multitouch; H.264 → H.265/AV1 |
+| **System Health** | CPU, GPU, RAM, disk, temperature, fan, battery, network, processes |
+| **Remote Input** | Touchpad, scroll, drag, keyboard, Bluetooth HID |
+| **Control Deck** | Media, mic, shortcuts, macros, OBS, per-app audio, output switcher |
+| **Developer** | AI coding sessions, GitHub CI status, token usage dashboard |
+| **Automation** | Webhook, MQTT, Home Assistant, local rule engine |
 
-**124+ widget · 30+ şablon · 15+ dil · Bulut gerektirmez**
+**124+ widgets · 30+ templates · 15+ languages · No cloud · No account**
 
 ---
 
-## Mimari
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                   Desktop Agent (Rust + Tauri)       │
+│                Desktop Agent (Rust + Tauri)          │
 │  ┌──────────┐  ┌──────────┐  ┌───────────────────┐  │
 │  │ Display  │  │  Input   │  │  System Health    │  │
 │  │ Engine   │  │ Handler  │  │  Monitor          │  │
@@ -37,34 +37,34 @@
 │  │  Media   │  │Automation│  │  Dashboard API    │  │
 │  │ Control  │  │  Engine  │  │  (WebSocket)      │  │
 │  └──────────┘  └──────────┘  └───────────────────┘  │
-│              Transport Layer (USB / Wi-Fi / BT)      │
+│          Transport Layer  (USB / Wi-Fi / BT)         │
 └─────────────────────────────────────────────────────┘
-                           │  Encrypted (TLS 1.3)
+                    │  Encrypted (TLS 1.3)
 ┌─────────────────────────────────────────────────────┐
-│              Android Client (Kotlin + Compose)       │
+│            Android Client (Kotlin + Compose)         │
 │  ┌──────────┐  ┌──────────┐  ┌───────────────────┐  │
-│  │ Display  │  │ Input    │  │  Dashboard        │  │
+│  │ Display  │  │  Input   │  │  Dashboard        │  │
 │  │ Renderer │  │ Capture  │  │  Builder          │  │
 │  │(SurfaceV)│  │          │  │  (drag & drop)    │  │
 │  └──────────┘  └──────────┘  └───────────────────┘  │
 └─────────────────────────────────────────────────────┘
 ```
 
-## Bağlantı Seçenekleri
+## Connection Options
 
 ```
-Android ──USB──────► Desktop Agent   (≤40ms latency @ 1080p60)
-Android ──Wi-Fi────► Desktop Agent   (≤70ms, TLS 1.3, mDNS/QR pairing)
+Android ──USB──────► Desktop Agent   (≤ 40 ms latency @ 1080p60)
+Android ──Wi-Fi────► Desktop Agent   (≤ 70 ms, TLS 1.3, mDNS / QR pairing)
 Android ──Bluetooth► Desktop Agent   (HID input only, Android 9+)
 ```
 
 ---
 
-## Hızlı Başlangıç
+## Quick Start
 
-### Gereksinimler
+### Requirements
 
-| Araç | Versiyon |
+| Tool | Version |
 |------|---------|
 | Rust | 1.85+ (Edition 2024) |
 | Android Studio | Ladybug+ |
@@ -72,17 +72,17 @@ Android ──Bluetooth► Desktop Agent   (HID input only, Android 9+)
 | Node.js | 24 LTS |
 | Tauri CLI | 2.x |
 
-### Kurulum
+### Build & Run
 
 ```bash
-# Rust araçları
+# Install Tauri CLI
 cargo install tauri-cli
 
-# Android bağımlılıkları
+# Android debug APK
 cd apps/android
 ./gradlew assembleDebug
 
-# Desktop agent (geliştirme)
+# Desktop agent (dev mode)
 cd apps/desktop
 npm install
 cargo tauri dev
@@ -95,12 +95,41 @@ npm run dev
 
 ---
 
-## Platform Desteği
+## Repository Layout
 
-| Özellik | Windows | Linux | macOS |
+```
+PORTHOLE/
+├── apps/
+│   ├── desktop/           # Tauri 2.x desktop agent (Rust + React/TS)
+│   ├── android/           # Kotlin + Compose Android client (min API 23)
+│   └── dashboard-editor/  # Drag-and-drop dashboard builder (React/TS)
+├── crates/
+│   ├── agent-core         # Orchestration, state machine, plugin API
+│   ├── protocol           # Protobuf v3 message definitions
+│   ├── transport          # USB (ADB reverse), Wi-Fi (QUIC/TLS), Bluetooth HID
+│   ├── security           # TLS 1.3, pairing, OS secrets vault
+│   ├── display            # GPU capture → H.264/H.265 encode → stream
+│   ├── input              # Touchpad, multitouch, pen, keyboard synthesis
+│   ├── monitoring         # CPU / GPU / RAM / disk / fan / network (sysinfo)
+│   ├── media              # GSMTC, CoreAudio, MPRIS adapters
+│   ├── automation         # Webhook, MQTT, Home Assistant, rule engine
+│   └── platform           # OS adapters (Windows / Linux / macOS)
+├── native/windows/        # C++20 — IddCx virtual display driver, DXGI capture
+├── widgets/               # Widget JSON definitions
+├── templates/             # Dashboard template JSON
+├── locales/               # i18n (en, tr, de, …)
+├── assets/icons/          # SVG icon set (teal / navy theme)
+└── docs/adr/              # Architecture Decision Records
+```
+
+---
+
+## Platform Support
+
+| Feature | Windows | Linux | macOS |
 |---------|---------|-------|-------|
-| Extend Display | ✅ MVP | 🔬 Ar-Ge | 🔬 Ar-Ge |
-| Mirror | ✅ MVP | 🔬 Ar-Ge | 🔬 Ar-Ge |
+| Extend Display | ✅ MVP | 🔬 R&D | 🔬 R&D |
+| Mirror | ✅ MVP | 🔬 R&D | 🔬 R&D |
 | Dashboard | ✅ | ✅ | ✅ |
 | Remote Input | ✅ | ✅ | ✅ |
 | Bluetooth HID | ✅ | ✅ | ✅ |
@@ -108,32 +137,32 @@ npm run dev
 
 ---
 
-## Referanslar
+## Roadmap
 
-- [DisplayMaster](https://github.com/Tidesx3/DisplayMaster) — Windows sanal ekran, C++20/WinUI
-- [PhoneBox](https://github.com/ersinkoc/phonebox) — .NET/Android kontrol paneli
-
----
-
-## Yol Haritası
-
-| Versiyon | Hafta | Öne Çıkan |
-|----------|-------|-----------|
-| v0.1.0 PoC | 4 | Agent + Android iskeleti |
-| v0.2.0 | 8 | USB/Wi-Fi, CPU/RAM widget |
-| v0.3.0 Alpha | 14 | Windows Mirror + Extend, H.264 |
-| v0.4.0 | 18 | Touchpad, klavye, Bluetooth HID, pen |
-| v0.5.0 | 24 | Dashboard Builder, 30 widget, Control Deck |
-| v0.9.0 Beta | 30 | Güvenlik, performans, platform uyumu |
-| **v1.0.0** | **32** | **Windows Display + multiplatform Dashboard** |
-| v2.0 | Sonrası | 124+ widget, 30+ şablon, AI, MQTT |
+| Version | Week | Milestone |
+|---------|------|-----------|
+| v0.1.0 PoC | 4 | Agent + Android skeleton, USB connection |
+| v0.2.0 | 8 | USB/Wi-Fi pairing, CPU/RAM widgets |
+| v0.3.0 Alpha | 14 | Windows Mirror + Extend, H.264 streaming |
+| v0.4.0 | 18 | Touchpad, keyboard, Bluetooth HID, pen |
+| v0.5.0 | 24 | Dashboard Builder, 30 widgets, Control Deck |
+| v0.9.0 Beta | 30 | Security, performance, platform compatibility |
+| **v1.0.0 Stable** | **32** | **Windows Display + multiplatform Dashboard** |
+| v2.0 | Post | 124+ widgets, 30+ templates, AI, MQTT, Home Assistant |
 
 ---
 
-## Katkıda Bulunma
+## References
 
-[CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun. Branch stratejisi: `main`, `feature/*`, `fix/*`, `release/*`, `hotfix/*`. Tüm PR'lar CI + güvenlik taraması gerektirir.
+- [DisplayMaster](https://github.com/Tidesx3/DisplayMaster) — Windows virtual display driver (C++20 / WinUI)
+- [PhoneBox](https://github.com/ersinkoc/phonebox) — .NET/Android control panel
 
-## Lisans
+---
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Branch strategy: `main`, `feature/*`, `fix/*`, `release/*`, `hotfix/*`. All PRs require CI + security scan. Driver and protocol changes are subject to additional review (see [CODEOWNERS](.github/CODEOWNERS)).
+
+## License
 
 [MIT](LICENSE) © 2026 Januam
