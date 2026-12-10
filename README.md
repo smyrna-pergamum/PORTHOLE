@@ -1,6 +1,11 @@
-# PORTHOLE
+<p align="center">
+  <img src="assets/banner.svg" alt="PORTHOLE — Android Desktop Companion" width="100%"/>
+</p>
 
-> Turn your Android phone or tablet into a second screen, system monitor, touchpad, keyboard, and customizable control deck — open source, no cloud required.
+<p align="center">
+  Turn your Android phone or tablet into a second screen, system monitor,<br/>
+  touchpad, keyboard, and customizable control deck — open source, no cloud required.
+</p>
 
 [![CI Rust](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml/badge.svg)](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml)
 [![CI Android](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml/badge.svg)](https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml)
