@@ -44,6 +44,15 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    testOptions { unitTests { isIncludeAndroidResources = true } }
+}
+
+// `-PportholeShots=<dir>` renders the store/website screenshots (see StoreScreenshots).
+tasks.withType<Test>().configureEach {
+    val shots = (project.findProperty("portholeShots") ?: "").toString()
+    systemProperty("porthole.shots", shots)
+    // Robolectric is heavy; plain test runs leave the screenshot class out.
+    if (shots.isBlank()) exclude("**/StoreScreenshots*")
 }
 
 dependencies {
@@ -75,6 +84,12 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     testImplementation(libs.junit)
+    // Renders the real Compose screens on the JVM for the website screenshots.
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation(libs.androidx.junit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

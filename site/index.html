@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PORTHOLE: Android telefonunla Windows’u yönet</title>
-<meta name="description" content="PORTHOLE, Android telefonu Windows bilgisayar için ikinci ekran, fare, klavye ve kumanda yapar; QR ile Wi-Fi, USB ya da Bluetooth üzerinden bağlanır.">
+<title data-i18n="meta.title">PORTHOLE: run Windows from your Android phone</title>
+<meta name="description" data-i18n-attr="content:meta.desc" content="PORTHOLE turns an Android phone into a second screen, mouse, keyboard and remote for a Windows PC, paired by QR over Wi-Fi, USB or Bluetooth.">
+<link rel="alternate" hreflang="en" href="https://smyrna-pergamum.github.io/PORTHOLE/?lang=en">
+<link rel="alternate" hreflang="tr" href="https://smyrna-pergamum.github.io/PORTHOLE/?lang=tr">
+<link rel="alternate" hreflang="de" href="https://smyrna-pergamum.github.io/PORTHOLE/?lang=de">
 <link rel="icon" href="img/icon-256.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,18 +15,25 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<a class="skip" href="#ekran">İçeriğe geç</a>
+<a class="skip" href="#ekran" data-i18n="skip">Skip to content</a>
 
 <header class="nav">
   <div class="container nav-row">
-    <a class="wordmark" href="#top" aria-label="PORTHOLE ana sayfa"><img src="img/icon-256.png" width="28" height="28" alt="">PORTHOLE</a>
-    <nav aria-label="Bölümler">
-      <a href="#ekran">Ekran</a>
-      <a href="#kumanda">Kumanda</a>
-      <a href="#klavye">Klavye</a>
-      <a href="#baglanti">Bağlantı</a>
+    <a class="wordmark" href="#top" aria-label="PORTHOLE home" data-i18n-attr="aria-label:nav.home"><img src="img/icon-256.png" width="28" height="28" alt="">PORTHOLE</a>
+    <nav aria-label="Sections" data-i18n-attr="aria-label:nav.label">
+      <a href="#ekran" data-i18n="nav.display">Display</a>
+      <a href="#kumanda" data-i18n="nav.deck">Control deck</a>
+      <a href="#klavye" data-i18n="nav.keyboard">Keyboard</a>
+      <a href="#baglanti" data-i18n="nav.connect">Connect</a>
     </nav>
-    <a class="nav-get" href="#indir">İndir</a>
+    <label class="lang"><span class="visually-hidden" data-i18n="lang.label">Language</span>
+      <select data-lang>
+        <option value="en" lang="en">English</option>
+        <option value="tr" lang="tr">Türkçe</option>
+        <option value="de" lang="de">Deutsch</option>
+      </select>
+    </label>
+    <a class="nav-get" href="#indir" data-i18n="nav.get">Download</a>
   </div>
 </header>
 
@@ -31,28 +41,28 @@
   <section class="hero" data-lens aria-labelledby="hero-title">
     <div class="container hero-grid">
       <div class="hero-text">
-        <h1 id="hero-title">Telefonun, bilgisayarının bir parçası.</h1>
-        <p class="lede">Android telefonu Windows için ekran, fare, klavye ve kumanda yap.</p>
+        <h1 id="hero-title" data-i18n="hero.title">Your phone, part of your PC.</h1>
+        <p class="lede" data-i18n="hero.lede">Make your Android phone a screen, mouse, keyboard and remote for Windows.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest/download/app-release.apk">APK’yı indir</a>
-          <a class="btn btn-quiet" href="#baglanti">Nasıl bağlanır</a>
+          <a class="btn btn-primary" href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest/download/app-release.apk" data-i18n="hero.apk">Download the APK</a>
+          <a class="btn btn-quiet" href="#baglanti" data-i18n="hero.how">How to connect</a>
         </div>
       </div>
       <div class="hero-stack" aria-hidden="true">
         <div class="tcard rest" style="--r:-5deg; --dx:-30%; --dy:-8%">
-          <p class="tc-label">Ses</p><p class="tc-figure num">%56</p>
+          <p class="tc-label" data-i18n="tile.volume">Volume</p><p class="tc-figure num" data-pct="56">56%</p>
           <div class="tc-bar"><span style="--v:.56"></span></div>
         </div>
         <div class="tcard rest tc-shot" style="--r:3deg; --dx:18%; --dy:-26%">
           <img src="img/pc-agent.png" width="436" height="699" alt="">
         </div>
         <div class="tcard rest" style="--r:-1deg; --dx:4%; --dy:34%">
-          <p class="tc-label">Ekran modu</p><p class="tc-title">Çoğalt</p>
+          <p class="tc-label" data-i18n="tile.mode">Display mode</p><p class="tc-title" data-i18n="mode.duplicate">Duplicate</p>
           <div class="tc-screens"><span></span><span></span></div>
         </div>
       </div>
     </div>
-    <p class="container hint">İmleç bir lomboz: içinden telefonun gördüğü görünür. Hızlı gezdir.</p>
+    <p class="container hint" data-i18n="hero.hint">Your cursor is a porthole: look through it to see the phone’s view. Move it fast.</p>
     <div class="hero-reveal" aria-hidden="true"></div>
     <div class="lens-ring" aria-hidden="true"></div>
   </section>
@@ -60,55 +70,55 @@
   <section id="ekran" class="band" aria-labelledby="ekran-title">
     <div class="container split">
       <div class="split-text">
-        <h2 id="ekran-title">Dört ekran modu, Win+P gibi</h2>
-        <p>Telefon PC’nin ekranını canlı gösterir; dokunduğun yer fare tıklamasına dönüşür.</p>
+        <h2 id="ekran-title" data-i18n="ekran.title">Four display modes, like Win+P</h2>
+        <p data-i18n="ekran.lede">The phone shows the PC screen live; a tap becomes a mouse click.</p>
         <fieldset class="modes">
-          <legend class="visually-hidden">Ekran modu</legend>
-          <label><input type="radio" name="mode" value="pc_only">Yalnızca PC</label>
-          <label><input type="radio" name="mode" value="duplicate" checked>Çoğalt</label>
-          <label><input type="radio" name="mode" value="extend">Genişlet</label>
-          <label><input type="radio" name="mode" value="second_only">Yalnızca telefon</label>
+          <legend class="visually-hidden" data-i18n="mode.legend">Display mode</legend>
+          <label><input type="radio" name="mode" value="pc_only"><span data-i18n="mode.pc_only">PC only</span></label>
+          <label><input type="radio" name="mode" value="duplicate" checked><span data-i18n="mode.duplicate">Duplicate</span></label>
+          <label><input type="radio" name="mode" value="extend"><span data-i18n="mode.extend">Extend</span></label>
+          <label><input type="radio" name="mode" value="second_only"><span data-i18n="mode.second_only">Phone only</span></label>
         </fieldset>
-        <p class="mode-note" aria-live="polite" data-note>Telefon, PC ekranının aynısını gösterir.</p>
+        <p class="mode-note" aria-live="polite" data-note data-i18n="note.duplicate">The phone shows exactly what the PC screen shows. The window moves on both.</p>
       </div>
-      <figure class="diagram" data-mode="duplicate" aria-label="Ekran modu diyagramı: PC monitörü ve telefon, sürüklenebilir bir pencereyle">
+      <figure class="diagram" data-mode="duplicate" aria-label="Display mode diagram: a PC monitor and a phone with a draggable window" data-i18n-attr="aria-label:diagram.label">
         <div class="monitor">
-          <div class="screen" data-pc><span class="snum">1</span><div class="win" data-win><span class="win-bar">Not Defteri</span><span class="win-body"></span></div></div>
+          <div class="screen" data-pc><span class="snum">1</span><div class="win" data-win><span class="win-bar" data-i18n="win.title">Notepad</span><span class="win-body"></span></div></div>
           <span class="stand"></span>
         </div>
         <div class="phone">
-          <div class="screen" data-phone><span class="snum">1</span><div class="win" data-win><span class="win-bar">Not Defteri</span><span class="win-body"></span></div></div>
+          <div class="screen" data-phone><span class="snum">1</span><div class="win" data-win><span class="win-bar" data-i18n="win.title">Notepad</span><span class="win-body"></span></div></div>
         </div>
-        <figcaption>Pencereyi sürükle. Genişlet ve yalnızca telefon için PC’de ikinci bir ekran ya da sanal ekran sürücüsü gerekir.</figcaption>
+        <figcaption data-i18n="ekran.caption">Drag the window. Extend and phone only need a second display or a virtual display driver on the PC.</figcaption>
       </figure>
     </div>
   </section>
 
   <section id="kumanda" class="deck-section" aria-labelledby="kumanda-title">
     <div class="container">
-      <h2 id="kumanda-title">Sekiz düğme, iki sürgü</h2>
-      <p class="section-lede">Her düğme PC’de bir iş yapar. Burada da bu sayfada yapar: dene.</p>
+      <h2 id="kumanda-title" data-i18n="deck.title">Eight buttons, two sliders</h2>
+      <p class="section-lede" data-i18n="deck.lede">Each button does one job on the PC. Here it does it to this page: try it.</p>
       <div class="deck">
-        <div class="deck-grid" role="group" aria-label="Kumanda düğmeleri">
-          <button type="button" class="pad" data-act="play" data-say="Çalan medyayı duraklatır ya da sürdürür." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>Oynat / Duraklat</button>
-          <button type="button" class="pad" data-act="next" data-say="Sıradaki parçaya geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg>Sonraki</button>
-          <button type="button" class="pad" data-act="mute" data-say="Ana sesi kapatır, bir daha basınca açar." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" /></svg>Sessiz</button>
-          <button type="button" class="pad" data-act="shot" data-say="Win+PrtSc: ekran görüntüsünü Resimler klasörüne kaydeder."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Ekran görüntüsü</button>
-          <button type="button" class="pad" data-act="lock" data-say="Bilgisayarı kilitler; açmak için parolan gerekir."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg>Kilitle</button>
-          <button type="button" class="pad" data-act="calc" data-say="Hesap makinesini açar, açıksa kapatır." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 6h6v3H9zM9 12h1M14 12h1M9 16h1M14 16h1"/></svg>Hesap makinesi</button>
-          <button type="button" class="pad" data-act="start" data-say="Başlat menüsünü açar ya da kapatır."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Başlat</button>
-          <button type="button" class="pad" data-act="alttab" data-say="Alt+Tab: açık pencereler arasında geçer."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v10H3zM8 18h13V8"/></svg>Alt+Tab</button>
+        <div class="deck-grid" role="group" aria-label="Control deck buttons" data-i18n-attr="aria-label:deck.group">
+          <button type="button" class="pad" data-act="play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg><span data-i18n="pad.play">Play / Pause</span></button>
+          <button type="button" class="pad" data-act="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg><span data-i18n="pad.next">Next</span></button>
+          <button type="button" class="pad" data-act="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6" /></svg><span data-i18n="pad.mute">Mute</span></button>
+          <button type="button" class="pad" data-act="shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span data-i18n="pad.shot">Screenshot</span></button>
+          <button type="button" class="pad" data-act="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="pad.lock">Lock</span></button>
+          <button type="button" class="pad" data-act="calc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 6h6v3H9zM9 12h1M14 12h1M9 16h1M14 16h1"/></svg><span data-i18n="pad.calc">Calculator</span></button>
+          <button type="button" class="pad" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span data-i18n="pad.start">Start</span></button>
+          <button type="button" class="pad" data-act="alttab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h13v10H3zM8 18h13V8"/></svg><span>Alt+Tab</span></button>
         </div>
         <div class="sliders">
-          <div class="np" aria-live="off">
-            <p class="np-title"><span data-np-title>Örnek parça 1</span><span class="np-state" data-np-state>Durdu</span></p>
+          <div class="np">
+            <p class="np-title"><span data-np-title>Sample track 1</span><span class="np-state" data-np-state data-i18n="np.stopped">Stopped</span></p>
             <div class="np-bar"><span data-np-bar></span></div>
           </div>
-          <label class="slider">Ana ses <output class="num" for="vol">%56</output>
-            <input id="vol" type="range" min="0" max="100" value="56" data-out></label>
-          <label class="slider">Ekran parlaklığı <output class="num" for="bri">%100</output>
-            <input id="bri" type="range" min="10" max="100" value="100" data-out data-dim></label>
-          <p class="deck-say" role="status" data-say-out>Bir düğmeye bas, PC’de ne olacağını gör.</p>
+          <label class="slider"><span data-i18n="slider.volume">Master volume</span> <output class="num" for="vol">56%</output>
+            <input id="vol" type="range" min="0" max="100" value="56"></label>
+          <label class="slider"><span data-i18n="slider.brightness">Screen brightness</span> <output class="num" for="bri">100%</output>
+            <input id="bri" type="range" min="10" max="100" value="100" data-dim></label>
+          <p class="deck-say" role="status" data-say-out data-i18n="deck.say">Press a button to see what it does on the PC.</p>
         </div>
       </div>
     </div>
@@ -116,16 +126,18 @@
 
   <section id="klavye" class="band" aria-labelledby="klavye-title">
     <div class="container">
-      <h2 id="klavye-title">Windows’un ekran klavyesi, cebinde</h2>
-      <p class="section-lede">Ctrl, Alt, Shift ve Win basılı kalır; sonraki tuşla birlikte gider.</p>
+      <h2 id="klavye-title" data-i18n="kb.title">The Windows on-screen keyboard, in your pocket</h2>
+      <p class="section-lede" data-i18n="kb.lede">Ctrl, Alt, Shift and Win stay down and go with the next key.</p>
       <div class="osk">
-        <p class="osk-out" aria-live="polite"><span data-typed></span><span class="caret" aria-hidden="true"></span></p>
-        <div class="keys" role="group" aria-label="Ekran klavyesi">
+        <p class="osk-out" aria-live="polite"><span data-typed data-placeholder="Press the keys or type on your keyboard" data-i18n-attr="data-placeholder:kb.placeholder"></span><span class="caret" aria-hidden="true"></span></p>
+        <div class="keys" role="group" aria-label="On-screen keyboard" data-i18n-attr="aria-label:kb.group">
+
 <div class="krow"><button type="button" class="key" style="--w:1" data-k="`">`</button><button type="button" class="key" style="--w:1" data-k="1">1</button><button type="button" class="key" style="--w:1" data-k="2">2</button><button type="button" class="key" style="--w:1" data-k="3">3</button><button type="button" class="key" style="--w:1" data-k="4">4</button><button type="button" class="key" style="--w:1" data-k="5">5</button><button type="button" class="key" style="--w:1" data-k="6">6</button><button type="button" class="key" style="--w:1" data-k="7">7</button><button type="button" class="key" style="--w:1" data-k="8">8</button><button type="button" class="key" style="--w:1" data-k="9">9</button><button type="button" class="key" style="--w:1" data-k="0">0</button><button type="button" class="key" style="--w:1" data-k="-">-</button><button type="button" class="key" style="--w:1" data-k="=">=</button><button type="button" class="key" style="--w:1.8" data-k="⌫">⌫</button></div>
 <div class="krow"><button type="button" class="key" style="--w:1.4" data-k="Tab">Tab</button><button type="button" class="key" style="--w:1" data-k="q">q</button><button type="button" class="key" style="--w:1" data-k="w">w</button><button type="button" class="key" style="--w:1" data-k="e">e</button><button type="button" class="key" style="--w:1" data-k="r">r</button><button type="button" class="key" style="--w:1" data-k="t">t</button><button type="button" class="key" style="--w:1" data-k="y">y</button><button type="button" class="key" style="--w:1" data-k="u">u</button><button type="button" class="key" style="--w:1" data-k="i">i</button><button type="button" class="key" style="--w:1" data-k="o">o</button><button type="button" class="key" style="--w:1" data-k="p">p</button><button type="button" class="key" style="--w:1" data-k="[">[</button><button type="button" class="key" style="--w:1" data-k="]">]</button><button type="button" class="key" style="--w:1.3" data-k="\">\</button></div>
 <div class="krow"><button type="button" class="key" style="--w:1.7" data-k="Caps">Caps</button><button type="button" class="key" style="--w:1" data-k="a">a</button><button type="button" class="key" style="--w:1" data-k="s">s</button><button type="button" class="key" style="--w:1" data-k="d">d</button><button type="button" class="key" style="--w:1" data-k="f">f</button><button type="button" class="key" style="--w:1" data-k="g">g</button><button type="button" class="key" style="--w:1" data-k="h">h</button><button type="button" class="key" style="--w:1" data-k="j">j</button><button type="button" class="key" style="--w:1" data-k="k">k</button><button type="button" class="key" style="--w:1" data-k="l">l</button><button type="button" class="key" style="--w:1" data-k=";">;</button><button type="button" class="key" style="--w:1" data-k="&#x27;">&#x27;</button><button type="button" class="key" style="--w:1.9" data-k="Enter">Enter</button></div>
-<div class="krow"><button type="button" class="key" style="--w:2.2" data-k="Shift">Shift</button><button type="button" class="key" style="--w:1" data-k="z">z</button><button type="button" class="key" style="--w:1" data-k="x">x</button><button type="button" class="key" style="--w:1" data-k="c">c</button><button type="button" class="key" style="--w:1" data-k="v">v</button><button type="button" class="key" style="--w:1" data-k="b">b</button><button type="button" class="key" style="--w:1" data-k="n">n</button><button type="button" class="key" style="--w:1" data-k="m">m</button><button type="button" class="key" style="--w:1" data-k=",">,</button><button type="button" class="key" style="--w:1" data-k=".">.</button><button type="button" class="key" style="--w:1" data-k="/">/</button><button type="button" class="key" style="--w:1.1" data-k="↑" data-glyph="↑" aria-label="Yukarı ok"></button><button type="button" class="key" style="--w:1.2" data-k="Del">Del</button></div>
-<div class="krow"><button type="button" class="key" style="--w:1.4" data-k="Ctrl">Ctrl</button><button type="button" class="key" style="--w:1.2" data-k="Win">Win</button><button type="button" class="key" style="--w:1.2" data-k="Alt">Alt</button><button type="button" class="key" style="--w:5" data-k="Space"><span class=visually-hidden>Boşluk</span></button><button type="button" class="key" style="--w:1.1" data-k="Menu">Menu</button><button type="button" class="key" style="--w:1.1" data-k="←" data-glyph="←" aria-label="Sol ok"></button><button type="button" class="key" style="--w:1.1" data-k="↓" data-glyph="↓" aria-label="Aşağı ok"></button><button type="button" class="key" style="--w:1.1" data-k="→" data-glyph="→" aria-label="Sağ ok"></button></div>
+<div class="krow"><button type="button" class="key" style="--w:2.2" data-k="Shift">Shift</button><button type="button" class="key" style="--w:1" data-k="z">z</button><button type="button" class="key" style="--w:1" data-k="x">x</button><button type="button" class="key" style="--w:1" data-k="c">c</button><button type="button" class="key" style="--w:1" data-k="v">v</button><button type="button" class="key" style="--w:1" data-k="b">b</button><button type="button" class="key" style="--w:1" data-k="n">n</button><button type="button" class="key" style="--w:1" data-k="m">m</button><button type="button" class="key" style="--w:1" data-k=",">,</button><button type="button" class="key" style="--w:1" data-k=".">.</button><button type="button" class="key" style="--w:1" data-k="/">/</button><button type="button" class="key" style="--w:1.1" data-k="↑" data-glyph="↑" aria-label="Up arrow" data-i18n-attr="aria-label:kb.up"></button><button type="button" class="key" style="--w:1.2" data-k="Del">Del</button></div>
+<div class="krow"><button type="button" class="key" style="--w:1.4" data-k="Ctrl">Ctrl</button><button type="button" class="key" style="--w:1.2" data-k="Win">Win</button><button type="button" class="key" style="--w:1.2" data-k="Alt">Alt</button><button type="button" class="key" style="--w:5" data-k="Space"><span class="visually-hidden" data-i18n="kb.space">Space</span></button><button type="button" class="key" style="--w:1.1" data-k="Menu">Menu</button><button type="button" class="key" style="--w:1.1" data-k="←" data-glyph="←" aria-label="Left arrow" data-i18n-attr="aria-label:kb.left"></button><button type="button" class="key" style="--w:1.1" data-k="↓" data-glyph="↓" aria-label="Down arrow" data-i18n-attr="aria-label:kb.down"></button><button type="button" class="key" style="--w:1.1" data-k="→" data-glyph="→" aria-label="Right arrow" data-i18n-attr="aria-label:kb.right"></button></div>
+        
         </div>
       </div>
     </div>
@@ -134,16 +146,16 @@
   <section id="baglanti" class="connect" aria-labelledby="baglanti-title">
     <div class="container connect-grid">
       <figure class="shot">
-        <img src="img/pc-agent.png" width="436" height="699" alt="PORTHOLE Agent penceresi: bağlantı türü seçimi, eşleşme QR kodu ve bağlı iki telefon">
-        <figcaption>PC’deki ajan yalnızca QR kodu ve bağlı cihazları gösterir; küçültünce sistem tepsisine iner. Görüntüdeki QR bu sitenin adresini taşır; IP adresleri bulanıklaştırıldı.</figcaption>
+        <img src="img/pc-agent.png" width="436" height="699" alt="The PORTHOLE Agent window: link choice, pairing QR code and two connected phones" data-i18n-attr="alt:conn.alt">
+        <figcaption data-i18n="conn.caption">The agent shows only the QR code and the connected phones. This QR opens this site; IP addresses are blurred.</figcaption>
       </figure>
       <div class="connect-text">
-        <h2 id="baglanti-title">QR’ı okut, bağlan</h2>
-        <p>PC’de bağlantı türünü seç, telefonda <strong>QR ile bağlan</strong>’a dokun. Kod, gizli bir eşleşme anahtarı taşır.</p>
+        <h2 id="baglanti-title" data-i18n="conn.title">Scan the QR, you’re connected</h2>
+        <p data-i18n-html="conn.lede">Pick a link on the PC, then tap <strong>QR ile bağlan</strong> on the phone. The code carries a secret pairing key.</p>
         <dl class="links">
-          <div><dt>Wi-Fi</dt><dd>Telefon ve PC aynı ağda olmalı.</dd></div>
-          <div><dt>USB</dt><dd>USB hata ayıklama açık olmalı; ajan bağlantıyı kendisi kurar.</dd></div>
-          <div><dt>Bluetooth</dt><dd>PC’nin Bluetooth’u açık olmalı; ilk seferde iki cihaz eşleşir.</dd></div>
+          <div><dt>Wi-Fi</dt><dd data-i18n="conn.wifi">Phone and PC on the same network.</dd></div>
+          <div><dt>USB</dt><dd data-i18n="conn.usb">USB debugging on; the agent sets up the link itself.</dd></div>
+          <div><dt>Bluetooth</dt><dd data-i18n="conn.bt">Bluetooth on at the PC; the two devices pair the first time.</dd></div>
         </dl>
       </div>
     </div>
@@ -151,31 +163,45 @@
 
   <section id="coklu" class="band many" aria-labelledby="coklu-title">
     <div class="container">
-      <h2 id="coklu-title">Bir PC, birden çok telefon</h2>
-      <p class="section-lede">Biri ikinci ekran olurken öteki fare ve klavye olur.</p>
+      <h2 id="coklu-title" data-i18n="many.title">One PC, several phones</h2>
+      <p class="section-lede" data-i18n="many.lede">One is the second screen while another is the mouse and keyboard.</p>
       <table>
-        <thead><tr><th scope="col">Cihaz</th><th scope="col">Görevi</th><th scope="col">Bağlantı</th></tr></thead>
+        <thead><tr><th scope="col" data-i18n="th.device">Device</th><th scope="col" data-i18n="th.job">Job</th><th scope="col" data-i18n="th.link">Link</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Tablet</th><td>İkinci ekran</td><td>Wi-Fi</td></tr>
-          <tr><th scope="row">Telefon</th><td>Fare ve klavye</td><td>Bluetooth</td></tr>
-          <tr><th scope="row">Eski telefon</th><td>Kumanda ve sistem durumu</td><td>USB</td></tr>
+          <tr><th scope="row" data-i18n="row.tablet">Tablet</th><td data-i18n="row.second">Second screen</td><td>Wi-Fi</td></tr>
+          <tr><th scope="row" data-i18n="row.phone">Phone</th><td data-i18n="row.mousekb">Mouse and keyboard</td><td>Bluetooth</td></tr>
+          <tr><th scope="row" data-i18n="row.old">Old phone</th><td data-i18n="row.remote">Remote and system health</td><td>USB</td></tr>
         </tbody>
       </table>
-      <p class="fine">Ekranı ilk açan telefon modu seçer; sonrakiler aynı görüntüyü izler.</p>
+      <p class="fine" data-i18n="many.fine">The first phone to open Display picks the mode; the others see the same picture.</p>
     </div>
   </section>
 
   <section id="indir" class="get" data-trail aria-labelledby="indir-title">
     <div class="container">
-      <div class="get-grid">
-      <figure class="site-qr"><svg class="qr-svg" viewBox="0 0 33 33" role="img" aria-label="Bu sitenin adresi: smyrna-pergamum.github.io/PORTHOLE" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM23 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM32 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM14 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM31 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM7 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM22 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM22 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM1 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM26 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM11 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1z"/></svg><figcaption>Telefonla okut, bu sayfa açılsın; APK’yı oradan indir.</figcaption></figure>
-      <div>
-      <h2 id="indir-title">İki dosya, bir QR kod</h2>
-      <ul class="downloads">
-        <li><a href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest/download/app-release.apk"><span class="dl-name">Android uygulaması</span><span class="dl-meta">APK, 3,2 MB, Android 6.0 ve üzeri</span></a></li>
-        <li><a href="https://github.com/smyrna-pergamum/PORTHOLE/releases/download/v1.1.0/PORTHOLE_1.1.0_x64-setup.exe"><span class="dl-name">Windows ajanı</span><span class="dl-meta">Kurulum dosyası, 3,2 MB, Windows 10 ve 11</span></a></li>
-      </ul>
+      <div class="get-head">
+        <div>
+          <h2 id="indir-title" data-i18n="get.title">Two files, one QR code</h2>
+        </div>
+        <figure class="site-qr"><svg class="qr-svg" viewBox="0 0 33 33" role="img" aria-label="This site's address: smyrna-pergamum.github.io/PORTHOLE" data-i18n-attr="aria-label:get.qralt" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM20 1h1v1h-1zM23 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM32 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM14 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM31 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM7 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM1 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM22 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM6 22h1v1h-1zM9 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM22 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM1 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM26 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM11 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1z"/></svg><figcaption data-i18n="get.qrcap">Scan to open this page on your phone.</figcaption></figure>
       </div>
+      <div class="get-grid">
+        <figure class="get-item">
+          <div class="get-shot phone-shot"><img src="img/app-home.png" width="480" height="1032" alt="The PORTHOLE Android app home screen before pairing, with the QR ile bağlan button and the four menus" data-i18n-attr="alt:get.android.alt"></div>
+          <figcaption>
+            <span class="dl-name" data-i18n="get.android">Android app</span>
+            <span class="dl-meta" data-i18n="get.android.meta">APK, 3.2 MB, Android 6.0 and later</span>
+            <a class="btn btn-primary" href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest/download/app-release.apk" data-i18n="get.android.btn">Download the APK</a>
+          </figcaption>
+        </figure>
+        <figure class="get-item">
+          <div class="get-shot"><img src="img/pc-agent.png" width="436" height="699" alt="The PORTHOLE Agent window on Windows with the pairing QR code" data-i18n-attr="alt:get.windows.alt"></div>
+          <figcaption>
+            <span class="dl-name" data-i18n="get.windows">Windows agent</span>
+            <span class="dl-meta" data-i18n="get.windows.meta">Installer, 3.2 MB, Windows 10 and 11</span>
+            <a class="btn btn-primary" href="https://github.com/smyrna-pergamum/PORTHOLE/releases/download/v1.1.0/PORTHOLE_1.1.0_x64-setup.exe" data-i18n="get.windows.btn">Download for Windows</a>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -184,41 +210,42 @@
 <footer class="foot">
   <div class="container foot-row">
     <span class="wordmark small">PORTHOLE</span>
-    <a href="https://github.com/smyrna-pergamum/PORTHOLE">Kaynak kod</a>
-    <a href="https://github.com/smyrna-pergamum/PORTHOLE/blob/main/CHANGELOG.md">Değişiklikler</a>
-    <span>MIT lisansı, davidsakbulut</span>
+    <a href="https://github.com/smyrna-pergamum/PORTHOLE" data-i18n="foot.source">Source code</a>
+    <a href="https://github.com/smyrna-pergamum/PORTHOLE/blob/main/CHANGELOG.md" data-i18n="foot.changes">Changelog</a>
+    <span data-i18n="foot.licence">MIT licence, davidsakbulut</span>
   </div>
 </footer>
 
 <div class="trail" aria-hidden="true"></div>
 <template id="trail-cards">
-  <div class="tcard"><p class="tc-label">Ses</p><p class="tc-figure num">%56</p><div class="tc-bar"><span style="--v:.56"></span></div></div>
-  <div class="tcard"><p class="tc-label">Ekran modu</p><p class="tc-title">Genişlet</p><div class="tc-screens ext"><span></span><span></span></div></div>
-  <div class="tcard"><p class="tc-label">Çalışan işlem</p><p class="tc-title">chrome.exe</p><p class="tc-row"><span class="num">412 MB</span><span class="tc-chip">Kapat</span></p></div>
+  <div class="tcard"><p class="tc-label" data-i18n="tile.volume">Volume</p><p class="tc-figure num" data-pct="56">56%</p><div class="tc-bar"><span style="--v:.56"></span></div></div>
+  <div class="tcard"><p class="tc-label" data-i18n="tile.mode">Display mode</p><p class="tc-title" data-i18n="mode.extend">Extend</p><div class="tc-screens ext"><span></span><span></span></div></div>
+  <div class="tcard"><p class="tc-label" data-i18n="tile.process">Running process</p><p class="tc-title">chrome.exe</p><p class="tc-row"><span class="num">412 MB</span><span class="tc-chip" data-i18n="tile.close">Close</span></p></div>
   <div class="tcard tc-keys"><span class="tc-key">Alt</span><span class="tc-key">Tab</span></div>
   <div class="tcard tc-shot"><img src="img/pc-agent.png" width="436" height="699" alt=""></div>
-  <div class="tcard"><p class="tc-label">Parlaklık</p><p class="tc-figure num">%80</p><div class="tc-bar"><span style="--v:.8"></span></div></div>
-  <div class="tcard"><p class="tc-label">Bağlantı</p><p class="tc-title">Bluetooth ile bağlı</p></div>
+  <div class="tcard"><p class="tc-label" data-i18n="tile.brightness">Brightness</p><p class="tc-figure num" data-pct="80">80%</p><div class="tc-bar"><span style="--v:.8"></span></div></div>
+  <div class="tcard"><p class="tc-label" data-i18n="tile.link">Connection</p><p class="tc-title" data-i18n="tile.bt">Connected over Bluetooth</p></div>
+  <div class="tcard tc-shot tc-app"><img src="img/app-control-deck.png" width="480" height="1032" alt=""></div>
   <div class="tcard tc-icon"><img src="img/icon-256.png" width="256" height="256" alt=""></div>
-  <div class="tcard"><p class="tc-label">İşlemci</p><p class="tc-figure num">%23</p><div class="tc-bar"><span style="--v:.23"></span></div></div>
-  <div class="tcard"><p class="tc-label">Kumanda</p><p class="tc-title">Bilgisayarı kilitle</p></div>
+  <div class="tcard"><p class="tc-label" data-i18n="tile.cpu">CPU</p><p class="tc-figure num" data-pct="23">23%</p><div class="tc-bar"><span style="--v:.23"></span></div></div>
+  <div class="tcard"><p class="tc-label" data-i18n="tile.deck">Control deck</p><p class="tc-title" data-i18n="tile.lock">Lock the PC</p></div>
 </template>
 <div class="dim" aria-hidden="true"></div>
 <div class="flash" aria-hidden="true"></div>
-<div class="lock" role="dialog" aria-modal="true" aria-label="Kilit ekranı" hidden>
+<div class="lock" role="dialog" aria-modal="true" aria-label="Lock screen" data-i18n-attr="aria-label:lock.label" hidden>
   <p class="lock-time num" data-clock></p>
   <p class="lock-date" data-date></p>
-  <button type="button" class="btn btn-primary" data-unlock>Kilidi aç</button>
+  <button type="button" class="btn btn-primary" data-unlock data-i18n="lock.unlock">Back to the page</button>
 </div>
-<div class="switcher" role="dialog" aria-label="Alt+Tab: bölümler arasında geç" hidden>
+<div class="switcher" role="dialog" aria-label="Alt+Tab: switch sections" data-i18n-attr="aria-label:switch.label" hidden>
   <ul data-switch></ul>
 </div>
-<nav class="startmenu" aria-label="Başlat menüsü" hidden>
-  <p class="start-title">Bu sayfada</p>
-  <a href="#top">Giriş</a><a href="#ekran">Ekran modları</a><a href="#kumanda">Kumanda</a><a href="#klavye">Ekran klavyesi</a><a href="#baglanti">Bağlantı</a><a href="#coklu">Birden çok telefon</a><a href="#indir">İndir</a>
+<nav class="startmenu" aria-label="Start menu" data-i18n-attr="aria-label:start.label" hidden>
+  <p class="start-title" data-i18n="start.title">On this page</p>
+  <a href="#top" data-i18n="start.top">Top</a><a href="#ekran" data-i18n="start.display">Display modes</a><a href="#kumanda" data-i18n="nav.deck">Control deck</a><a href="#klavye" data-i18n="start.kb">On-screen keyboard</a><a href="#baglanti" data-i18n="nav.connect">Connect</a><a href="#coklu" data-i18n="start.many">Several phones</a><a href="#indir" data-i18n="nav.get">Download</a>
 </nav>
-<div class="calc" role="dialog" aria-label="Hesap makinesi" hidden>
-  <div class="calc-head"><span>Hesap makinesi</span><button type="button" class="calc-close" data-calc-close aria-label="Hesap makinesini kapat">×</button></div>
+<div class="calc" role="dialog" aria-label="Calculator" data-i18n-attr="aria-label:pad.calc" hidden>
+  <div class="calc-head"><span data-i18n="pad.calc">Calculator</span><button type="button" class="calc-close" data-calc-close aria-label="Close the calculator" data-i18n-attr="aria-label:calc.close">×</button></div>
   <output class="calc-out num" data-calc-out>0</output>
   <div class="calc-keys">
     <button type="button" data-c="7">7</button><button type="button" data-c="8">8</button><button type="button" data-c="9">9</button><button type="button" data-c="÷" class="op">÷</button>

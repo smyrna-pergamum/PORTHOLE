@@ -20,21 +20,27 @@ export function initLens(reduce, trail) {
   if (!hero || !reveal || !ring || !tpl) return;
 
   // The reveal layer is a copy of the hero, so the type lines up exactly.
-  hero.querySelectorAll(":scope > .hero-grid, :scope > .hint").forEach((node) => {
-    const copy = node.cloneNode(true);
-    copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-    copy.querySelectorAll("a, button").forEach((el) => el.setAttribute("tabindex", "-1"));
-    reveal.append(copy);
-  });
-  const kinds = [...tpl.content.children];
-  PEEKS.forEach(({ kind, x, y, r }) => {
-    const tile = kinds[kind % kinds.length].cloneNode(true);
-    tile.classList.add("peek");
-    tile.style.setProperty("--px", x);
-    tile.style.setProperty("--py", y);
-    tile.style.setProperty("--r", `${r}deg`);
-    reveal.append(tile);
-  });
+  // It is rebuilt when the language changes.
+  const build = () => {
+    reveal.replaceChildren();
+    hero.querySelectorAll(":scope > .hero-grid, :scope > .hint").forEach((node) => {
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      copy.querySelectorAll("a, button").forEach((el) => el.setAttribute("tabindex", "-1"));
+      reveal.append(copy);
+    });
+    const kinds = [...tpl.content.children];
+    PEEKS.forEach(({ kind, x, y, r }) => {
+      const tile = kinds[kind % kinds.length].cloneNode(true);
+      tile.classList.add("peek");
+      tile.style.setProperty("--px", x);
+      tile.style.setProperty("--py", y);
+      tile.style.setProperty("--r", `${r}deg`);
+      reveal.append(tile);
+    });
+  };
+  build();
+  document.addEventListener("langchange", build);
 
   const target = { x: 0, y: 0, r: 0 };
   const now = { x: 0, y: 0, r: 0 };

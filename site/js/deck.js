@@ -1,8 +1,9 @@
 // The Control Deck acts on this page the way the app acts on the PC.
 import { createCalculator } from "./calculator.js";
 import { modal } from "./modal.js";
+import { t, pct, locale } from "./i18n.js";
 
-const TRACKS = ["Örnek parça 1", "Örnek parça 2", "Örnek parça 3"];
+const TRACK_COUNT = 3;
 const TRACK_SECONDS = 30;
 const SWITCH_COMMIT_MS = 1300;
 const MAX_DIM = 0.78;
@@ -12,7 +13,7 @@ export function initDeck() {
   const pads = new Map([...document.querySelectorAll(".pad[data-act]")].map((p) => [p.dataset.act, p]));
   if (!pads.size) return;
 
-  const tell = (pad) => { if (say) say.textContent = pad.dataset.say ?? ""; };
+  const tell = (act) => { if (say) say.textContent = t(`say.${act}`); };
   const actions = {
     ...media(pads),
     ...volume(pads),
@@ -26,10 +27,11 @@ export function initDeck() {
   pads.forEach((pad, act) => {
     pad.addEventListener("click", () => {
       actions[act]?.(pad);
-      tell(pad);
+      tell(act);
     });
   });
   brightness();
+  document.addEventListener("langchange", () => { if (say) say.textContent = t("deck.say"); });
 }
 
 function media(pads) {
@@ -43,8 +45,8 @@ function media(pads) {
   let frame = 0;
 
   const draw = () => {
-    if (title) title.textContent = TRACKS[track];
-    if (state) state.textContent = playing ? "Çalıyor" : "Durdu";
+    if (title) title.textContent = t("np.track", { n: track + 1 });
+    if (state) state.textContent = t(playing ? "np.playing" : "np.stopped");
     bar?.style.setProperty("--p", progress.toFixed(4));
     pads.get("play")?.setAttribute("aria-pressed", String(playing));
   };
@@ -52,7 +54,7 @@ function media(pads) {
     if (!playing) return;
     if (lastTick) progress += (t - lastTick) / 1000 / TRACK_SECONDS;
     lastTick = t;
-    if (progress >= 1) { track = (track + 1) % TRACKS.length; progress = 0; }
+    if (progress >= 1) { track = (track + 1) % TRACK_COUNT; progress = 0; }
     draw();
     frame = requestAnimationFrame(tick);
   };
@@ -68,17 +70,19 @@ function media(pads) {
   if (deck && "IntersectionObserver" in window) {
     new IntersectionObserver(([e]) => { if (!e.isIntersecting && playing) setPlaying(false); }).observe(deck);
   }
+  document.addEventListener("langchange", draw);
   return {
     play: () => setPlaying(!playing),
-    next: () => { track = (track + 1) % TRACKS.length; progress = 0; draw(); },
+    next: () => { track = (track + 1) % TRACK_COUNT; progress = 0; draw(); },
   };
 }
 
 function volume(pads) {
   const range = document.getElementById("vol");
   const out = document.querySelector('output[for="vol"]');
-  const show = () => { if (out && range) out.textContent = range.disabled ? "Sessiz" : `%${range.value}`; };
+  const show = () => { if (out && range) out.textContent = range.disabled ? t("vol.muted") : pct(range.value); };
   range?.addEventListener("input", show);
+  document.addEventListener("langchange", show);
   return {
     mute: () => {
       const pad = pads.get("mute");
@@ -94,11 +98,12 @@ function brightness() {
   const range = document.querySelector("input[data-dim]");
   const out = range && document.querySelector(`output[for="${range.id}"]`);
   const root = document.documentElement;
+  const show = () => { if (out) out.textContent = pct(range.value); };
   range?.addEventListener("input", () => {
-    const v = Number(range.value);
-    if (out) out.textContent = `%${v}`;
-    root.style.setProperty("--dim", (((100 - v) / 90) * MAX_DIM).toFixed(3));
+    show();
+    root.style.setProperty("--dim", (((100 - Number(range.value)) / 90) * MAX_DIM).toFixed(3));
   });
+  if (range) document.addEventListener("langchange", show);
 }
 
 function screenshot() {
@@ -117,8 +122,8 @@ function lockScreen() {
   let timer = 0;
   const paint = () => {
     const d = new Date();
-    if (clock) clock.textContent = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-    if (date) date.textContent = d.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+    if (clock) clock.textContent = d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
+    if (date) date.textContent = d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
   };
   const dialog = modal(lock, {
     onOpen: () => { paint(); timer = setInterval(paint, 10000); lock.querySelector("[data-unlock]")?.focus(); },

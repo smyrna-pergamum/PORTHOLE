@@ -180,7 +180,7 @@ private fun ScanOverlay() {
         ) {
             Text("PC'deki QR kodu okutun", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(
-                "PORTHOLE Agent'ta Wi-Fi veya USB seçince QR kod oluşur.",
+                "PORTHOLE Agent'ta Wi-Fi, USB ya da Bluetooth seçince QR kod oluşur.",
                 color = Slate300, fontSize = 12.sp, textAlign = TextAlign.Center,
             )
         }

@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 // A small calculator that evaluates left to right, like a pocket one. No eval.
 const MAX_DIGITS = 12;
 const OPS = {
@@ -7,7 +9,7 @@ const OPS = {
   "÷": (a, b) => (b === 0 ? NaN : a / b),
 };
 
-const format = (n) => (Number.isFinite(n) ? String(Number(n.toPrecision(10))).replace(".", ",") : "Tanımsız");
+const format = (n) => (Number.isFinite(n) ? String(Number(n.toPrecision(10))).replace(".", ",") : t("calc.undefined"));
 
 export function createCalculator(panel) {
   const out = panel.querySelector("[data-calc-out]");
@@ -18,7 +20,7 @@ export function createCalculator(panel) {
 
   const input = (c) => {
     if (/^\d$/.test(c)) {
-      const cur = state.fresh || state.cur === "0" || state.cur === "Tanımsız" ? c : state.cur + c;
+      const cur = state.fresh || state.cur === "0" || !/^[\d,.-]+$/.test(state.cur) ? c : state.cur + c;
       state = { ...state, cur: cur.slice(0, MAX_DIGITS), fresh: false };
     } else if (c === "C") {
       state = { acc: null, op: null, cur: "0", fresh: false };

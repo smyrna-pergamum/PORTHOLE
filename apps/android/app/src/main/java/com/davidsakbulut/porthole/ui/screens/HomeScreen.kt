@@ -94,7 +94,7 @@ private fun ConnectionHero(conn: ConnState, paired: Boolean, onScan: () -> Unit,
             }
         } else {
             Text(
-                "PC'de PORTHOLE Agent'ı açın, Wi-Fi veya USB seçin ve çıkan QR kodu telefonun kamerasıyla okutun.",
+                "PC'de PORTHOLE Agent'ı açın, Wi-Fi, USB ya da Bluetooth seçin ve çıkan QR kodu telefonun kamerasıyla okutun.",
                 color = Slate400, fontSize = 11.sp,
             )
         }

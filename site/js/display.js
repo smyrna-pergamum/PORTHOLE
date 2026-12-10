@@ -1,13 +1,15 @@
+import { t } from "./i18n.js";
+
 // Win+P modes with a window you can drag. The desktop is one coordinate space:
 // x 0..1 is the PC, 1..2 the phone (when extended). Each screen draws its slice.
 const W = 0.44;
 const H = 0.48;
 
 const MODES = {
-  pc_only: { pc: 1, phone: 0, span: 1, note: "Telefonun ekranı boş kalır; PC her zamanki gibi çalışır." },
-  duplicate: { pc: 1, phone: 1, span: 1, note: "Telefon, PC ekranının aynısını gösterir. Pencere ikisinde birden kıpırdar." },
-  extend: { pc: 1, phone: 2, span: 2, note: "Telefon ikinci masaüstü olur. Pencereyi sağa, telefona sürükle." },
-  second_only: { pc: 0, phone: 2, span: 1, note: "PC ekranı kapanır, masaüstü yalnızca telefonda kalır." },
+  pc_only: { pc: 1, phone: 0, span: 1 },
+  duplicate: { pc: 1, phone: 1, span: 1 },
+  extend: { pc: 1, phone: 2, span: 2 },
+  second_only: { pc: 0, phone: 2, span: 1 },
 };
 
 export function initDisplay() {
@@ -60,7 +62,7 @@ export function initDisplay() {
       mode = input.value;
       clamp();
       render();
-      if (note) note.textContent = MODES[mode].note;
+      if (note) note.textContent = t(`note.${mode}`);
     });
   });
 
@@ -88,4 +90,5 @@ export function initDisplay() {
   });
 
   render();
+  document.addEventListener("langchange", () => { if (note) note.textContent = t(`note.${mode}`); });
 }
