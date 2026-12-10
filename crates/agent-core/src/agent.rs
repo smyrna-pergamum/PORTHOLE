@@ -2,15 +2,18 @@ use crate::{Config, state::AppState};
 use anyhow::Result;
 use axum::{
     Router,
-    extract::{State, WebSocketUpgrade},
     extract::ws::{Message, WebSocket},
+    extract::{State, WebSocketUpgrade},
     response::IntoResponse,
     routing::get,
 };
 use monitoring::SystemMonitor;
 use std::sync::Arc;
-use tokio::{net::TcpListener, time::{interval, Duration}};
-use tracing::{info, warn, debug};
+use tokio::{
+    net::TcpListener,
+    time::{Duration, interval},
+};
+use tracing::{debug, info, warn};
 
 pub struct Agent {
     pub config: Config,
@@ -40,13 +43,16 @@ impl Agent {
         });
 
         let app = Router::new()
-            .route("/ws",     get(ws_handler))
+            .route("/ws", get(ws_handler))
             .route("/health", get(|| async { "ok" }))
             .with_state(state);
 
         let addr = format!("0.0.0.0:{}", self.config.listen_port);
         let listener = TcpListener::bind(&addr).await?;
-        info!("Listening on {addr}  (USB: adb reverse tcp:{p} tcp:{p})", p = self.config.listen_port);
+        info!(
+            "Listening on {addr}  (USB: adb reverse tcp:{p} tcp:{p})",
+            p = self.config.listen_port
+        );
         axum::serve(listener, app).await?;
         Ok(())
     }
@@ -56,10 +62,7 @@ impl Agent {
     }
 }
 
-async fn ws_handler(
-    ws: WebSocketUpgrade,
-    State(state): State<Arc<AppState>>,
-) -> impl IntoResponse {
+async fn ws_handler(ws: WebSocketUpgrade, State(state): State<Arc<AppState>>) -> impl IntoResponse {
     ws.on_upgrade(move |socket| handle_socket(socket, state))
 }
 
@@ -107,18 +110,24 @@ fn handle_input(json: &str) {
         action: Option<String>,
     }
 
-    let Ok(ev) = serde_json::from_str::<Event>(json) else { return };
+    let Ok(ev) = serde_json::from_str::<Event>(json) else {
+        return;
+    };
 
     match ev.kind.as_str() {
-        "mouse_move"   => input::mouse_move(ev.x.unwrap_or(0.0), ev.y.unwrap_or(0.0)),
-        "mouse_click"  => input::mouse_click(
+        "mouse_move" => input::mouse_move(ev.x.unwrap_or(0.0), ev.y.unwrap_or(0.0)),
+        "mouse_click" => input::mouse_click(
             ev.button.as_deref().unwrap_or("left"),
             ev.double_click.unwrap_or(false),
         ),
         "mouse_scroll" => input::mouse_scroll(ev.delta_x.unwrap_or(0.0), ev.delta_y.unwrap_or(0.0)),
-        "key_press"    => input::key_press(ev.key.as_deref().unwrap_or("")),
+        "key_press" => input::key_press(ev.key.as_deref().unwrap_or("")),
         "button_press" => {
-            debug!("Button {} → {}", ev.id.as_deref().unwrap_or("?"), ev.action.as_deref().unwrap_or("?"));
+            debug!(
+                "Button {} → {}",
+                ev.id.as_deref().unwrap_or("?"),
+                ev.action.as_deref().unwrap_or("?")
+            );
             input::button_action(ev.action.as_deref().unwrap_or(""));
         }
         other => debug!("Unknown event type: {other}"),

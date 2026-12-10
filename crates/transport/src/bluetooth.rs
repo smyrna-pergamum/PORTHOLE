@@ -5,9 +5,13 @@
 pub struct BluetoothTransport;
 
 impl BluetoothTransport {
-    pub fn new() -> Self { Self }
+    pub fn new() -> Self {
+        Self
+    }
 }
 
 impl Default for BluetoothTransport {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }

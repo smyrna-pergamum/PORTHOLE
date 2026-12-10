@@ -1,6 +1,6 @@
+use anyhow::Result;
 use sysinfo::System;
 use tokio::sync::watch;
-use anyhow::Result;
 use tracing::debug;
 
 pub struct SystemMonitor {
@@ -22,7 +22,13 @@ pub struct Snapshot {
 impl SystemMonitor {
     pub fn new() -> (Self, watch::Receiver<Snapshot>) {
         let (tx, rx) = watch::channel(Snapshot::default());
-        (Self { sys: System::new_all(), tx }, rx)
+        (
+            Self {
+                sys: System::new_all(),
+                tx,
+            },
+            rx,
+        )
     }
 
     pub fn snapshot(&mut self) -> Result<Snapshot> {
@@ -35,7 +41,10 @@ impl SystemMonitor {
         loop {
             self.sys.refresh_all();
             let snap = self.collect();
-            debug!("CPU: {:.1}%  MEM: {}/{}MB", snap.cpu_usage, snap.mem_used_mb, snap.mem_total_mb);
+            debug!(
+                "CPU: {:.1}%  MEM: {}/{}MB",
+                snap.cpu_usage, snap.mem_used_mb, snap.mem_total_mb
+            );
             let _ = self.tx.send(snap);
             tokio::time::sleep(tokio::time::Duration::from_millis(interval_ms)).await;
         }

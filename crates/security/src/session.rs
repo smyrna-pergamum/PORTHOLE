@@ -8,6 +8,9 @@ pub struct Session {
 
 impl Session {
     pub fn new(device_id: impl Into<String>) -> Self {
-        Self { id: Uuid::new_v4(), device_id: device_id.into() }
+        Self {
+            id: Uuid::new_v4(),
+            device_id: device_id.into(),
+        }
     }
 }

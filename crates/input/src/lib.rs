@@ -1,4 +1,4 @@
-﻿// Cross-platform input injection.
+// Cross-platform input injection.
 // Windows: uses the `windows` crate SendInput API.
 // Linux/macOS: uses enigo (feature-gated; not wired yet).
 
@@ -6,7 +6,7 @@
 mod windows_impl;
 
 #[cfg(target_os = "windows")]
-pub use windows_impl::{mouse_move, mouse_click, mouse_scroll, key_press, button_action};
+pub use windows_impl::{button_action, key_press, mouse_click, mouse_move, mouse_scroll};
 
 #[cfg(not(target_os = "windows"))]
 pub fn mouse_move(_dx: f32, _dy: f32) {}

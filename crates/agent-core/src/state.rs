@@ -11,3 +11,9 @@ impl AppState {
         Self { snapshot_tx: tx }
     }
 }
+
+impl Default for AppState {
+    fn default() -> Self {
+        Self::new()
+    }
+}

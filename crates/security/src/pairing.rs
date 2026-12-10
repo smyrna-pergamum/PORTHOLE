@@ -1,6 +1,6 @@
-use uuid::Uuid;
 use anyhow::Result;
 use tracing::info;
+use uuid::Uuid;
 
 /// QR-code-based pairing flow.
 /// 1. Desktop generates session token + public key → encodes as QR
@@ -12,7 +12,9 @@ pub struct PairingFlow {
 
 impl PairingFlow {
     pub fn new() -> Self {
-        Self { session_id: Uuid::new_v4() }
+        Self {
+            session_id: Uuid::new_v4(),
+        }
     }
 
     /// Generate QR payload for display on desktop UI.
@@ -21,12 +23,17 @@ impl PairingFlow {
     }
 
     pub async fn wait_for_android(&self) -> Result<()> {
-        info!("Waiting for Android to scan QR (session {})", self.session_id);
+        info!(
+            "Waiting for Android to scan QR (session {})",
+            self.session_id
+        );
         // TODO: listen for incoming connection with matching session_id
         Ok(())
     }
 }
 
 impl Default for PairingFlow {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
