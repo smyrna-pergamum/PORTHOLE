@@ -87,20 +87,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var reconnectJob: Job? = null
     private var userDisconnected = false
 
-    init {
-        viewModelScope.launch {
-            connection.snapshots.filterNotNull().collect { snap ->
-                val memPct = if (snap.mem_total_mb > 0) snap.mem_used_mb * 100f / snap.mem_total_mb else 0f
-                _cpuHistory.update { (it + snap.cpu_usage).takeLast(HISTORY) }
-                _memHistory.update { (it + memPct).takeLast(HISTORY) }
-            }
-        }
-        viewModelScope.launch { connection.notices.collect { toasts.trySend(it) } }
-        viewModelScope.launch { connection.state.collect(::onStateChange) }
-        startMediaForwarding()
-        _pairing.value?.let(::connectTo)
-    }
-
     // ── Pairing & connection ────────────────────────────────────────────────
 
     /** Called with the text of a scanned QR code or a `porthole://pair` link. */
@@ -405,6 +391,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         micRecorder.stop()
         cameraController.release()
         connection.disconnect()
+    }
+
+    // Last in the class on purpose: Kotlin runs initialisers top to bottom, and
+    // the coroutines started here (Main.immediate) touch the camera, microphone
+    // and state fields declared above, which would otherwise still be null.
+    init {
+        viewModelScope.launch {
+            connection.snapshots.filterNotNull().collect { snap ->
+                val memPct = if (snap.mem_total_mb > 0) snap.mem_used_mb * 100f / snap.mem_total_mb else 0f
+                _cpuHistory.update { (it + snap.cpu_usage).takeLast(HISTORY) }
+                _memHistory.update { (it + memPct).takeLast(HISTORY) }
+            }
+        }
+        viewModelScope.launch { connection.notices.collect { toasts.trySend(it) } }
+        viewModelScope.launch { connection.state.collect(::onStateChange) }
+        startMediaForwarding()
+        _pairing.value?.let(::connectTo)
     }
 
     private companion object {

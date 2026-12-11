@@ -7,8 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.2.2] - 2026-12-11
 
-Released twice: the first build crashed on opening and was signed with a throwaway key;
-it was replaced by this one.
+Re-released: the earlier 1.2.2 builds crashed on opening (the first was also signed with a
+throwaway key); this build replaces them.
 
 ### Added
 - **The phone as a real webcam on the PC**: *PORTHOLE Camera*, a Windows 11 Media Foundation
@@ -25,6 +25,9 @@ it was replaced by this one.
   (types `camera|microphone`) starts when the phone connects, as Android requires
 
 ### Fixed
+- **The app crashed on every start (since 1.2.1)**: the view model started its camera and
+  microphone coroutines before the camera controller field was set, so `CameraController.frames`
+  was read from a null field. The start-up code now runs after every field is initialised
 - **The app crashed right after opening (first 1.2.2 build)**: the background camera/microphone service was
   started with `startForegroundService`, and Android kills the app when such a service cannot go
   to the foreground. It is now started as a plain service and simply stays in the background
