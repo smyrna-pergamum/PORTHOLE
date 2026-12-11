@@ -1,0 +1,53 @@
+<svg viewBox="0 0 160 320" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+  <!-- phone body -->
+  <rect x="4" y="4" width="152" height="312" rx="20" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <!-- status bar -->
+  <rect x="4" y="4" width="152" height="28" rx="20" fill="#0d1117"/>
+  <rect x="4" y="20" width="152" height="12" fill="#0d1117"/>
+  <!-- notch -->
+  <rect x="52" y="4" width="56" height="14" rx="7" fill="#0d1117"/>
+  <!-- screen bg -->
+  <rect x="10" y="32" width="140" height="272" fill="#0d1b2a"/>
+  <!-- header -->
+  <text x="80" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#20d5a3">PORTHOLE</text>
+  <text x="80" y="64" text-anchor="middle" font-size="7" fill="#8b9eb3">MY-PC · Wi-Fi · Connected</text>
+  <!-- 6 tiles 2x3 -->
+  <rect x="16" y="74" width="58" height="46" rx="8" fill="#112233"/>
+  <text x="45" y="92" text-anchor="middle" font-size="8" fill="#20d5a3">⬛</text>
+  <text x="45" y="104" text-anchor="middle" font-size="7" fill="#c9d6e5">Display</text>
+  <text x="45" y="114" text-anchor="middle" font-size="6" fill="#5a7a9a">2nd screen</text>
+
+  <rect x="86" y="74" width="58" height="46" rx="8" fill="#112233"/>
+  <text x="115" y="92" text-anchor="middle" font-size="8" fill="#20d5a3">🖱</text>
+  <text x="115" y="104" text-anchor="middle" font-size="7" fill="#c9d6e5">Input</text>
+  <text x="115" y="114" text-anchor="middle" font-size="6" fill="#5a7a9a">Touchpad</text>
+
+  <rect x="16" y="128" width="58" height="46" rx="8" fill="#112233"/>
+  <text x="45" y="146" text-anchor="middle" font-size="8" fill="#20d5a3">📊</text>
+  <text x="45" y="158" text-anchor="middle" font-size="7" fill="#c9d6e5">Health</text>
+  <text x="45" y="168" text-anchor="middle" font-size="6" fill="#5a7a9a">CPU · RAM · Net</text>
+
+  <rect x="86" y="128" width="58" height="46" rx="8" fill="#112233"/>
+  <text x="115" y="146" text-anchor="middle" font-size="8" fill="#20d5a3">🎵</text>
+  <text x="115" y="158" text-anchor="middle" font-size="7" fill="#c9d6e5">Deck</text>
+  <text x="115" y="168" text-anchor="middle" font-size="6" fill="#5a7a9a">Media · Vol</text>
+
+  <rect x="16" y="182" width="58" height="46" rx="8" fill="#112233"/>
+  <text x="45" y="200" text-anchor="middle" font-size="8" fill="#20d5a3">📷</text>
+  <text x="45" y="212" text-anchor="middle" font-size="7" fill="#c9d6e5">Camera</text>
+  <text x="45" y="222" text-anchor="middle" font-size="6" fill="#5a7a9a">Stream to PC</text>
+
+  <rect x="86" y="182" width="58" height="46" rx="8" fill="#112233"/>
+  <text x="115" y="200" text-anchor="middle" font-size="8" fill="#20d5a3">⚙</text>
+  <text x="115" y="212" text-anchor="middle" font-size="7" fill="#c9d6e5">Settings</text>
+  <text x="115" y="222" text-anchor="middle" font-size="6" fill="#5a7a9a">Pairing · Link</text>
+
+  <!-- bottom nav -->
+  <rect x="10" y="280" width="140" height="24" fill="#091624"/>
+  <text x="40" y="296" text-anchor="middle" font-size="9" fill="#20d5a3">⌂</text>
+  <text x="80" y="296" text-anchor="middle" font-size="9" fill="#5a7a9a">⬛</text>
+  <text x="120" y="296" text-anchor="middle" font-size="9" fill="#5a7a9a">≡</text>
+
+  <!-- home bar -->
+  <rect x="58" y="308" width="44" height="4" rx="2" fill="#30363d"/>
+</svg>
