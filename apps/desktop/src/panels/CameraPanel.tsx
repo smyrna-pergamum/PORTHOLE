@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Client, Facing } from "../types";
 import DevicePicker, { pick } from "./DevicePicker";
+import WebcamCard from "./WebcamCard";
 
 const POLL_MS = 70;
 const FACINGS: { id: Facing; label: string }[] = [
@@ -95,6 +96,7 @@ export default function CameraPanel({ clients }: { clients: Client[] }) {
   };
 
   return (
+    <>
     <section className="card">
       <div className="label">
         Telefon kamerası <span className="mono">{active ? `${fps} fps` : "kapalı"}</span>
@@ -139,8 +141,11 @@ export default function CameraPanel({ clients }: { clients: Client[] }) {
       </div>
       {error && <p className="note warn">{error}</p>}
       <p className="hint">
-        Telefonda PORTHOLE açık olmalı; ilk kullanımda telefon kamera izni ister.
+        İlk kullanımda telefon kamera izni ister. Telefonda PORTHOLE arka plana alınsa da
+        kamera çalışmaya devam eder.
       </p>
     </section>
+    <WebcamCard streaming={active} />
+    </>
   );
 }

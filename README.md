@@ -102,7 +102,7 @@ adb install app-release.apk
 | **System Health** | CPU, RAM, disk, I/O, network, swap and top processes; **close (kill) a process** after confirmation |
 | **Remote Input** | Touchpad with scroll strip and left / middle / right click, and a **Windows-style on-screen keyboard** (F-keys, sticky Shift/Ctrl/Alt/Win, Caps Lock, arrows, Home/End/PgUp/PgDn) plus a Unicode text sender |
 | **Control Deck** | Play/Pause, Next, master volume, screen brightness, mute on/off, screenshot, lock PC, calculator open/close, Start menu, Alt+Tab, keyboard backlight* |
-| **Camera** | Front or back camera streamed to the PC with a live preview on the phone; the PC agent's **Kamera** tab shows it and can start, stop and flip it |
+| **Camera** | Front or back camera streamed to the PC with a live preview on the phone; on Windows 11 the PC sees it as a webcam, **PORTHOLE Camera**, in every app (Teams, Zoom, Meet, OBS, browsers); the PC agent's **Kamera** tab previews it and can start, stop and flip it. Keeps running with PORTHOLE in the background |
 | **Microphone** | Phone microphone with echo cancelling and a level meter; not played on the PC speakers by default (no feedback howl). Install a virtual cable (*CABLE Input*, picked automatically) to use the phone as a microphone in Zoom / Teams / Discord |
 
 \* Windows has no vendor-neutral keyboard-backlight API; the phone explains this instead of failing silently.
@@ -233,6 +233,7 @@ tests there), but system controls, screen capture and Bluetooth are Windows-only
 | ✅ **v1.1.0** | Agent-only PC app with QR pairing, Bluetooth, Display modes, process kill, on-screen keyboard, new icon, several phones at once |
 | ✅ **v1.2.0** | Camera streaming (phone → PC), microphone & speaker audio bridge, cursor flicker fix |
 | ✅ **v1.2.1** | Display start fix, single-screen Duplicate/Extend fallback, front/back camera, separate Camera & Microphone screens, camera preview and control in the PC agent |
+| ✅ **v1.2.2** | Phone camera as a Windows webcam (PORTHOLE Camera), background camera/mic service, green picture fix |
 | **v2.0** | **Dosya transferi** — PC↔Phone drag-and-drop / share-sheet file exchange over the existing transport (Wi-Fi · USB · Bluetooth); progress bar, resume on disconnect |
 | **v3.0** | **Android sunucu modu** — telefon hem istemci hem sunucu olabilir; iki telefon arasında doğrudan bağlantı, PC aracı gerekmez; Android cihaz başka bir cihazın ikinci ekranına veya girişine ev sahipliği yapar |
 | **v4.0** | **Sesli komut** — telefon mikrofonu aracılığıyla konuşma tanıma; yerel on-device model (Whisper) ile PC'ye komut gönderme, uygulama açma, metin dikte etme ve özel makro tetikleme |
@@ -244,6 +245,11 @@ tests there), but system controls, screen capture and Bluetooth are Windows-only
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Branch strategy: `main`, `feature/*`, `fix/*`, `release/*`, `hotfix/*`. All PRs require CI + security scan. Driver and protocol changes are subject to additional review (see [CODEOWNERS](.github/CODEOWNERS)).
+
+## Acknowledgements
+
+- [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (MIT) ships with the PC agent for Extend.
+- PORTHOLE Camera (`crates/vcam`) is adapted from [OwlMic](https://github.com/diveshpatil9104/owlmic)'s virtual camera (MIT, © 2026 Divesh Patil; see `crates/vcam/LICENSE-OWLMIC`).
 
 ## License
 

@@ -22,6 +22,8 @@ input = { path = "../input" }
 monitoring = { path = "../monitoring" }
 media = { path = "../media" }
 platform = { path = "../platform" }
+porthole-vcam = { path = "../vcam" }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 
 [dev-dependencies]
 tracing-subscriber.workspace = true

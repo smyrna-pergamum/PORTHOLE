@@ -1,8 +1,9 @@
 package com.davidsakbulut.porthole.camera
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Matrix
+import android.graphics.ImageFormat
+import android.graphics.Rect
+import android.graphics.YuvImage
 import android.os.SystemClock
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -41,6 +42,10 @@ enum class Facing(val wire: String, val label: String) {
  * lifecycle, so the PC can start it from any screen of the app.
  */
 class CameraController(private val context: Context) {
+
+    /** Called (on the analysis thread) when the camera keeps handing out empty pictures. */
+    var onBlank: (() -> Unit)? = null
+    private var blankRun = 0
 
     private val _frames = MutableSharedFlow<ByteArray>(
         extraBufferCapacity = 2,
@@ -87,10 +92,11 @@ class CameraController(private val context: Context) {
                         )
                         .build(),
                 )
-                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888)
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
             analysis.setAnalyzer(executor) { proxy -> proxy.use { encode(it) } }
+            blankRun = 0
             try {
                 p.unbindAll()
                 owner.registry.currentState = Lifecycle.State.RESUMED
@@ -131,25 +137,32 @@ class CameraController(private val context: Context) {
         }, ContextCompat.getMainExecutor(context))
     }
 
-    /** Upright, downscaled JPEG at most [MAX_FPS] times a second. */
+    /**
+     * Upright JPEG at most [MAX_FPS] times a second. The YUV planes are packed
+     * by hand (row and pixel strides differ between phones) rather than going
+     * through CameraX's RGBA converter, which gave a green picture on some
+     * Xiaomi phones.
+     */
     private fun encode(proxy: ImageProxy) {
         val now = SystemClock.elapsedRealtime()
         if (now - lastFrameAt < 1000L / MAX_FPS) return
         lastFrameAt = now
         val jpeg = runCatching {
-            val source = proxy.toBitmap()
-            val rotation = proxy.imageInfo.rotationDegrees
-            val scale = minOf(1f, STREAM_WIDTH.toFloat() / maxOf(source.width, source.height))
-            val upright = if (rotation != 0 || scale < 1f) {
-                val m = Matrix().apply { postScale(scale, scale); postRotate(rotation.toFloat()) }
-                Bitmap.createBitmap(source, 0, 0, source.width, source.height, m, true)
-                    .also { if (it !== source) source.recycle() }
-            } else {
-                source
+            val planes = proxy.planes
+            val raw = Nv21.fromPlanes(
+                proxy.width, proxy.height,
+                planes[0].buffer, planes[0].rowStride,
+                planes[1].buffer, planes[2].buffer, planes[1].rowStride, planes[1].pixelStride,
+            )
+            if (raw.looksBlank()) {
+                if (++blankRun == BLANK_FRAMES) onBlank?.invoke()
+                return
             }
+            blankRun = 0
+            val upright = raw.rotated(proxy.imageInfo.rotationDegrees)
             ByteArrayOutputStream().use { out ->
-                upright.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
-                upright.recycle()
+                YuvImage(upright.data, ImageFormat.NV21, upright.width, upright.height, null)
+                    .compressToJpeg(Rect(0, 0, upright.width, upright.height), JPEG_QUALITY, out)
                 out.toByteArray()
             }
         }.getOrNull() ?: return
@@ -157,9 +170,11 @@ class CameraController(private val context: Context) {
     }
 
     private companion object {
-        const val STREAM_WIDTH = 960
-        const val STREAM_HEIGHT = 720
-        const val MAX_FPS = 15
+        const val STREAM_WIDTH = 1280
+        const val STREAM_HEIGHT = 960
+        const val MAX_FPS = 20
         const val JPEG_QUALITY = 70
+        /** About two seconds of empty pictures before the user hears about it. */
+        const val BLANK_FRAMES = 30
     }
 }

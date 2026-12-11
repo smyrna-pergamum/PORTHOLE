@@ -1,13 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "PORTHOLE",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "identifier": "com.davidsakbulut.porthole",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeBuildCommand": "npm run build && npm run build:vcam"
   },
   "app": {
     "windows": [
@@ -37,7 +37,8 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "drivers/vdd/*": "vdd/"
+      "drivers/vdd/*": "vdd/",
+      "drivers/vcam/*": "vcam/"
     },
     "windows": {
       "nsis": {

@@ -13,8 +13,8 @@ android {
         applicationId = "com.davidsakbulut.porthole"
         minSdk = 23
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.2.1"
+        versionCode = 6
+        versionName = "1.2.2"
     }
 
     // Release signing comes from env (CI secrets). Without them the release APK is

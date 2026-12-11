@@ -130,8 +130,14 @@ fn create_device_node() -> Result<()> {
 /// Runs `exe --install-vdd <dir>` elevated (one UAC prompt) and waits.
 /// Returns the child's exit code: 0 ok, 3010 ok but reboot needed.
 pub fn install_elevated(exe: &Path, dir: &Path) -> Result<u32> {
+    run_elevated(exe, &format!("--install-vdd \"{}\"", dir.display()))
+}
+
+/// Runs `exe params` as administrator (one UAC prompt), hidden, and waits for
+/// its exit code. Declining the prompt is an error.
+pub fn run_elevated(exe: &Path, params: &str) -> Result<u32> {
     let file = wide_os(exe);
-    let params = wide(&format!("--install-vdd \"{}\"", dir.display()));
+    let params = wide(params);
     let mut info = SHELLEXECUTEINFOW {
         cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
         fMask: SEE_MASK_NOCLOSEPROCESS,
@@ -142,8 +148,7 @@ pub fn install_elevated(exe: &Path, dir: &Path) -> Result<u32> {
         ..Default::default()
     };
     unsafe {
-        ShellExecuteExW(&mut info)
-            .context("yönetici izni verilmedi; sanal ekran sürücüsü kurulmadı")?;
+        ShellExecuteExW(&mut info).context("yönetici izni verilmedi")?;
         if info.hProcess.is_invalid() {
             bail!("kurulum işlemi başlatılamadı");
         }

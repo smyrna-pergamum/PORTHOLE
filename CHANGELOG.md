@@ -5,6 +5,27 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-11
+
+### Added
+- **The phone as a real webcam on the PC**: *PORTHOLE Camera*, a Windows 11 Media Foundation
+  virtual camera (`crates/vcam`, adapted from [OwlMic](https://github.com/diveshpatil9104/owlmic)'s
+  MIT-licensed `owlmic-vcam`). Windows' camera service loads `porthole_vcam.dll` for every app
+  (Camera, Teams, Zoom, Meet, OBS, browsers); the agent decodes the phone's frames, fits them into
+  1280 x 720 NV12 and writes them into a shared frame ring, only while an app has the camera open.
+  Without a phone the camera shows a black picture
+- The installer sets up the virtual display driver and PORTHOLE Camera together in one UAC prompt
+  (`porthole-desktop.exe --install-devices`); the agent offers whatever is missing once on first
+  start, and the **Kamera** tab shows the camera's state with a *Sanal kamerayı kur* button
+- **Camera and microphone keep running in the background** on the phone: a foreground service
+  (types `camera|microphone`) starts when the phone connects, as Android requires
+
+### Fixed
+- **Green camera picture** on some phones (Xiaomi): CameraX's RGBA converter is no longer used; the
+  YUV planes are packed into NV21 by hand (any row / pixel stride), rotated upright and encoded
+  with `YuvImage`. Empty frames from a muted camera are detected and reported on the phone
+- Camera stream raised to 1280 x 960 at up to 20 fps
+
 ## [1.2.1] - 2026-12-11
 
 ### Fixed
@@ -24,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`0x02`) and microphone audio (`0x04`) are now received
 - **Black / garbled camera frames**: the YUV→JPEG conversion read an already-drained buffer; frames
   now use CameraX RGBA output, are rotated upright, downscaled to 960 px and capped at 15 fps
+  (replaced in 1.2.2, which packs the YUV planes itself)
 
 ### Added
 - **Front / back camera** choice on the phone, with a live preview

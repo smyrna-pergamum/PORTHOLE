@@ -7,9 +7,6 @@ use std::path::{Path, PathBuf};
 /// Exit code for "installed, Windows wants a restart" (like msiexec).
 pub const REBOOT: i32 = 3010;
 
-/// Marker so the agent offers the driver on its own only once.
-const OFFERED: &str = "vdd-offered";
-
 /// The `vdd` folder next to the installed agent executable.
 pub fn default_dir() -> PathBuf {
     std::env::current_exe()
@@ -83,22 +80,4 @@ pub fn cli(dir: Option<&str>) -> i32 {
             1
         }
     }
-}
-
-/// First start without the driver: install it once (one UAC prompt).
-/// Declining is remembered; the Ekran tab can still install it later.
-pub fn offer_once(dir: PathBuf) {
-    let marker = agent_core::pairing::data_dir().join(OFFERED);
-    if installed() || marker.exists() {
-        return;
-    }
-    if let Some(parent) = marker.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(&marker, b"1");
-    std::thread::spawn(move || match install(&dir) {
-        Ok(0) => tracing::info!("virtual display driver installed"),
-        Ok(code) => tracing::info!("virtual display driver installed (code {code})"),
-        Err(e) => tracing::warn!("virtual display driver not installed: {e}"),
-    });
 }

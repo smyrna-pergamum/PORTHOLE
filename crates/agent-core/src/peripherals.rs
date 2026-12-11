@@ -96,6 +96,8 @@ pub struct Peripherals {
     output: Mutex<Option<MicOutput>>,
     #[cfg(target_os = "windows")]
     player: Mutex<Option<Player>>,
+    /// The phone camera as the PC's webcam (PORTHOLE Camera).
+    webcam: crate::webcam::Webcam,
 }
 
 impl Peripherals {
@@ -103,15 +105,11 @@ impl Peripherals {
         if jpeg.is_empty() || jpeg.len() > MAX_FRAME {
             return;
         }
+        let jpeg = Arc::new(jpeg.to_vec());
+        self.webcam.push(jpeg.clone());
         if let Ok(mut frames) = self.frames.lock() {
             let seq = frames.get(&id).map_or(1, |f| f.seq + 1);
-            frames.insert(
-                id,
-                CameraFrame {
-                    seq,
-                    jpeg: Arc::new(jpeg.to_vec()),
-                },
-            );
+            frames.insert(id, CameraFrame { seq, jpeg });
         }
     }
 

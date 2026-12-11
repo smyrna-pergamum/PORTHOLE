@@ -7,6 +7,7 @@ import com.davidsakbulut.porthole.audio.MicRecorder
 import com.davidsakbulut.porthole.audio.peakLevel
 import com.davidsakbulut.porthole.camera.CameraController
 import com.davidsakbulut.porthole.camera.Facing
+import com.davidsakbulut.porthole.service.MediaService
 import com.davidsakbulut.porthole.data.Settings
 import com.davidsakbulut.porthole.data.SettingsStore
 import com.davidsakbulut.porthole.model.InputEvent
@@ -144,6 +145,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun disconnect() {
         stopCamera()
         stopMic()
+        MediaService.stop(getApplication())
         userDisconnected = true
         reconnectJob?.cancel()
         connection.disconnect()
@@ -153,6 +155,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         userDisconnected = true
         reconnectJob?.cancel()
         store.clearPairing()
+        MediaService.stop(getApplication())
         _pairing.value = null
         connection.disconnect(unpaired = true)
         toast("Eşleşme silindi")
@@ -163,6 +166,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is ConnState.Connected -> {
                 reconnectJob?.cancel()
                 retries = 0
+                // Started while the app is on screen, so the PC can use the
+                // camera and microphone after the user switches away.
+                MediaService.start(getApplication())
                 resendMediaState()
             }
             is ConnState.Failed -> scheduleReconnect(state)
@@ -246,6 +252,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch { connection.commands.collect(::onRemoteCommand) }
         cameraController.available { found -> _camera.update { it.copy(lenses = found) } }
+        cameraController.onBlank = {
+            viewModelScope.launch {
+                val reason = "Kamera boş görüntü veriyor. PORTHOLE'u telefonda açın, kamerayı kapatıp yeniden başlatın."
+                _camera.update { it.copy(error = reason) }
+                toast(reason, ok = false)
+            }
+        }
     }
 
     private fun onRemoteCommand(cmd: RemoteCommand) {
@@ -271,6 +284,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Called by the activity with the answer to a camera / microphone prompt. */
     fun onMediaPermission(permission: String, granted: Boolean) {
+        if (granted && connState.value is ConnState.Connected) MediaService.start(getApplication())
         when (permission) {
             android.Manifest.permission.CAMERA -> {
                 val facing = pendingCamera.also { pendingCamera = null } ?: return

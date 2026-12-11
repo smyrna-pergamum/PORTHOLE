@@ -46,3 +46,12 @@ export interface MicInfo {
   /** "off", "default" or a device number. */
   output: string;
 }
+
+export interface WebcamStatus {
+  /** Windows 11: virtual cameras exist. */
+  supported: boolean;
+  /** PORTHOLE Camera is registered for all apps. */
+  installed: boolean;
+  /** Some app has the camera open right now. */
+  in_use: boolean;
+}

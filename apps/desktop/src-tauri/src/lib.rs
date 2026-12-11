@@ -12,11 +12,27 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, WindowEvent};
 
+mod devices;
 mod vdd;
 
 /// `--install-vdd [dir]` (see main.rs).
 pub fn install_vdd_cli(dir: Option<&str>) -> i32 {
     vdd::cli(dir)
+}
+
+/// `--install-devices [vdd-dir] [camera-dll]` and `--install-camera [dll]` (see main.rs).
+pub fn install_devices_cli(args: &[String]) -> i32 {
+    devices::cli(args)
+}
+
+/// Bundled camera DLL: next to the exe when installed, `resources` in dev.
+fn camera_dll(app: &AppHandle) -> std::path::PathBuf {
+    app.path()
+        .resource_dir()
+        .map(|d| d.join("vcam").join(porthole_vcam::DLL_NAME))
+        .ok()
+        .filter(|p| std::fs::metadata(p).is_ok_and(|m| m.len() > 0))
+        .unwrap_or_else(devices::default_camera_dll)
 }
 
 /// Bundled driver folder: next to the exe when installed, `resources` in dev.
@@ -198,6 +214,27 @@ async fn install_virtual_display(app: AppHandle) -> Result<String, String> {
     }
 }
 
+/// Whether PORTHOLE Camera (the phone as a webcam) can be used on this PC.
+#[tauri::command]
+async fn webcam_status() -> agent_core::webcam::WebcamStatus {
+    tauri::async_runtime::spawn_blocking(agent_core::webcam::status)
+        .await
+        .unwrap_or_default()
+}
+
+/// Registers PORTHOLE Camera for all apps (one UAC prompt).
+#[tauri::command]
+async fn install_webcam(app: AppHandle) -> Result<String, String> {
+    let dll = camera_dll(&app);
+    let code = tauri::async_runtime::spawn_blocking(move || devices::install_camera(&dll))
+        .await
+        .map_err(|e| e.to_string())??;
+    match code {
+        0 => Ok("PORTHOLE Camera hazır. Uygulamalarda kamera olarak seçin.".into()),
+        other => Err(format!("Sanal kamera kurulamadı (kod {other}).")),
+    }
+}
+
 /// Latest camera frame of a phone: 8-byte little-endian sequence number
 /// followed by the JPEG. Empty when there is no frame newer than `after`.
 #[tauri::command]
@@ -353,11 +390,13 @@ pub fn run() {
             mic_control,
             mic_info,
             set_mic_output,
-            install_virtual_display
+            install_virtual_display,
+            webcam_status,
+            install_webcam
         ])
         .setup(move |app| {
             build_tray(app.handle())?;
-            vdd::offer_once(vdd_dir(app.handle()));
+            devices::offer_once(vdd_dir(app.handle()), camera_dll(app.handle()));
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = agent.run().await {
                     tracing::error!("Agent exited: {e}");

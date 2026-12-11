@@ -7,6 +7,7 @@ pub mod peripherals;
 pub mod plugin;
 pub mod state;
 pub mod stream;
+pub mod webcam;
 
 pub use agent::Agent;
 pub use config::Config;
