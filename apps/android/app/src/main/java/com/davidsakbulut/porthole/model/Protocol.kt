@@ -53,7 +53,8 @@ data class Notice(val ok: Boolean, val text: String)
 
 /**
  * Every JSON message from the agent, flattened; [msg_type] says which fields apply:
- * `snapshot`, `now_playing`, `status`, `notice`, `display_info`.
+ * `snapshot`, `now_playing`, `status`, `notice`, `display_info`,
+ * `camera_control`, `mic_control`.
  */
 @Serializable
 data class ServerMessage(
@@ -92,7 +93,18 @@ data class ServerMessage(
     val mode: String = "",
     val width: Int = 0,
     val height: Int = 0,
+    // camera_control / mic_control
+    val action: String = "",
+    val facing: String? = null,
 )
+
+/** A camera or microphone command sent from the PC agent. */
+sealed class RemoteCommand {
+    /** [action]: start · stop · switch; [facing]: front · back. */
+    data class Camera(val action: String, val facing: String?) : RemoteCommand()
+    /** [action]: start · stop */
+    data class Mic(val action: String) : RemoteCommand()
+}
 
 fun ServerMessage.toSnapshot() = SystemSnapshot(
     cpu_usage = cpu_usage, cpu_per_core = cpu_per_core,
@@ -159,21 +171,11 @@ sealed class InputEvent {
     @Serializable @SerialName("request_status")
     data object RequestStatus : InputEvent()
 
-    @Serializable @SerialName("camera_start")
-    data object CameraStart : InputEvent()
+    /** Tells the PC whether the camera streams and which lens it uses. */
+    @Serializable @SerialName("camera_state")
+    data class CameraState(val active: Boolean, val facing: String) : InputEvent()
 
-    @Serializable @SerialName("camera_stop")
-    data object CameraStop : InputEvent()
-
-    @Serializable @SerialName("mic_start")
-    data object MicStart : InputEvent()
-
-    @Serializable @SerialName("mic_stop")
-    data object MicStop : InputEvent()
-
-    @Serializable @SerialName("speaker_start")
-    data object SpeakerStart : InputEvent()
-
-    @Serializable @SerialName("speaker_stop")
-    data object SpeakerStop : InputEvent()
+    /** Tells the PC whether the microphone streams. */
+    @Serializable @SerialName("mic_state")
+    data class MicState(val active: Boolean) : InputEvent()
 }

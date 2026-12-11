@@ -49,3 +49,6 @@ apps/desktop/src-tauri/WixTools/
 
 # Hallmark render output
 site/.hallmark/
+
+# Bundled Virtual Display Driver (MIT, signed) ships with the agent
+!apps/desktop/src-tauri/drivers/vdd/*.dll

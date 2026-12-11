@@ -1,7 +1,10 @@
 //! PORTHOLE desktop agent: runs the agent server, shows the pairing QR code
 //! and connection status, and lives in the system tray when minimised.
 
+use agent_core::commands::Reply;
+use agent_core::peripherals::MicOutput;
 use agent_core::{Agent, AppState, ClientInfo, Config, Transport, pairing};
+use platform::VirtualDisplay;
 use qrcode::{QrCode, render::svg};
 use serde::Serialize;
 use std::sync::Arc;
@@ -9,7 +12,35 @@ use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, WindowEvent};
 
-const PORT: u16 = 7437;
+mod vdd;
+
+/// `--install-vdd [dir]` (see main.rs).
+pub fn install_vdd_cli(dir: Option<&str>) -> i32 {
+    vdd::cli(dir)
+}
+
+/// Bundled driver folder: next to the exe when installed, `resources` in dev.
+fn vdd_dir(app: &AppHandle) -> std::path::PathBuf {
+    app.path()
+        .resource_dir()
+        .map(|d| d.join("vdd"))
+        .ok()
+        .filter(|d| d.join("MttVDD.inf").is_file())
+        .unwrap_or_else(vdd::default_dir)
+}
+
+const DEFAULT_PORT: u16 = 7437;
+
+/// Agent port; `PORTHOLE_PORT` overrides it (e.g. to test a build next to
+/// an installed agent).
+fn port() -> u16 {
+    std::env::var("PORTHOLE_PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(DEFAULT_PORT)
+}
+/// Open-source IddCx driver that adds a real virtual monitor to Windows.
+const DRIVER_URL: &str = "https://github.com/VirtualDrivers/Virtual-Display-Driver/releases";
 const MAIN: &str = "main";
 
 struct Shared(Arc<AppState>);
@@ -39,7 +70,7 @@ fn agent_status(state: tauri::State<'_, Shared>) -> Status {
         version: env!("CARGO_PKG_VERSION"),
         host: pairing::host_name(),
         ip: pairing::lan_ip().map(|ip| ip.to_string()),
-        port: PORT,
+        port: port(),
         transport: state.0.transport(),
         clients: state.0.clients(),
     }
@@ -70,13 +101,13 @@ async fn pairing_qr(
         Transport::Wifi => match pairing::lan_ip() {
             Some(ip) => (
                 true,
-                format!("Telefon ve PC aynı Wi-Fi ağında olmalı · {ip}:{PORT}"),
+                format!("Telefon ve PC aynı Wi-Fi ağında olmalı · {ip}:{}", port()),
                 Some(ip.to_string()),
             ),
             None => (false, "Ağ bağlantısı bulunamadı".to_string(), None),
         },
         Transport::Usb => {
-            let result = tauri::async_runtime::spawn_blocking(|| pairing::adb_reverse(PORT))
+            let result = tauri::async_runtime::spawn_blocking(|| pairing::adb_reverse(port()))
                 .await
                 .map_err(|e| e.to_string())?;
             match result {
@@ -90,7 +121,7 @@ async fn pairing_qr(
         }
         Transport::Bluetooth => {
             let result =
-                tauri::async_runtime::spawn_blocking(|| agent_core::bluetooth::start(PORT))
+                tauri::async_runtime::spawn_blocking(|| agent_core::bluetooth::start(port()))
                     .await
                     .map_err(|e| e.to_string())?;
             match result {
@@ -105,7 +136,7 @@ async fn pairing_qr(
             }
         }
     };
-    let url = host.map(|h| pairing::pairing_url(transport, &h, PORT, &token));
+    let url = host.map(|h| pairing::pairing_url(transport, &h, port(), &token));
     let qr = url.as_deref().and_then(qr_svg);
     Ok(Pairing {
         transport,
@@ -114,6 +145,142 @@ async fn pairing_qr(
         url,
         qr_svg: qr,
     })
+}
+
+#[derive(Serialize)]
+struct DisplaySupport {
+    monitors: usize,
+    virtual_displays: Vec<VirtualDisplay>,
+}
+
+/// How many screens Windows sees, and whether a virtual display driver
+/// is installed (needed for Extend / Second screen only).
+#[tauri::command]
+async fn display_support() -> DisplaySupport {
+    tauri::async_runtime::spawn_blocking(|| DisplaySupport {
+        monitors: platform::monitors().len(),
+        virtual_displays: platform::virtual_displays(),
+    })
+    .await
+    .unwrap_or(DisplaySupport {
+        monitors: 0,
+        virtual_displays: Vec::new(),
+    })
+}
+
+/// Opens the virtual display driver's download page in the browser.
+#[tauri::command]
+fn open_driver_page() -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(DRIVER_URL)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+    #[cfg(not(target_os = "windows"))]
+    Err(format!("Tarayıcıda açın: {DRIVER_URL}"))
+}
+
+/// Installs the bundled virtual display driver (one UAC prompt).
+#[tauri::command]
+async fn install_virtual_display(app: AppHandle) -> Result<String, String> {
+    let dir = vdd_dir(&app);
+    let code = tauri::async_runtime::spawn_blocking(move || vdd::install(&dir))
+        .await
+        .map_err(|e| e.to_string())??;
+    match code {
+        0 => Ok("Sanal ekran hazır. Telefonda Genişlet'i seçin.".into()),
+        vdd::REBOOT => Ok("Sanal ekran kuruldu; etkin olması için PC'yi yeniden başlatın.".into()),
+        1223 => Err("Yönetici izni verilmedi; sürücü kurulmadı.".into()),
+        other => Err(format!("Sürücü kurulamadı (kod {other}).")),
+    }
+}
+
+/// Latest camera frame of a phone: 8-byte little-endian sequence number
+/// followed by the JPEG. Empty when there is no frame newer than `after`.
+#[tauri::command]
+fn camera_frame(id: u64, after: u64, state: tauri::State<'_, Shared>) -> tauri::ipc::Response {
+    let body = match state.0.peripherals.frame(id) {
+        Some(f) if f.seq > after => {
+            let mut out = Vec::with_capacity(f.jpeg.len() + 8);
+            out.extend_from_slice(&f.seq.to_le_bytes());
+            out.extend_from_slice(&f.jpeg);
+            out
+        }
+        _ => Vec::new(),
+    };
+    tauri::ipc::Response::new(body)
+}
+
+fn checked(value: &str, allowed: &[&str]) -> Result<String, String> {
+    allowed
+        .contains(&value)
+        .then(|| value.to_string())
+        .ok_or_else(|| format!("geçersiz değer: {value}"))
+}
+
+/// Starts, stops or flips a phone's camera from the PC.
+#[tauri::command]
+fn camera_control(
+    id: u64,
+    action: String,
+    facing: Option<String>,
+    state: tauri::State<'_, Shared>,
+) -> Result<(), String> {
+    let action = checked(&action, &["start", "stop", "switch"])?;
+    let facing = facing
+        .map(|f| checked(&f, &["front", "back"]))
+        .transpose()?;
+    if state
+        .0
+        .send_to(id, &Reply::CameraControl { action, facing })
+    {
+        Ok(())
+    } else {
+        Err("Telefona ulaşılamadı".into())
+    }
+}
+
+/// Starts or stops a phone's microphone from the PC.
+#[tauri::command]
+fn mic_control(id: u64, action: String, state: tauri::State<'_, Shared>) -> Result<(), String> {
+    let action = checked(&action, &["start", "stop"])?;
+    if state.0.send_to(id, &Reply::MicControl { action }) {
+        Ok(())
+    } else {
+        Err("Telefona ulaşılamadı".into())
+    }
+}
+
+#[derive(Serialize)]
+struct MicInfo {
+    level: f32,
+    outputs: Vec<String>,
+    /// `off`, `default` or a device number.
+    output: String,
+}
+
+#[tauri::command]
+fn mic_info(id: u64, state: tauri::State<'_, Shared>) -> MicInfo {
+    #[cfg(target_os = "windows")]
+    let outputs = platform::audio_out::output_devices();
+    #[cfg(not(target_os = "windows"))]
+    let outputs = Vec::new();
+    MicInfo {
+        level: state.0.peripherals.level(id),
+        outputs,
+        output: state.0.peripherals.output().wire(),
+    }
+}
+
+/// Chooses where the phone microphone plays: `off`, `default` or a device.
+#[tauri::command]
+fn set_mic_output(output: String, state: tauri::State<'_, Shared>) -> Result<(), String> {
+    let choice = MicOutput::parse(&output).ok_or_else(|| format!("geçersiz çıkış: {output}"))?;
+    state.0.peripherals.set_output(choice);
+    Ok(())
 }
 
 /// Invalidates every paired phone and issues a new QR code secret.
@@ -168,7 +335,7 @@ pub fn run() {
         .init();
 
     let agent = Agent::new(Config {
-        listen_port: PORT,
+        listen_port: port(),
         ..Config::default()
     });
     let shared = Shared(agent.state());
@@ -178,10 +345,19 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             agent_status,
             pairing_qr,
-            reset_pairing
+            reset_pairing,
+            display_support,
+            open_driver_page,
+            camera_frame,
+            camera_control,
+            mic_control,
+            mic_info,
+            set_mic_output,
+            install_virtual_display
         ])
         .setup(move |app| {
             build_tray(app.handle())?;
+            vdd::offer_once(vdd_dir(app.handle()));
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = agent.run().await {
                     tracing::error!("Agent exited: {e}");

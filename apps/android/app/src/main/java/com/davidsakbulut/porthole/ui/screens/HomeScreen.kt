@@ -37,6 +37,8 @@ private val tiles = listOf(
     Tile(Dest.HEALTH, "System Health", "CPU, bellek, süreçler", Icons.Outlined.MonitorHeart, Teal500),
     Tile(Dest.INPUT, "Remote Input", "Fare ve ekran klavyesi", Icons.Outlined.Mouse, Amber400),
     Tile(Dest.DECK, "Control Deck", "Medya, ses, ışık, kilit", Icons.Outlined.GridView, Rose400),
+    Tile(Dest.CAMERA, "Kamera", "Ön / arka kamerayı PC'ye yayınla", Icons.Outlined.PhotoCamera, Cyan400),
+    Tile(Dest.MIC, "Mikrofon", "Telefonu PC mikrofonu yap", Icons.Outlined.Mic, Teal500),
 )
 
 @Composable

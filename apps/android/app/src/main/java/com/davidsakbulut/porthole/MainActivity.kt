@@ -67,6 +67,19 @@ private fun PortholeApp(vm: AppViewModel) {
         }
     }
 
+    // Camera and microphone prompts; the answer resumes what was asked for.
+    var askedMedia by remember { mutableStateOf<String?>(null) }
+    val mediaPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        askedMedia?.let { vm.onMediaPermission(it, granted) }
+        askedMedia = null
+    }
+    LaunchedEffect(Unit) {
+        vm.mediaPermissions.collect { permission ->
+            askedMedia = permission
+            mediaPermission.launch(permission)
+        }
+    }
+
     var toast by remember { mutableStateOf<Notice?>(null) }
     LaunchedEffect(Unit) { vm.toastFlow.collect { toast = it } }
     LaunchedEffect(toast) { if (toast != null) { delay(2600); toast = null } }
@@ -98,6 +111,7 @@ private fun PortholeApp(vm: AppViewModel) {
                 composable(Dest.INPUT.route) { RemoteInputScreen(vm) }
                 composable(Dest.DECK.route) { ControlDeckScreen(vm) }
                 composable(Dest.CAMERA.route) { CameraScreen(vm) }
+                composable(Dest.MIC.route) { MicScreen(vm) }
                 composable(SCAN_ROUTE) {
                     ScannerScreen(
                         onCode = { code -> vm.pairFromQr(code).also { ok -> if (ok) nav.popBackStack() } },

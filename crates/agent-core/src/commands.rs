@@ -21,6 +21,8 @@ pub struct Event {
     pub pid: Option<u32>,
     pub level: Option<f32>,
     pub mode: Option<String>,
+    pub active: Option<bool>,
+    pub facing: Option<String>,
 }
 
 /// PC → phone control messages (JPEG frames travel as binary messages).
@@ -43,6 +45,15 @@ pub enum Reply {
         mode: String,
         width: i32,
         height: i32,
+    },
+    /// PC asks the phone to `start`, `stop` or `switch` its camera.
+    CameraControl {
+        action: String,
+        facing: Option<String>,
+    },
+    /// PC asks the phone to `start` or `stop` its microphone.
+    MicControl {
+        action: String,
     },
 }
 
@@ -191,6 +202,24 @@ mod tests {
     fn replies_are_tagged() {
         let json = serde_json::to_string(&Reply::ok("x")).unwrap();
         assert_eq!(json, r#"{"msg_type":"notice","ok":true,"text":"x"}"#);
+    }
+
+    #[test]
+    fn camera_commands_are_tagged() {
+        let json = serde_json::to_string(&Reply::CameraControl {
+            action: "start".into(),
+            facing: Some("front".into()),
+        })
+        .unwrap();
+        assert_eq!(
+            json,
+            r#"{"msg_type":"camera_control","action":"start","facing":"front"}"#
+        );
+        let ev: Event =
+            serde_json::from_str(r#"{"type":"camera_state","active":true,"facing":"back"}"#)
+                .unwrap();
+        assert_eq!(ev.active, Some(true));
+        assert_eq!(ev.facing.as_deref(), Some("back"));
     }
 
     #[test]

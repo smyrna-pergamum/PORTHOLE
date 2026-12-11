@@ -3,6 +3,7 @@ pub mod bluetooth;
 pub mod commands;
 pub mod config;
 pub mod pairing;
+pub mod peripherals;
 pub mod plugin;
 pub mod state;
 pub mod stream;

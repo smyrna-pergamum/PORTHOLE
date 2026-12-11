@@ -1,16 +1,19 @@
-use crate::{Monitor, Topology};
+use crate::{Monitor, Topology, VirtualDisplay};
 use anyhow::{Context, Result, bail};
 use std::os::windows::process::CommandExt;
 use std::process::Command;
 use windows::Win32::Devices::Display::{
-    DestroyPhysicalMonitors, GetMonitorBrightness, GetNumberOfPhysicalMonitorsFromHMONITOR,
-    GetPhysicalMonitorsFromHMONITOR, PHYSICAL_MONITOR, SDC_APPLY, SDC_TOPOLOGY_CLONE,
-    SDC_TOPOLOGY_EXTEND, SDC_TOPOLOGY_EXTERNAL, SDC_TOPOLOGY_INTERNAL, SetDisplayConfig,
-    SetMonitorBrightness,
+    DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DestroyPhysicalMonitors,
+    GetDisplayConfigBufferSizes, GetMonitorBrightness, GetNumberOfPhysicalMonitorsFromHMONITOR,
+    GetPhysicalMonitorsFromHMONITOR, PHYSICAL_MONITOR, QDC_ONLY_ACTIVE_PATHS, QueryDisplayConfig,
+    SDC_ALLOW_CHANGES, SDC_APPLY, SDC_SAVE_TO_DATABASE, SDC_TOPOLOGY_CLONE, SDC_TOPOLOGY_EXTEND,
+    SDC_TOPOLOGY_EXTERNAL, SDC_TOPOLOGY_INTERNAL, SDC_USE_SUPPLIED_DISPLAY_CONFIG,
+    SetDisplayConfig, SetMonitorBrightness,
 };
 use windows::Win32::Foundation::{BOOL, LPARAM, RECT};
 use windows::Win32::Graphics::Gdi::{
-    EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO,
+    DISPLAY_DEVICE_ATTACHED_TO_DESKTOP, DISPLAY_DEVICEW, EnumDisplayDevicesW, EnumDisplayMonitors,
+    GetMonitorInfoW, HDC, HMONITOR, MONITORINFO,
 };
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{IMMDeviceEnumerator, MMDeviceEnumerator, eConsole, eRender};
@@ -18,6 +21,7 @@ use windows::Win32::System::Com::{
     CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
 };
 use windows::Win32::System::Shutdown::LockWorkStation;
+use windows::core::PCWSTR;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -166,10 +170,107 @@ pub fn set_topology(topology: Topology) -> Result<()> {
         Topology::SecondScreenOnly => SDC_TOPOLOGY_EXTERNAL,
     };
     let code = unsafe { SetDisplayConfig(None, None, SDC_APPLY | flag) };
+    match code {
+        0 => Ok(()),
+        // ERROR_GEN_FAILURE: Windows has no second display to apply the mode to.
+        31 => bail!(
+            "Windows bu ekran modunu uygulayamadı (kod 31): PC'de ikinci bir ekran yok. \
+             Telefonun gerçek ikinci ekran olması için sanal ekran sürücüsü (IddCx) kurun"
+        ),
+        // ERROR_ACCESS_DENIED: secure desktop (UAC / lock screen) is active.
+        5 => bail!("ekran modu değiştirilemedi (kod 5): PC kilitli ya da UAC penceresi açık"),
+        _ => bail!("ekran modu uygulanamadı (kod {code})"),
+    }
+}
+
+/// The active monitors and their modes, to put back after the phone's
+/// Extend session (so the virtual monitor does not linger on the desktop).
+#[derive(Clone)]
+pub struct DisplayLayout {
+    paths: Vec<DISPLAYCONFIG_PATH_INFO>,
+    modes: Vec<DISPLAYCONFIG_MODE_INFO>,
+}
+
+// Plain data (LUIDs, ids, rectangles) copied out of Windows.
+unsafe impl Send for DisplayLayout {}
+unsafe impl Sync for DisplayLayout {}
+
+pub fn save_layout() -> Option<DisplayLayout> {
+    unsafe {
+        let (mut np, mut nm) = (0u32, 0u32);
+        if GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut np, &mut nm).0 != 0 {
+            return None;
+        }
+        let mut paths = vec![DISPLAYCONFIG_PATH_INFO::default(); np as usize];
+        let mut modes = vec![DISPLAYCONFIG_MODE_INFO::default(); nm as usize];
+        let code = QueryDisplayConfig(
+            QDC_ONLY_ACTIVE_PATHS,
+            &mut np,
+            paths.as_mut_ptr(),
+            &mut nm,
+            modes.as_mut_ptr(),
+            None,
+        );
+        if code.0 != 0 {
+            return None;
+        }
+        paths.truncate(np as usize);
+        modes.truncate(nm as usize);
+        Some(DisplayLayout { paths, modes })
+    }
+}
+
+pub fn restore_layout(layout: &DisplayLayout) -> Result<()> {
+    let flags =
+        SDC_APPLY | SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES | SDC_SAVE_TO_DATABASE;
+    let code = unsafe { SetDisplayConfig(Some(&layout.paths), Some(&layout.modes), flags) };
     if code != 0 {
-        bail!("ekran modu uygulanamadı (kod {code}) — ikinci ekran bağlı mı?");
+        bail!("önceki ekran düzeni geri yüklenemedi (kod {code})");
     }
     Ok(())
+}
+
+fn wide(s: &[u16]) -> String {
+    let len = s.iter().position(|&c| c == 0).unwrap_or(s.len());
+    String::from_utf16_lossy(&s[..len])
+}
+
+/// Words that mark an IddCx / indirect display adapter rather than a GPU.
+const VIRTUAL_MARKERS: [&str; 7] = [
+    "virtual",
+    "idd",
+    "parsec",
+    "spacedesk",
+    "usbmmidd",
+    "dummy",
+    "indirect",
+];
+
+/// Virtual display adapters installed on this PC. Their monitor becomes a
+/// real Windows display once the Extend topology is applied.
+pub fn virtual_displays() -> Vec<VirtualDisplay> {
+    let mut list = Vec::new();
+    for index in 0..32 {
+        let mut dev = DISPLAY_DEVICEW {
+            cb: std::mem::size_of::<DISPLAY_DEVICEW>() as u32,
+            ..Default::default()
+        };
+        if !unsafe { EnumDisplayDevicesW(PCWSTR::null(), index, &mut dev, 0) }.as_bool() {
+            break;
+        }
+        let name = wide(&dev.DeviceString);
+        let lower = name.to_lowercase();
+        if VIRTUAL_MARKERS.iter().any(|m| lower.contains(m)) {
+            let active = dev.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP != 0;
+            if !list
+                .iter()
+                .any(|v: &VirtualDisplay| v.name == name && v.active == active)
+            {
+                list.push(VirtualDisplay { name, active });
+            }
+        }
+    }
+    list
 }
 
 fn enum_monitors(mut f: impl FnMut(HMONITOR, &MONITORINFO)) {

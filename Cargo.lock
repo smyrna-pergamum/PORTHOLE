@@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "agent-core"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -118,7 +118,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "automation"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "input",
@@ -819,7 +819,7 @@ dependencies = [
 
 [[package]]
 name = "display"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "image",
@@ -1832,7 +1832,7 @@ dependencies = [
 
 [[package]]
 name = "input"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "protocol",
@@ -2264,7 +2264,7 @@ dependencies = [
 
 [[package]]
 name = "media"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "protocol",
@@ -2330,7 +2330,7 @@ dependencies = [
 
 [[package]]
 name = "monitoring"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "protocol",
@@ -2821,7 +2821,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "platform"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -2888,10 +2888,11 @@ dependencies = [
 
 [[package]]
 name = "porthole-desktop"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "agent-core",
  "anyhow",
+ "platform",
  "qrcode",
  "serde",
  "serde_json",
@@ -3077,7 +3078,7 @@ checksum = "263a3f48f01e7309e857138bd47f785585b4a005e8e56c6d2824ce91195999c3"
 
 [[package]]
 name = "protocol"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "prost",
  "prost-build",
@@ -3574,7 +3575,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "security"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "rustls",
@@ -4709,7 +4710,7 @@ dependencies = [
 
 [[package]]
 name = "transport"
-version = "1.1.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "hostname",

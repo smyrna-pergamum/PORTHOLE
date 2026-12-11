@@ -15,6 +15,20 @@ const TOPOLOGY_SETTLE: Duration = Duration::from_millis(1500);
 /// The monitor currently streamed to one phone, used to map touches.
 pub type Target = Arc<Mutex<Option<Monitor>>>;
 
+/// The desktop layout from before an Extend session, put back when it ends
+/// so the virtual monitor does not stay on the PC's desktop.
+pub type SavedLayout = Arc<Mutex<Option<platform::DisplayLayout>>>;
+
+/// Restores the layout saved by [`run`], if any. Blocking.
+pub fn restore_layout(saved: &SavedLayout) {
+    let layout = saved.lock().ok().and_then(|mut l| l.take());
+    if let Some(layout) = layout
+        && let Err(e) = platform::restore_layout(&layout)
+    {
+        warn!("{e}");
+    }
+}
+
 /// Picks which monitor the phone should show for a projection mode.
 pub fn pick_monitor(topology: Topology, monitors: &[Monitor]) -> Option<Monitor> {
     let primary = monitors.iter().find(|m| m.primary).or(monitors.first());
@@ -36,10 +50,44 @@ fn json(reply: &Reply) -> Message {
     Message::Text(serde_json::to_string(reply).unwrap_or_default().into())
 }
 
+/// What to do with the Win+P mode, given the PC's displays.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Plan {
+    /// Apply the requested topology.
+    Apply,
+    /// Nothing to change: one screen, which the phone mirrors.
+    MirrorOnly,
+    /// A second screen is needed but Windows has none: mirror instead.
+    NoSecondScreen,
+}
+
+/// Windows can only switch topology when a second display exists. With a
+/// single monitor and no virtual display driver, SetDisplayConfig fails with
+/// code 31, so the phone simply mirrors the PC screen instead.
+pub fn plan(topology: Topology, monitors: usize, virtual_driver: bool) -> Plan {
+    if monitors >= 2 || virtual_driver {
+        return Plan::Apply;
+    }
+    match topology {
+        Topology::Extend | Topology::SecondScreenOnly => Plan::NoSecondScreen,
+        Topology::Duplicate | Topology::PcScreenOnly => Plan::MirrorOnly,
+    }
+}
+
+pub const NO_SECOND_SCREEN: &str = "PC'de ikinci ekran yok: Windows yalnızca tek ekran görüyor. \
+Telefon şimdilik PC ekranını çoğaltıyor. Gerçek genişletme için PC'ye sanal ekran sürücüsü \
+(IddCx, ör. Virtual Display Driver) kurun; PORTHOLE Agent → Ekran sekmesine bakın.";
+
 /// Runs until the task is aborted or the socket's channel closes. A viewer
 /// (`apply_topology == false`) streams without touching the Win+P mode.
-pub async fn run(mode: String, apply_topology: bool, out: mpsc::Sender<Message>, target: Target) {
-    let Some(topology) = Topology::parse(&mode) else {
+pub async fn run(
+    mode: String,
+    apply_topology: bool,
+    out: mpsc::Sender<Message>,
+    target: Target,
+    saved: SavedLayout,
+) {
+    let Some(requested) = Topology::parse(&mode) else {
         let _ = out
             .send(json(&Reply::err(format!("Bilinmeyen ekran modu: {mode}"))))
             .await;
@@ -47,30 +95,60 @@ pub async fn run(mode: String, apply_topology: bool, out: mpsc::Sender<Message>,
     };
 
     let applied = tokio::task::spawn_blocking(move || {
-        let result = if apply_topology {
-            platform::set_topology(topology)
+        let before = platform::monitors();
+        let virtual_driver = !platform::virtual_displays().is_empty();
+        let plan = if apply_topology {
+            plan(requested, before.len(), virtual_driver)
         } else {
-            Ok(())
+            Plan::MirrorOnly
         };
-        if apply_topology && result.is_ok() {
+        if plan == Plan::Apply
+            && matches!(requested, Topology::Extend | Topology::SecondScreenOnly)
+            && let Ok(mut slot) = saved.lock()
+            && slot.is_none()
+        {
+            *slot = platform::save_layout();
+        }
+        let result = match plan {
+            Plan::Apply => platform::set_topology(requested),
+            _ => Ok(()),
+        };
+        if plan == Plan::Apply && result.is_ok() {
             std::thread::sleep(TOPOLOGY_SETTLE);
         }
-        (result, platform::monitors())
+        (plan, result, platform::monitors())
     })
     .await;
-    let Ok((result, monitors)) = applied else {
+    let Ok((plan, result, monitors)) = applied else {
         return;
     };
 
-    if let Err(e) = result {
-        let _ = out.send(json(&Reply::err(e.to_string()))).await;
+    // The mode the phone actually gets, so its UI shows the truth.
+    let mut topology = requested;
+    let mut mode = mode;
+    if plan == Plan::NoSecondScreen {
+        let _ = out.send(json(&Reply::err(NO_SECOND_SCREEN))).await;
+        topology = Topology::Duplicate;
+        mode = "duplicate".into();
     }
+    if let Err(e) = result {
+        let _ = out
+            .send(json(&Reply::err(format!(
+                "{e}. Telefon PC ekranını çoğaltarak gösteriyor."
+            ))))
+            .await;
+        topology = Topology::Duplicate;
+        mode = "duplicate".into();
+    }
+    // Extend was applied but the virtual display did not come up.
     if apply_topology
-        && matches!(topology, Topology::Extend | Topology::SecondScreenOnly)
+        && plan == Plan::Apply
+        && matches!(topology, Topology::Extend)
         && monitors.len() < 2
     {
-        let text = "İkinci ekran yok: genişletmek için PC'de sanal ekran sürücüsü (IddCx) gerekir; ana ekran gösteriliyor";
-        let _ = out.send(json(&Reply::err(text))).await;
+        let _ = out.send(json(&Reply::err(NO_SECOND_SCREEN))).await;
+        topology = Topology::Duplicate;
+        mode = "duplicate".into();
     }
     let Some(monitor) = pick_monitor(topology, &monitors) else {
         let _ = out
@@ -96,7 +174,8 @@ pub async fn run(mode: String, apply_topology: bool, out: mpsc::Sender<Message>,
         let frame = tokio::task::spawn_blocking(move || display::capture_jpeg(&monitor)).await;
         match frame {
             Ok(Ok(jpeg)) => {
-                if out.send(Message::Binary(jpeg.into())).await.is_err() {
+                let frame = crate::peripherals::display_frame(jpeg);
+                if out.send(Message::Binary(frame.into())).await.is_err() {
                     break;
                 }
             }
@@ -138,6 +217,19 @@ mod tests {
         );
         assert_eq!(pick_monitor(Topology::Extend, &[PRIMARY]), Some(PRIMARY));
         assert_eq!(pick_monitor(Topology::Extend, &[]), None);
+    }
+
+    #[test]
+    fn single_screen_never_calls_windows() {
+        assert_eq!(plan(Topology::Duplicate, 1, false), Plan::MirrorOnly);
+        assert_eq!(plan(Topology::PcScreenOnly, 1, false), Plan::MirrorOnly);
+        assert_eq!(plan(Topology::Extend, 1, false), Plan::NoSecondScreen);
+        assert_eq!(
+            plan(Topology::SecondScreenOnly, 1, false),
+            Plan::NoSecondScreen
+        );
+        assert_eq!(plan(Topology::Extend, 1, true), Plan::Apply);
+        assert_eq!(plan(Topology::Duplicate, 2, false), Plan::Apply);
     }
 
     #[test]

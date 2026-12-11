@@ -1,11 +1,15 @@
+use crate::commands::Reply;
 use crate::pairing::{self, Transport};
+use crate::peripherals::Peripherals;
+use axum::extract::ws::Message;
 use media::NowPlaying;
 use monitoring::Snapshot;
 use serde::Serialize;
+use std::collections::HashMap;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
-use tokio::sync::broadcast;
+use tokio::sync::{broadcast, mpsc};
 
 /// One phone connected over WebSocket.
 #[derive(Debug, Clone, Serialize)]
@@ -20,6 +24,10 @@ pub struct ClientInfo {
     pub streaming: bool,
     /// The phone has sent mouse or keyboard input.
     pub input: bool,
+    /// `front` or `back` while the phone streams its camera.
+    pub camera: Option<String>,
+    /// The phone streams its microphone.
+    pub mic: bool,
 }
 
 /// Which phone decides the Win+P mode while it streams.
@@ -45,6 +53,9 @@ pub struct AppState {
     transport: Mutex<Transport>,
     clients: Mutex<Vec<ClientInfo>>,
     display_owner: Mutex<Option<DisplayOwner>>,
+    /// Outgoing message queue of each connected phone, for PC-side commands.
+    links: Mutex<HashMap<u64, mpsc::Sender<Message>>>,
+    pub peripherals: Peripherals,
     next_id: AtomicU64,
 }
 
@@ -66,6 +77,8 @@ impl AppState {
             transport: Mutex::new(Transport::Wifi),
             clients: Mutex::new(Vec::new()),
             display_owner: Mutex::new(None),
+            links: Mutex::new(HashMap::new()),
+            peripherals: Peripherals::default(),
             next_id: AtomicU64::new(1),
         }
     }
@@ -118,6 +131,8 @@ impl AppState {
                 via,
                 streaming: false,
                 input: false,
+                camera: None,
+                mic: false,
             });
         }
         id
@@ -129,6 +144,48 @@ impl AppState {
         {
             client.streaming = streaming;
         }
+    }
+
+    fn update_client(&self, id: u64, f: impl FnOnce(&mut ClientInfo)) {
+        if let Ok(mut c) = self.clients.lock()
+            && let Some(client) = c.iter_mut().find(|c| c.id == id)
+        {
+            f(client);
+        }
+    }
+
+    /// The phone reported its camera state (`None` = off).
+    pub fn set_camera(&self, id: u64, facing: Option<String>) {
+        if facing.is_none() {
+            self.peripherals.clear_frame(id);
+        }
+        self.update_client(id, |c| c.camera = facing);
+    }
+
+    /// The phone reported its microphone state.
+    pub fn set_mic(&self, id: u64, on: bool) {
+        if !on {
+            self.peripherals.mic_stopped(id);
+            if !self.clients().iter().any(|c| c.id != id && c.mic) {
+                self.peripherals.stop_playback();
+            }
+        }
+        self.update_client(id, |c| c.mic = on);
+    }
+
+    pub fn register_link(&self, id: u64, out: mpsc::Sender<Message>) {
+        if let Ok(mut links) = self.links.lock() {
+            links.insert(id, out);
+        }
+    }
+
+    /// Sends a control message to one phone; false if it is gone or busy.
+    pub fn send_to(&self, id: u64, reply: &Reply) -> bool {
+        let Some(out) = self.links.lock().ok().and_then(|l| l.get(&id).cloned()) else {
+            return false;
+        };
+        let json = serde_json::to_string(reply).unwrap_or_default();
+        out.try_send(Message::Text(json.into())).is_ok()
     }
 
     pub fn mark_input(&self, id: u64) {
@@ -171,6 +228,11 @@ impl AppState {
 
     pub fn remove_client(&self, id: u64) {
         self.release_display(id);
+        self.set_mic(id, false);
+        self.peripherals.forget(id);
+        if let Ok(mut links) = self.links.lock() {
+            links.remove(&id);
+        }
         if let Ok(mut c) = self.clients.lock() {
             c.retain(|c| c.id != id);
         }
@@ -197,6 +259,33 @@ mod tests {
         assert!(s.clients()[0].streaming);
         s.remove_client(id);
         assert!(s.clients().is_empty());
+    }
+
+    #[test]
+    fn camera_and_mic_state_follow_the_phone() {
+        let s = AppState::new("t".repeat(16));
+        let id = s.add_client("x".into(), "A".into(), "wifi".into());
+        s.set_camera(id, Some("front".into()));
+        s.set_mic(id, true);
+        assert_eq!(s.clients()[0].camera.as_deref(), Some("front"));
+        assert!(s.clients()[0].mic);
+        s.peripherals.put_frame(id, &[1]);
+        s.set_camera(id, None);
+        assert!(s.peripherals.frame(id).is_none());
+        assert!(s.clients()[0].camera.is_none());
+    }
+
+    #[test]
+    fn commands_reach_the_phone() {
+        let s = AppState::new("t".repeat(16));
+        let id = s.add_client("x".into(), "A".into(), "wifi".into());
+        assert!(!s.send_to(id, &Reply::ok("x")));
+        let (tx, mut rx) = mpsc::channel(4);
+        s.register_link(id, tx);
+        assert!(s.send_to(id, &Reply::ok("x")));
+        assert!(matches!(rx.try_recv(), Ok(Message::Text(_))));
+        s.remove_client(id);
+        assert!(!s.send_to(id, &Reply::ok("x")));
     }
 
     #[test]

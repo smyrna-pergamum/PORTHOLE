@@ -4,19 +4,22 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davidsakbulut.porthole.audio.MicRecorder
-import com.davidsakbulut.porthole.audio.SpeakerPlayer
+import com.davidsakbulut.porthole.audio.peakLevel
 import com.davidsakbulut.porthole.camera.CameraController
+import com.davidsakbulut.porthole.camera.Facing
 import com.davidsakbulut.porthole.data.Settings
 import com.davidsakbulut.porthole.data.SettingsStore
 import com.davidsakbulut.porthole.model.InputEvent
 import com.davidsakbulut.porthole.model.Notice
+import com.davidsakbulut.porthole.model.RemoteCommand
 import com.davidsakbulut.porthole.pairing.Pairing
 import com.davidsakbulut.porthole.transport.BluetoothBridge
 import com.davidsakbulut.porthole.transport.ConnState
 import com.davidsakbulut.porthole.transport.ConnectionManager
+import com.davidsakbulut.porthole.transport.FRAME_CAMERA
+import com.davidsakbulut.porthole.transport.MIC_PCM
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +37,18 @@ enum class ProjectionMode(val wire: String, val title: String, val detail: Strin
     EXTEND("extend", "Genişlet", "Telefon masaüstünün devamı olur"),
     SECOND_ONLY("second_only", "Yalnızca ikinci ekran", "PC ekranı kapanır, görüntü ikinci ekranda"),
 }
+
+/** Phone camera as shown on the Camera screen. */
+data class CameraUi(
+    val active: Boolean = false,
+    val starting: Boolean = false,
+    val facing: Facing = Facing.BACK,
+    val lenses: Set<Facing> = Facing.entries.toSet(),
+    val error: String? = null,
+)
+
+/** Phone microphone as shown on the Microphone screen; [level] is 0..1. */
+data class MicUi(val active: Boolean = false, val level: Float = 0f, val error: String? = null)
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SettingsStore(app)
@@ -81,6 +96,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch { connection.notices.collect { toasts.trySend(it) } }
         viewModelScope.launch { connection.state.collect(::onStateChange) }
+        startMediaForwarding()
         _pairing.value?.let(::connectTo)
     }
 
@@ -126,6 +142,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun disconnect() {
+        stopCamera()
+        stopMic()
         userDisconnected = true
         reconnectJob?.cancel()
         connection.disconnect()
@@ -145,6 +163,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is ConnState.Connected -> {
                 reconnectJob?.cancel()
                 retries = 0
+                resendMediaState()
             }
             is ConnState.Failed -> scheduleReconnect(state)
             else -> Unit
@@ -194,54 +213,155 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setBrightness(level: Int) = send(InputEvent.SetBrightness(level.toFloat()))
     fun requestStatus() = connection.send(InputEvent.RequestStatus)
 
-    // ── Camera ──────────────────────────────────────────────────────────────
+    // ── Camera & microphone ─────────────────────────────────────────────────
 
     private val cameraController = CameraController(app)
     private val micRecorder = MicRecorder()
-    private val speakerPlayer = SpeakerPlayer()
-    private var cameraJob: Job? = null
-    private var micJob: Job? = null
 
-    private val _cameraStreaming = MutableStateFlow(false)
-    val cameraStreaming: StateFlow<Boolean> = _cameraStreaming.asStateFlow()
+    private val _camera = MutableStateFlow(CameraUi())
+    val camera: StateFlow<CameraUi> = _camera.asStateFlow()
 
-    fun startCamera(lifecycleOwner: LifecycleOwner) {
-        if (_cameraStreaming.value) return
-        send(InputEvent.CameraStart)
-        cameraController.start(lifecycleOwner, viewModelScope)
-        cameraJob = viewModelScope.launch {
+    private val _mic = MutableStateFlow(MicUi())
+    val mic: StateFlow<MicUi> = _mic.asStateFlow()
+
+    /** Runtime permissions the activity should ask for (CAMERA, RECORD_AUDIO). */
+    private val _mediaPermissions = Channel<String>(Channel.BUFFERED)
+    val mediaPermissions: Flow<String> = _mediaPermissions.receiveAsFlow()
+
+    private var pendingCamera: Facing? = null
+    private var pendingMic = false
+
+    private fun startMediaForwarding() {
+        viewModelScope.launch {
             cameraController.frames.collect { jpeg ->
-                connection.sendBinary(0x02, jpeg)
+                if (_camera.value.active) connection.sendBinary(FRAME_CAMERA, jpeg)
             }
         }
-        speakerPlayer.start()
         viewModelScope.launch {
-            connection.speakerPcm.collect { pcm -> speakerPlayer.write(pcm) }
+            micRecorder.frames.collect { pcm ->
+                if (!_mic.value.active) return@collect
+                connection.sendBinary(MIC_PCM, pcm)
+                _mic.update { it.copy(level = peakLevel(pcm)) }
+            }
         }
-        _cameraStreaming.value = true
+        viewModelScope.launch { connection.commands.collect(::onRemoteCommand) }
+        cameraController.available { found -> _camera.update { it.copy(lenses = found) } }
+    }
+
+    private fun onRemoteCommand(cmd: RemoteCommand) {
+        when (cmd) {
+            is RemoteCommand.Camera -> {
+                val facing = Facing.fromWire(cmd.facing) ?: _camera.value.facing
+                when (cmd.action) {
+                    "start" -> startCamera(facing).also { toast("PC kamerayı açtı") }
+                    "stop" -> stopCamera().also { toast("PC kamerayı kapattı") }
+                    "switch" -> switchCamera(facing)
+                }
+            }
+            is RemoteCommand.Mic -> when (cmd.action) {
+                "start" -> startMic().also { toast("PC mikrofonu açtı") }
+                "stop" -> stopMic().also { toast("PC mikrofonu kapattı") }
+            }
+        }
+    }
+
+    private fun hasPermission(permission: String): Boolean =
+        androidx.core.content.ContextCompat.checkSelfPermission(getApplication(), permission) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    /** Called by the activity with the answer to a camera / microphone prompt. */
+    fun onMediaPermission(permission: String, granted: Boolean) {
+        when (permission) {
+            android.Manifest.permission.CAMERA -> {
+                val facing = pendingCamera.also { pendingCamera = null } ?: return
+                if (granted) startCamera(facing) else cameraFailed("Kamera izni verilmedi")
+            }
+            android.Manifest.permission.RECORD_AUDIO -> {
+                if (!pendingMic) return
+                pendingMic = false
+                if (granted) startMic() else micFailed("Mikrofon izni verilmedi")
+            }
+        }
+    }
+
+    fun startCamera(facing: Facing = _camera.value.facing) {
+        if (!hasPermission(android.Manifest.permission.CAMERA)) {
+            pendingCamera = facing
+            _mediaPermissions.trySend(android.Manifest.permission.CAMERA)
+            return
+        }
+        _camera.update { it.copy(starting = true, error = null, facing = facing) }
+        cameraController.start(
+            facing,
+            onStarted = {
+                _camera.update { it.copy(active = true, starting = false) }
+                sendCameraState()
+            },
+            onError = ::cameraFailed,
+        )
+    }
+
+    /** Flips to [facing] (or the other lens); restarts the stream if it runs. */
+    fun switchCamera(facing: Facing? = null) {
+        val next = facing ?: if (_camera.value.facing == Facing.BACK) Facing.FRONT else Facing.BACK
+        if (_camera.value.active) startCamera(next) else _camera.update { it.copy(facing = next) }
     }
 
     fun stopCamera() {
-        if (!_cameraStreaming.value) return
-        send(InputEvent.CameraStop)
-        cameraJob?.cancel(); cameraJob = null
+        pendingCamera = null
         cameraController.stop()
-        speakerPlayer.stop()
-        _cameraStreaming.value = false
+        val wasActive = _camera.value.active
+        _camera.update { it.copy(active = false, starting = false) }
+        if (wasActive) sendCameraState()
+    }
+
+    fun attachCameraPreview(surface: androidx.camera.core.Preview.SurfaceProvider?) =
+        cameraController.attachPreview(surface)
+
+    private fun cameraFailed(reason: String) {
+        cameraController.stop()
+        _camera.update { it.copy(active = false, starting = false, error = reason) }
+        sendCameraState()
+        toast(reason, ok = false)
+    }
+
+    private fun sendCameraState() {
+        val c = _camera.value
+        connection.send(InputEvent.CameraState(c.active, c.facing.wire))
     }
 
     fun startMic() {
-        send(InputEvent.MicStart)
-        micJob = viewModelScope.launch {
-            micRecorder.start(this)
-            micRecorder.frames.collect { pcm -> connection.sendBinary(0x04, pcm) }
+        if (_mic.value.active) return
+        if (!hasPermission(android.Manifest.permission.RECORD_AUDIO)) {
+            pendingMic = true
+            _mediaPermissions.trySend(android.Manifest.permission.RECORD_AUDIO)
+            return
         }
+        val error = micRecorder.start(viewModelScope)
+        if (error != null) return micFailed(error)
+        _mic.update { MicUi(active = true) }
+        connection.send(InputEvent.MicState(true))
     }
 
     fun stopMic() {
-        send(InputEvent.MicStop)
-        micJob?.cancel(); micJob = null
+        pendingMic = false
         micRecorder.stop()
+        val wasActive = _mic.value.active
+        _mic.update { MicUi() }
+        if (wasActive) connection.send(InputEvent.MicState(false))
+    }
+
+    private fun micFailed(reason: String) {
+        micRecorder.stop()
+        _mic.update { MicUi(error = reason) }
+        connection.send(InputEvent.MicState(false))
+        toast(reason, ok = false)
+    }
+
+    /** After a (re)connect the agent knows nothing: tell it what runs. */
+    private fun resendMediaState() {
+        if (_camera.value.active) sendCameraState()
+        if (_mic.value.active) connection.send(InputEvent.MicState(true))
     }
 
     // ── Display ─────────────────────────────────────────────────────────────
@@ -268,6 +388,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         super.onCleared()
+        micRecorder.stop()
+        cameraController.release()
         connection.disconnect()
     }
 

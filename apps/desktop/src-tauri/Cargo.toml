@@ -24,3 +24,4 @@ anyhow.workspace = true
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 
 agent-core = { path = "../../../crates/agent-core" }
+platform = { path = "../../../crates/platform" }

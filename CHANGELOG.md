@@ -5,6 +5,49 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-11
+
+### Fixed
+- **Display never started**: the phone expected screen frames prefixed with `0x01` but the agent
+  sent bare JPEGs, so every frame was dropped. The agent now prefixes frames, and the phone also
+  accepts bare JPEGs from older agents
+- **Duplicate failed with "kod 31" on a single-screen PC**: Windows cannot clone onto a display that
+  does not exist. With one screen the agent no longer calls `SetDisplayConfig`; the phone simply
+  mirrors the PC screen
+- **Extend / Second screen only without a second display**: instead of an error, the phone mirrors
+  the PC screen and is told a virtual display (IddCx) driver is needed; installed virtual display
+  adapters are detected and switched on by applying Extend
+- **Microphone closed the app**: `RECORD_AUDIO` was never requested at runtime and the blocking
+  `AudioRecord.read` ran on the main thread. The permission is now asked for, recording runs on
+  `Dispatchers.IO`, and a busy or refused microphone shows a message instead of crashing
+- **PC never saw the camera**: the agent ignored binary messages from the phone. Camera frames
+  (`0x02`) and microphone audio (`0x04`) are now received
+- **Black / garbled camera frames**: the YUV→JPEG conversion read an already-drained buffer; frames
+  now use CameraX RGBA output, are rotated upright, downscaled to 960 px and capped at 15 fps
+
+### Added
+- **Front / back camera** choice on the phone, with a live preview
+- **Separate Camera and Microphone screens** (bottom bar and Home menu)
+- **PC agent tabs** *Bağlantı · Ekran · Kamera · Mikrofon*: live camera preview with fps,
+  start / stop and front / back from the PC; microphone start / stop with a level meter and
+  a choice of PC output (a virtual cable such as *CABLE Input* makes the phone a microphone for
+  other apps); display tab shows whether Extend is possible and links the virtual display driver
+- Protocol: `camera_state` / `mic_state` (phone → PC), `camera_control` / `mic_control` (PC → phone)
+- **Virtual Display Driver bundled**: the signed, MIT-licensed
+  [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) 26.12.3
+  (IddCx, driver-only package, SHA-256 of the release zip
+  `9238068c…c066`) ships in the agent's `vdd/` folder. The NSIS installer installs it after
+  copying the agent (one UAC prompt, via `porthole-desktop.exe --install-vdd`); MSI or portable
+  users get the same prompt once on the agent's first start, and the **Ekran** tab has a
+  *Sanal ekranı kur* button. The virtual monitor stays off until the phone asks for Extend, and
+  the PC's previous screen layout is restored when the phone stops
+
+### Changed
+- **No more feedback howl from the microphone**: the phone microphone is no longer played on
+  the PC speakers by default. It plays only on an output the user picks; a virtual cable
+  (*CABLE Input*) is selected automatically when installed. The phone records with
+  `VOICE_COMMUNICATION` plus echo cancelling, noise suppression and gain control where available
+
 ## [1.2.0] - 2026-12-11
 
 ### Added

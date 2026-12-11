@@ -4,7 +4,11 @@
 //! Every function works on Windows; other platforms return an error
 //! so the agent can tell the phone why an action did nothing.
 
+#[cfg(target_os = "windows")]
+pub mod audio_out;
 mod processes;
+#[cfg(target_os = "windows")]
+pub mod vdd;
 #[cfg(target_os = "windows")]
 mod windows;
 
@@ -20,6 +24,14 @@ pub struct Monitor {
     pub width: i32,
     pub height: i32,
     pub primary: bool,
+}
+
+/// An installed virtual (IddCx) display adapter.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct VirtualDisplay {
+    pub name: String,
+    /// Its monitor is currently part of the desktop.
+    pub active: bool,
 }
 
 /// Win+P projection modes.
@@ -44,14 +56,16 @@ impl Topology {
 }
 
 #[cfg(target_os = "windows")]
+pub use windows::{DisplayLayout, restore_layout, save_layout};
+#[cfg(target_os = "windows")]
 pub use windows::{
     brightness, lock_workstation, master_volume, monitors, muted, set_brightness,
-    set_master_volume, set_muted, set_topology,
+    set_master_volume, set_muted, set_topology, virtual_displays,
 };
 
 #[cfg(not(target_os = "windows"))]
 mod fallback {
-    use super::{Monitor, Topology};
+    use super::{Monitor, Topology, VirtualDisplay};
     use anyhow::{Result, bail};
 
     const MSG: &str = "bu işletim sisteminde desteklenmiyor";
@@ -83,10 +97,23 @@ mod fallback {
     pub fn monitors() -> Vec<Monitor> {
         Vec::new()
     }
+    pub fn virtual_displays() -> Vec<VirtualDisplay> {
+        Vec::new()
+    }
+    #[derive(Clone)]
+    pub struct DisplayLayout;
+    pub fn save_layout() -> Option<DisplayLayout> {
+        None
+    }
+    pub fn restore_layout(_l: &DisplayLayout) -> Result<()> {
+        bail!(MSG)
+    }
 }
 
 #[cfg(not(target_os = "windows"))]
+pub use fallback::{DisplayLayout, restore_layout, save_layout};
+#[cfg(not(target_os = "windows"))]
 pub use fallback::{
     brightness, lock_workstation, master_volume, monitors, muted, set_brightness,
-    set_master_volume, set_muted, set_topology,
+    set_master_volume, set_muted, set_topology, virtual_displays,
 };

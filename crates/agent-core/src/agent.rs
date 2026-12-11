@@ -1,7 +1,7 @@
 use crate::commands::{self, Event, Reply};
 use crate::state::{AppState, DisplayClaim};
-use crate::stream::{self, Target};
-use crate::{Config, pairing};
+use crate::stream::{self, SavedLayout, Target};
+use crate::{Config, pairing, peripherals};
 use anyhow::Result;
 use axum::{
     Router,
@@ -131,6 +131,7 @@ struct Session {
     state: Arc<AppState>,
     out: mpsc::Sender<Message>,
     target: Target,
+    layout: SavedLayout,
     stream: Option<JoinHandle<()>>,
 }
 
@@ -144,6 +145,8 @@ impl Session {
         }
         self.state.set_streaming(self.id, false);
         self.state.release_display(self.id);
+        let saved = self.layout.clone();
+        tokio::task::spawn_blocking(move || stream::restore_layout(&saved));
     }
 
     /// Marks the phone as a mouse/keyboard in the PC's device list (once).
@@ -151,6 +154,18 @@ impl Session {
         if !self.input_seen {
             self.input_seen = true;
             self.state.mark_input(self.id);
+        }
+    }
+
+    /// Binary messages from the phone: camera frames and microphone audio.
+    fn binary(&self, data: &[u8]) {
+        let Some((&kind, payload)) = data.split_first() else {
+            return;
+        };
+        match kind {
+            peripherals::CAMERA_FRAME => self.state.peripherals.put_frame(self.id, payload),
+            peripherals::MIC_PCM => self.state.peripherals.play_mic(self.id, payload),
+            _ => {}
         }
     }
 
@@ -175,7 +190,13 @@ impl Session {
                     }
                 };
                 self.state.set_streaming(self.id, true);
-                let task = stream::run(mode, owner, self.out.clone(), self.target.clone());
+                let task = stream::run(
+                    mode,
+                    owner,
+                    self.out.clone(),
+                    self.target.clone(),
+                    self.layout.clone(),
+                );
                 self.stream = Some(tokio::spawn(task));
             }
             "display_stop" => {
@@ -187,6 +208,15 @@ impl Session {
                     height: 0,
                 };
                 let _ = self.out.try_send(text(&reply));
+            }
+            "camera_state" | "camera_start" | "camera_stop" => {
+                let on = ev.active.unwrap_or(ev.kind != "camera_stop");
+                let facing = on.then(|| ev.facing.unwrap_or_else(|| "back".into()));
+                self.state.set_camera(self.id, facing);
+            }
+            "mic_state" | "mic_start" | "mic_stop" => {
+                let on = ev.active.unwrap_or(ev.kind != "mic_stop");
+                self.state.set_mic(self.id, on);
             }
             "pointer_abs" => {
                 self.note_input();
@@ -239,8 +269,9 @@ async fn handle_socket(
 ) {
     let mut snap_rx = state.snapshot_tx.subscribe();
     let mut media_rx = state.media_tx.subscribe();
-    let (out, mut out_rx) = mpsc::channel::<Message>(4);
+    let (out, mut out_rx) = mpsc::channel::<Message>(8);
     let id = state.add_client(addr.to_string(), device.clone(), via);
+    state.register_link(id, out.clone());
     info!("Phone connected: {device} ({addr})");
 
     let mut session = Session {
@@ -250,6 +281,7 @@ async fn handle_socket(
         state: state.clone(),
         out,
         target: Arc::new(Mutex::new(None)),
+        layout: Arc::new(Mutex::new(None)),
         stream: None,
     };
     session.dispatch(r#"{"type":"request_status"}"#);
@@ -269,6 +301,7 @@ async fn handle_socket(
             }
             incoming = socket.recv() => match incoming {
                 Some(Ok(Message::Text(t))) => session.dispatch(t.as_str()),
+                Some(Ok(Message::Binary(b))) => session.binary(&b),
                 Some(Ok(Message::Close(_))) | Some(Err(_)) | None => break,
                 _ => {}
             }

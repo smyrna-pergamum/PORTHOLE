@@ -89,7 +89,7 @@
 adb install app-release.apk
 ```
 
-> **Note:** *Extend* and *Second screen only* need a second display on the PC — a monitor or a virtual display (IddCx) driver. Without one the agent warns and streams the main screen.
+> **Note:** *Extend* and *Second screen only* need a second display on the PC — a monitor or a virtual display (IddCx) driver such as the open-source [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), which **ships with the PC agent** and is installed by the setup (one UAC prompt). Without one the phone mirrors the PC screen (*Duplicate*) and says why; the agent's **Ekran** tab shows what the PC supports.
 
 ---
 
@@ -102,6 +102,8 @@ adb install app-release.apk
 | **System Health** | CPU, RAM, disk, I/O, network, swap and top processes; **close (kill) a process** after confirmation |
 | **Remote Input** | Touchpad with scroll strip and left / middle / right click, and a **Windows-style on-screen keyboard** (F-keys, sticky Shift/Ctrl/Alt/Win, Caps Lock, arrows, Home/End/PgUp/PgDn) plus a Unicode text sender |
 | **Control Deck** | Play/Pause, Next, master volume, screen brightness, mute on/off, screenshot, lock PC, calculator open/close, Start menu, Alt+Tab, keyboard backlight* |
+| **Camera** | Front or back camera streamed to the PC with a live preview on the phone; the PC agent's **Kamera** tab shows it and can start, stop and flip it |
+| **Microphone** | Phone microphone with echo cancelling and a level meter; not played on the PC speakers by default (no feedback howl). Install a virtual cable (*CABLE Input*, picked automatically) to use the phone as a microphone in Zoom / Teams / Discord |
 
 \* Windows has no vendor-neutral keyboard-backlight API; the phone explains this instead of failing silently.
 
@@ -229,7 +231,8 @@ tests there), but system controls, screen capture and Bluetooth are Windows-only
 |---------|-----------|
 | ✅ **v1.0.1** | Build and CI fixes, Android UI redesign |
 | ✅ **v1.1.0** | Agent-only PC app with QR pairing, Bluetooth, Display modes, process kill, on-screen keyboard, new icon, several phones at once |
-| 🔧 **v1.2.0** | Camera streaming (phone → PC), microphone & speaker audio bridge, cursor flicker fix |
+| ✅ **v1.2.0** | Camera streaming (phone → PC), microphone & speaker audio bridge, cursor flicker fix |
+| ✅ **v1.2.1** | Display start fix, single-screen Duplicate/Extend fallback, front/back camera, separate Camera & Microphone screens, camera preview and control in the PC agent |
 | **v2.0** | **Dosya transferi** — PC↔Phone drag-and-drop / share-sheet file exchange over the existing transport (Wi-Fi · USB · Bluetooth); progress bar, resume on disconnect |
 | **v3.0** | **Android sunucu modu** — telefon hem istemci hem sunucu olabilir; iki telefon arasında doğrudan bağlantı, PC aracı gerekmez; Android cihaz başka bir cihazın ikinci ekranına veya girişine ev sahipliği yapar |
 | **v4.0** | **Sesli komut** — telefon mikrofonu aracılığıyla konuşma tanıma; yerel on-device model (Whisper) ile PC'ye komut gönderme, uygulama açma, metin dikte etme ve özel makro tetikleme |

@@ -9,6 +9,7 @@ import com.davidsakbulut.porthole.model.InputEvent
 import com.davidsakbulut.porthole.model.Notice
 import com.davidsakbulut.porthole.model.NowPlaying
 import com.davidsakbulut.porthole.model.PcStatus
+import com.davidsakbulut.porthole.model.RemoteCommand
 import com.davidsakbulut.porthole.model.ServerMessage
 import com.davidsakbulut.porthole.model.SystemSnapshot
 import com.davidsakbulut.porthole.model.toDisplayInfo
@@ -57,9 +58,12 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
     private val _frame = MutableStateFlow<Bitmap?>(null)
     val frame: StateFlow<Bitmap?> = _frame.asStateFlow()
 
-    // 0x02 = camera JPEG from phone (sent to PC)
-    // 0x03 = speaker PCM from PC (play on phone)
-    // 0x04 = mic PCM from phone (sent to PC)
+    // Binary messages start with a kind byte:
+    // 0x01 = screen JPEG from PC · 0x02 = camera JPEG to PC
+    // 0x03 = speaker PCM from PC · 0x04 = mic PCM to PC
+    private val _commands = MutableSharedFlow<RemoteCommand>(extraBufferCapacity = 8)
+    val commands: SharedFlow<RemoteCommand> = _commands
+
     private val _speakerPcm = MutableSharedFlow<ByteArray>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val speakerPcm: SharedFlow<ByteArray> = _speakerPcm
 
@@ -89,9 +93,10 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
             override fun onBinary(bytes: ByteArray) {
                 if (bytes.isEmpty()) return
                 when (bytes[0]) {
-                    0x01.toByte() -> BitmapFactory.decodeByteArray(bytes, 1, bytes.size - 1)?.let { _frame.value = it }
-                    0x03.toByte() -> _speakerPcm.tryEmit(bytes.copyOfRange(1, bytes.size))
-                    // 0x02 camera / 0x04 mic are phone→PC, should not arrive here
+                    FRAME_SCREEN -> decodeFrame(bytes, 1)
+                    // Agents before v1.3 send the screen JPEG without a prefix.
+                    JPEG_START -> decodeFrame(bytes, 0)
+                    SPEAKER_PCM -> _speakerPcm.tryEmit(bytes.copyOfRange(1, bytes.size))
                 }
             }
 
@@ -101,6 +106,10 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
                 _state.value = ConnState.Failed(pairing, failureReason(pairing, error, unauthorized), unauthorized)
             }
         })
+    }
+
+    private fun decodeFrame(bytes: ByteArray, offset: Int) {
+        BitmapFactory.decodeByteArray(bytes, offset, bytes.size - offset)?.let { _frame.value = it }
     }
 
     private fun failureReason(p: Pairing, error: String?, unauthorized: Boolean): String = when {
@@ -122,6 +131,8 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
                 _display.value = msg.toDisplayInfo()
                 if (!msg.active) _frame.value = null
             }
+            "camera_control" -> _commands.tryEmit(RemoteCommand.Camera(msg.action, msg.facing))
+            "mic_control" -> _commands.tryEmit(RemoteCommand.Mic(msg.action))
         }
     }
 
@@ -146,3 +157,9 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
         _state.value = if (unpaired) ConnState.Unpaired else ConnState.Idle
     }
 }
+
+const val FRAME_SCREEN: Byte = 0x01
+const val FRAME_CAMERA: Byte = 0x02
+const val SPEAKER_PCM: Byte = 0x03
+const val MIC_PCM: Byte = 0x04
+private const val JPEG_START: Byte = 0xFF.toByte()

@@ -25,7 +25,8 @@ impl Transport {
     }
 }
 
-fn data_dir() -> PathBuf {
+/// Per-user folder for the pairing token and agent markers.
+pub fn data_dir() -> PathBuf {
     std::env::var_os("APPDATA")
         .or_else(|| std::env::var_os("XDG_CONFIG_HOME"))
         .map(PathBuf::from)

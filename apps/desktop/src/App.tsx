@@ -1,63 +1,24 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import Logo from "./Logo";
+import type { Status } from "./types";
+import ConnectionPanel from "./panels/ConnectionPanel";
+import DisplayPanel from "./panels/DisplayPanel";
+import CameraPanel from "./panels/CameraPanel";
+import MicPanel from "./panels/MicPanel";
 
-type Transport = "wifi" | "usb" | "bluetooth";
+type Tab = "connection" | "display" | "camera" | "mic";
 
-interface Client {
-  id: number;
-  addr: string;
-  device: string;
-  connected_at: number;
-  via: Transport;
-  streaming: boolean;
-  input: boolean;
-}
-
-interface Status {
-  version: string;
-  host: string;
-  ip: string | null;
-  port: number;
-  transport: Transport;
-  clients: Client[];
-}
-
-interface Pairing {
-  transport: Transport;
-  ok: boolean;
-  message: string;
-  url: string | null;
-  qr_svg: string | null;
-}
-
-const TRANSPORTS: { id: Transport; label: string }[] = [
-  { id: "wifi", label: "Wi-Fi" },
-  { id: "usb", label: "USB" },
-  { id: "bluetooth", label: "Bluetooth" },
+const TABS: { id: Tab; label: string }[] = [
+  { id: "connection", label: "Bağlantı" },
+  { id: "display", label: "Ekran" },
+  { id: "camera", label: "Kamera" },
+  { id: "mic", label: "Mikrofon" },
 ];
-
-const VIA_LABEL: Record<Transport, string> = { wifi: "Wi-Fi", usb: "USB", bluetooth: "Bluetooth" };
-
-function roles(c: Client): string[] {
-  const list: string[] = [];
-  if (c.streaming) list.push("EKRAN");
-  if (c.input) list.push("FARE / KLAVYE");
-  return list.length ? list : ["KONTROL"];
-}
-
-function since(unix: number): string {
-  const secs = Math.max(0, Math.floor(Date.now() / 1000) - unix);
-  if (secs < 60) return `${secs} sn`;
-  if (secs < 3600) return `${Math.floor(secs / 60)} dk`;
-  return `${Math.floor(secs / 3600)} sa ${Math.floor((secs % 3600) / 60)} dk`;
-}
 
 export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
-  const [transport, setTransport] = useState<Transport | null>(null);
-  const [pairing, setPairing] = useState<Pairing | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<Tab>("connection");
 
   useEffect(() => {
     const load = () =>
@@ -69,22 +30,10 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
-  const makeQr = useCallback(async (t: Transport) => {
-    setTransport(t);
-    setBusy(true);
-    try {
-      setPairing(await invoke<Pairing>("pairing_qr", { transport: t }));
-    } catch (err) {
-      setPairing({ transport: t, ok: false, message: String(err), url: null, qr_svg: null });
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
-  const resetPairing = async () => {
+  const resetPairing = async (redo: () => Promise<void>) => {
     if (!window.confirm("Eşleşmiş tüm telefonların bağlantısı geçersiz olacak. Devam edilsin mi?")) return;
     await invoke("reset_pairing");
-    if (transport) await makeQr(transport);
+    await redo();
   };
 
   const clients = status?.clients ?? [];
@@ -104,73 +53,25 @@ export default function App() {
         </span>
       </header>
 
-      <section className="card">
-        <div className="label">Bağlantı türü</div>
-        <div className="segmented">
-          {TRANSPORTS.map((t) => (
-            <button
-              key={t.id}
-              className={transport === t.id ? "active" : ""}
-              onClick={() => makeQr(t.id)}
-              disabled={busy}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="qr-area">
-          {busy && <p className="muted">Hazırlanıyor…</p>}
-          {!busy && !pairing && (
-            <p className="muted center">QR kodu oluşturmak için bir bağlantı türü seçin.</p>
-          )}
-          {!busy && pairing?.qr_svg && (
-            <div className="qr" dangerouslySetInnerHTML={{ __html: pairing.qr_svg }} />
-          )}
-        </div>
-        {!busy && pairing && (
-          <p className={`note ${pairing.ok ? "ok" : "warn"}`}>{pairing.message}</p>
-        )}
-        <p className="hint">Telefonda PORTHOLE → Home → <b>QR ile bağlan</b> ile bu kodu okutun.</p>
-      </section>
-
-      <section className="card">
-        <div className="label">
-          Bağlı cihazlar <span className="mono">{clients.length}</span>
-        </div>
-        {clients.length === 0 && <p className="muted">Henüz bağlı telefon yok.</p>}
-        {clients.map((c) => (
-          <div className="client" key={c.id}>
-            <span className="dot dot-live" />
-            <div className="grow">
-              <div className="strong">{c.device}</div>
-              <div className="mono muted">
-                {VIA_LABEL[c.via] ?? c.via} · {c.addr}
-              </div>
-            </div>
-            <div className="right">
-              <div className="badges">
-                {roles(c).map((r) => (
-                  <span className="badge" key={r}>
-                    {r}
-                  </span>
-                ))}
-              </div>
-              <div className="mono muted">{since(c.connected_at)}</div>
-            </div>
-          </div>
+      <nav className="segmented tabs">
+        {TABS.map((t) => (
+          <button key={t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
         ))}
-      </section>
+      </nav>
+
+      {tab === "connection" && <ConnectionPanel clients={clients} onReset={resetPairing} />}
+      {tab === "display" && <DisplayPanel />}
+      {tab === "camera" && <CameraPanel clients={clients} />}
+      {tab === "mic" && <MicPanel clients={clients} />}
 
       <footer className="footer">
         <span className="mono muted">
           {status?.ip ?? "—"}:{status?.port ?? 7437}
         </span>
-        <button className="link" onClick={resetPairing}>
-          Eşleşmeyi sıfırla
-        </button>
+        <span className="hint">Küçültünce sistem tepsisinde çalışır.</span>
       </footer>
-      <p className="hint center">Simge durumuna küçültünce sistem tepsisinde çalışmaya devam eder.</p>
     </main>
   );
 }

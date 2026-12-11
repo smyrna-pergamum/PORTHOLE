@@ -71,6 +71,9 @@ fun DisplayScreen(vm: AppViewModel) {
         }
 
         if (active) {
+            if (info?.mode == ProjectionMode.DUPLICATE.wire && mode != ProjectionMode.DUPLICATE) {
+                MonoText("PC'de ikinci ekran yok → Çoğalt olarak gösteriliyor", Amber400, 10.sp)
+            }
             StreamView(vm, frame, Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GhostButton("Tam ekran", Icons.Outlined.Fullscreen, Modifier.weight(1f)) { fullscreen = true }

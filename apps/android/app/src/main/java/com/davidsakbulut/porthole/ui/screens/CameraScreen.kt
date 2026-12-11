@@ -1,103 +1,126 @@
 package com.davidsakbulut.porthole.ui.screens
 
+import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FiberManualRecord
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.MicOff
+import androidx.compose.material.icons.outlined.Cameraswitch
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Stop
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.viewinterop.AndroidView
+import com.davidsakbulut.porthole.camera.Facing
+import com.davidsakbulut.porthole.transport.ConnState
+import com.davidsakbulut.porthole.ui.components.*
 import com.davidsakbulut.porthole.ui.theme.*
 import com.davidsakbulut.porthole.viewmodel.AppViewModel
 
+/** Streams the phone camera to the PC agent, with a live preview here. */
 @Composable
 fun CameraScreen(vm: AppViewModel) {
-    val streaming by vm.cameraStreaming.collectAsState()
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var micOn by remember { mutableStateOf(false) }
+    val cam by vm.camera.collectAsState()
+    val conn by vm.connState.collectAsState()
+    val connected = conn is ConnState.Connected
+    val lenses = Facing.entries.filter { it in cam.lenses }
 
     Column(
-        Modifier
-            .fillMaxSize()
-            .background(Navy900)
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            "Kamera",
-            color = Slate100,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        Text(
-            if (streaming) "Kamera akışı aktif — PC bu ekranı görüyor"
-            else "Kameranızı PC'ye ikinci görüntü kaynağı olarak yayınlayın",
-            color = Slate400,
-            fontSize = 13.sp,
-        )
-
-        Button(
-            onClick = {
-                if (streaming) {
-                    vm.stopCamera()
-                    if (micOn) { vm.stopMic(); micOn = false }
-                } else {
-                    vm.startCamera(lifecycleOwner)
-                }
-            },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (streaming) Teal500.copy(alpha = 0.2f) else Teal500,
-            ),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            Icon(
-                if (streaming) Icons.Outlined.Stop else Icons.Outlined.FiberManualRecord,
-                contentDescription = null,
-                tint = if (streaming) Teal500 else Navy900,
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                if (streaming) "Yayını Durdur" else "Yayını Başlat",
-                color = if (streaming) Teal500 else Navy900,
-                fontWeight = FontWeight.SemiBold,
-            )
+        ScreenTitle("Kamera", "Telefon kamerasını PC'ye yayınla") {
+            when {
+                cam.active -> Badge("CANLI", Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
+                cam.starting -> Badge("AÇILIYOR", Amber400, Navy800, Navy600)
+                else -> Badge("KAPALI", Slate400, Navy800, Navy600)
+            }
         }
 
-        if (streaming) {
-            Button(
-                onClick = {
-                    if (micOn) { vm.stopMic(); micOn = false }
-                    else { vm.startMic(); micOn = true }
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (micOn) Teal500.copy(alpha = 0.15f) else Navy800,
-                ),
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Icon(
-                    if (micOn) Icons.Outlined.Mic else Icons.Outlined.MicOff,
-                    contentDescription = null,
-                    tint = if (micOn) Teal500 else Slate400,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    if (micOn) "Mikrofon açık" else "Mikrofon kapalı",
-                    color = if (micOn) Teal500 else Slate400,
-                )
+        CameraPreview(vm, cam.active, cam.facing == Facing.FRONT)
+
+        SectionLabel("Kamera seçimi")
+        if (lenses.isNotEmpty()) {
+            Segmented(
+                options = lenses.map { it.label },
+                selected = lenses.indexOf(cam.facing).coerceAtLeast(0),
+                onSelect = { vm.switchCamera(lenses[it]) },
+                modifier = Modifier.fillMaxWidth(),
+                fill = true,
+            )
+        } else {
+            MonoText("Bu telefonda kamera bulunamadı", Rose400, 11.sp)
+        }
+
+        StreamToggle(
+            running = cam.active,
+            enabled = connected && lenses.isNotEmpty() && !cam.starting,
+            startLabel = "Yayını başlat",
+            stopLabel = "Yayını durdur",
+            startIcon = Icons.Outlined.PhotoCamera,
+            stopIcon = Icons.Outlined.Stop,
+        ) { if (cam.active) vm.stopCamera() else vm.startCamera() }
+
+        if (cam.active && lenses.size > 1) {
+            PCard(onClick = { vm.switchCamera() }, padding = 12.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Outlined.Cameraswitch, null, tint = Teal500)
+                    Text("Ön / arka kamerayı değiştir", color = Slate100, fontSize = 13.sp)
+                }
             }
+        }
+
+        cam.error?.let { MonoText(it, Rose400, 11.sp) }
+        Text(
+            when {
+                !connected -> "Önce PC'ye bağlanın. Kamera, PC'deki PORTHOLE Agent → Kamera sekmesinde görünür."
+                cam.active -> "PC'deki PORTHOLE Agent → Kamera sekmesinde canlı izleniyor. Kamerayı oradan da açıp kapatabilir, ön/arka değiştirebilirsiniz."
+                else -> "Yayın başlayınca görüntü PC'deki PORTHOLE Agent → Kamera sekmesinde görünür."
+            },
+            color = Slate400,
+            fontSize = 11.sp,
+        )
+    }
+}
+
+@Composable
+private fun CameraPreview(vm: AppViewModel, active: Boolean, mirrored: Boolean) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(shape).background(Navy950)
+            .border(1.dp, Teal500.copy(alpha = 0.35f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (active) {
+            AndroidView(
+                factory = { ctx ->
+                    PreviewView(ctx).apply {
+                        scaleType = PreviewView.ScaleType.FIT_CENTER
+                        implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+                update = { view -> vm.attachCameraPreview(view.surfaceProvider) },
+            )
+            DisposableEffect(Unit) { onDispose { vm.attachCameraPreview(null) } }
+            if (mirrored) Badge("ÖN", Teal500, Navy900, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
+        } else {
+            Text(
+                "Kamera kapalı",
+                color = Slate500,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

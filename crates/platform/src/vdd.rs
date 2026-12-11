@@ -1,0 +1,156 @@
+//! Installs the bundled Virtual Display Driver (IddCx, MIT,
+//! github.com/VirtualDrivers/Virtual-Display-Driver), which gives Windows a
+//! real second monitor for the phone to show in Extend mode.
+//!
+//! The driver is root-enumerated (`Root\MttVDD`), so a device node has to be
+//! created before the INF can bind to it; `pnputil` alone cannot do that.
+//! This is what `devcon install` does, written against SetupAPI.
+
+use anyhow::{Context, Result, bail};
+use std::os::windows::ffi::OsStrExt;
+use std::path::Path;
+use windows::Win32::Devices::DeviceAndDriverInstallation::{
+    DICD_GENERATE_ID, DIF_REGISTERDEVICE, GUID_DEVCLASS_DISPLAY, INSTALLFLAG_FORCE,
+    SP_DEVINFO_DATA, SPDRP_HARDWAREID, SetupDiCallClassInstaller, SetupDiCreateDeviceInfoList,
+    SetupDiCreateDeviceInfoW, SetupDiDestroyDeviceInfoList, SetupDiSetDeviceRegistryPropertyW,
+    UpdateDriverForPlugAndPlayDevicesW,
+};
+use windows::Win32::Foundation::{BOOL, CloseHandle, HWND};
+use windows::Win32::System::Threading::{GetExitCodeProcess, INFINITE, WaitForSingleObject};
+use windows::Win32::UI::Shell::{
+    IsUserAnAdmin, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
+};
+use windows::core::{PCWSTR, w};
+
+/// Hardware id the driver's INF binds to.
+const HARDWARE_ID: &str = "Root\\MttVDD";
+/// INF file name inside the bundled driver folder.
+pub const INF: &str = "MttVDD.inf";
+/// The driver reads its settings (monitor count, resolutions) from here.
+const SETTINGS_DIR: &str = "C:\\VirtualDisplayDriver";
+const SETTINGS: &str = "vdd_settings.xml";
+
+/// Display adapter name the driver registers.
+pub const ADAPTER_NAME: &str = "Virtual Display Driver";
+
+fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(Some(0)).collect()
+}
+
+fn wide_os(p: &Path) -> Vec<u16> {
+    p.as_os_str().encode_wide().chain(Some(0)).collect()
+}
+
+/// True when the driver's display adapter is present.
+pub fn installed() -> bool {
+    crate::virtual_displays()
+        .iter()
+        .any(|v| v.name.eq_ignore_ascii_case(ADAPTER_NAME))
+}
+
+/// True for an elevated (administrator) process.
+pub fn is_admin() -> bool {
+    unsafe { IsUserAnAdmin() }.as_bool()
+}
+
+/// Installs the driver from `dir` (which holds MttVDD.inf / .cat / .dll).
+/// Needs administrator rights; returns whether Windows asked for a reboot.
+pub fn install(dir: &Path) -> Result<bool> {
+    let inf = dir.join(INF);
+    if !inf.is_file() {
+        bail!("sürücü dosyası bulunamadı: {}", inf.display());
+    }
+    if !is_admin() {
+        bail!("sanal ekran sürücüsünü kurmak için yönetici izni gerekir");
+    }
+    copy_settings(dir);
+    if !installed() {
+        create_device_node()?;
+    }
+    let mut reboot = BOOL(0);
+    let hw = wide(HARDWARE_ID);
+    let inf_w = wide_os(&inf);
+    unsafe {
+        UpdateDriverForPlugAndPlayDevicesW(
+            HWND::default(),
+            PCWSTR(hw.as_ptr()),
+            PCWSTR(inf_w.as_ptr()),
+            INSTALLFLAG_FORCE,
+            Some(&mut reboot),
+        )
+    }
+    .context("sürücü yüklenemedi")?;
+    Ok(reboot.as_bool())
+}
+
+/// Default settings (one virtual monitor) unless the user already has some.
+fn copy_settings(dir: &Path) {
+    let target = Path::new(SETTINGS_DIR).join(SETTINGS);
+    if target.exists() {
+        return;
+    }
+    let _ = std::fs::create_dir_all(SETTINGS_DIR);
+    let _ = std::fs::copy(dir.join(SETTINGS), target);
+}
+
+/// The `devcon install` part: a root device with our hardware id.
+fn create_device_node() -> Result<()> {
+    unsafe {
+        let set = SetupDiCreateDeviceInfoList(Some(&GUID_DEVCLASS_DISPLAY), HWND::default())
+            .context("aygıt listesi oluşturulamadı")?;
+        let result = (|| -> Result<()> {
+            let mut data = SP_DEVINFO_DATA {
+                cbSize: std::mem::size_of::<SP_DEVINFO_DATA>() as u32,
+                ..Default::default()
+            };
+            SetupDiCreateDeviceInfoW(
+                set,
+                w!("Display"),
+                &GUID_DEVCLASS_DISPLAY,
+                PCWSTR::null(),
+                HWND::default(),
+                DICD_GENERATE_ID,
+                Some(&mut data),
+            )
+            .context("sanal ekran aygıtı oluşturulamadı")?;
+            // REG_MULTI_SZ: the id, then an extra terminating NUL.
+            let ids: Vec<u16> = HARDWARE_ID.encode_utf16().chain([0, 0]).collect();
+            let bytes: Vec<u8> = ids.iter().flat_map(|c| c.to_le_bytes()).collect();
+            SetupDiSetDeviceRegistryPropertyW(set, &mut data, SPDRP_HARDWAREID, Some(&bytes))
+                .context("donanım kimliği yazılamadı")?;
+            SetupDiCallClassInstaller(DIF_REGISTERDEVICE, set, Some(&data))
+                .context("sanal ekran aygıtı kaydedilemedi")?;
+            Ok(())
+        })();
+        let _ = SetupDiDestroyDeviceInfoList(set);
+        result
+    }
+}
+
+/// Runs `exe --install-vdd <dir>` elevated (one UAC prompt) and waits.
+/// Returns the child's exit code: 0 ok, 3010 ok but reboot needed.
+pub fn install_elevated(exe: &Path, dir: &Path) -> Result<u32> {
+    let file = wide_os(exe);
+    let params = wide(&format!("--install-vdd \"{}\"", dir.display()));
+    let mut info = SHELLEXECUTEINFOW {
+        cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOCLOSEPROCESS,
+        lpVerb: w!("runas"),
+        lpFile: PCWSTR(file.as_ptr()),
+        lpParameters: PCWSTR(params.as_ptr()),
+        nShow: 0, // SW_HIDE
+        ..Default::default()
+    };
+    unsafe {
+        ShellExecuteExW(&mut info)
+            .context("yönetici izni verilmedi; sanal ekran sürücüsü kurulmadı")?;
+        if info.hProcess.is_invalid() {
+            bail!("kurulum işlemi başlatılamadı");
+        }
+        WaitForSingleObject(info.hProcess, INFINITE);
+        let mut code = 1u32;
+        let _ = GetExitCodeProcess(info.hProcess, &mut code);
+        let _ = CloseHandle(info.hProcess);
+        Ok(code)
+    }
+}
