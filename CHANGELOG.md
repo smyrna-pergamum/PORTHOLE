@@ -5,6 +5,23 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-11
+
+### Added
+- **Camera streaming**: Phone camera → PC as a live JPEG stream (~10 fps) via the existing
+  transport; binary framing with prefix byte `0x02`
+- **Microphone bridge**: Phone mic (PCM 16-bit 44100 Hz) streamed to PC (`0x04`); toggle
+  on/off independently from the camera
+- **Speaker bridge**: PC audio played back on phone (`0x03`); `SpeakerPlayer` with
+  `AudioTrack` stream mode
+- **Camera screen**: New CAMERA tab in bottom nav with start/stop and mic toggle
+- Protocol events: `CameraStart/Stop`, `MicStart/Stop`, `SpeakerStart/Stop`
+- `WsTransport.sendBinary(prefix, data)` for binary frame emission
+
+### Fixed
+- **Cursor flicker on PC** during Display stream: removed `CAPTUREBLT` from `BitBlt` call
+  in `gdi.rs`; DWM was momentarily hiding the hardware cursor during capture
+
 ## [1.1.0] - 2026-12-10
 
 ### Changed
