@@ -68,6 +68,12 @@ class WsTransport {
 
     fun send(json: String): Boolean = ws?.send(json) ?: false
 
+    fun sendBinary(prefix: Byte, data: ByteArray): Boolean {
+        val current = ws ?: return false
+        val payload = ByteArray(data.size + 1).also { it[0] = prefix; data.copyInto(it, 1) }
+        return current.send(okio.ByteString.of(*payload))
+    }
+
     fun close() {
         val current = ws
         ws = null

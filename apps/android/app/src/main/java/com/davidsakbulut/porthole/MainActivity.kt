@@ -97,6 +97,7 @@ private fun PortholeApp(vm: AppViewModel) {
                 composable(Dest.HEALTH.route) { SystemHealthScreen(vm) }
                 composable(Dest.INPUT.route) { RemoteInputScreen(vm) }
                 composable(Dest.DECK.route) { ControlDeckScreen(vm) }
+                composable(Dest.CAMERA.route) { CameraScreen(vm) }
                 composable(SCAN_ROUTE) {
                     ScannerScreen(
                         onCode = { code -> vm.pairFromQr(code).also { ok -> if (ok) nav.popBackStack() } },

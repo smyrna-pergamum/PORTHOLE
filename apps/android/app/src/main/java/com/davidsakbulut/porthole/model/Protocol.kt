@@ -158,4 +158,22 @@ sealed class InputEvent {
 
     @Serializable @SerialName("request_status")
     data object RequestStatus : InputEvent()
+
+    @Serializable @SerialName("camera_start")
+    data object CameraStart : InputEvent()
+
+    @Serializable @SerialName("camera_stop")
+    data object CameraStop : InputEvent()
+
+    @Serializable @SerialName("mic_start")
+    data object MicStart : InputEvent()
+
+    @Serializable @SerialName("mic_stop")
+    data object MicStop : InputEvent()
+
+    @Serializable @SerialName("speaker_start")
+    data object SpeakerStart : InputEvent()
+
+    @Serializable @SerialName("speaker_stop")
+    data object SpeakerStop : InputEvent()
 }

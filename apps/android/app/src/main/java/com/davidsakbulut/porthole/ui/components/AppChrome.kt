@@ -35,6 +35,7 @@ enum class Dest(val route: String, val label: String, val icon: ImageVector) {
     HEALTH("health", "Health", Icons.Outlined.MonitorHeart),
     INPUT("input", "Input", Icons.Outlined.TouchApp),
     DECK("deck", "Deck", Icons.Outlined.GridView),
+    CAMERA("camera", "Camera", Icons.Outlined.PhotoCamera),
 }
 
 const val SCAN_ROUTE = "scan"

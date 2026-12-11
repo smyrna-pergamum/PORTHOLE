@@ -1,15 +1,18 @@
 use anyhow::{Result, bail};
 use platform::Monitor;
 use windows::Win32::Graphics::Gdi::{
-    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CAPTUREBLT, CreateCompatibleBitmap,
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CreateCompatibleBitmap,
     CreateCompatibleDC, DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDC, GetDIBits, ReleaseDC,
     SRCCOPY, SelectObject,
 };
 
 /// Copies the monitor's pixels with BitBlt and returns tightly packed RGB.
+/// CAPTUREBLT is intentionally omitted: it instructs DWM to momentarily hide
+/// the hardware cursor during capture, causing the visible flicker the user
+/// reports. Without it DWM never touches the cursor, so the screen stays stable.
 pub fn capture(m: &Monitor) -> Result<(u32, u32, Vec<u8>)> {
     let (w, h) = (m.width, m.height);
-    if w <= 0 || h <= 0 {
+    if w == 0 || h == 0 {
         bail!("geçersiz monitör boyutu");
     }
     unsafe {
@@ -17,7 +20,7 @@ pub fn capture(m: &Monitor) -> Result<(u32, u32, Vec<u8>)> {
         let mem = CreateCompatibleDC(screen);
         let bmp = CreateCompatibleBitmap(screen, w, h);
         let old = SelectObject(mem, bmp);
-        let blit = BitBlt(mem, 0, 0, w, h, screen, m.x, m.y, SRCCOPY | CAPTUREBLT);
+        let blit = BitBlt(mem, 0, 0, w, h, screen, m.x, m.y, SRCCOPY);
 
         let mut info = BITMAPINFO {
             bmiHeader: BITMAPINFOHEADER {

@@ -3,6 +3,9 @@ package com.davidsakbulut.porthole.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davidsakbulut.porthole.audio.MicRecorder
+import com.davidsakbulut.porthole.audio.SpeakerPlayer
+import com.davidsakbulut.porthole.camera.CameraController
 import com.davidsakbulut.porthole.data.Settings
 import com.davidsakbulut.porthole.data.SettingsStore
 import com.davidsakbulut.porthole.model.InputEvent
@@ -13,6 +16,7 @@ import com.davidsakbulut.porthole.transport.ConnState
 import com.davidsakbulut.porthole.transport.ConnectionManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -189,6 +193,56 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setVolume(level: Int) = send(InputEvent.SetVolume(level.toFloat()))
     fun setBrightness(level: Int) = send(InputEvent.SetBrightness(level.toFloat()))
     fun requestStatus() = connection.send(InputEvent.RequestStatus)
+
+    // ── Camera ──────────────────────────────────────────────────────────────
+
+    private val cameraController = CameraController(app)
+    private val micRecorder = MicRecorder()
+    private val speakerPlayer = SpeakerPlayer()
+    private var cameraJob: Job? = null
+    private var micJob: Job? = null
+
+    private val _cameraStreaming = MutableStateFlow(false)
+    val cameraStreaming: StateFlow<Boolean> = _cameraStreaming.asStateFlow()
+
+    fun startCamera(lifecycleOwner: LifecycleOwner) {
+        if (_cameraStreaming.value) return
+        send(InputEvent.CameraStart)
+        cameraController.start(lifecycleOwner, viewModelScope)
+        cameraJob = viewModelScope.launch {
+            cameraController.frames.collect { jpeg ->
+                connection.sendBinary(0x02, jpeg)
+            }
+        }
+        speakerPlayer.start()
+        viewModelScope.launch {
+            connection.speakerPcm.collect { pcm -> speakerPlayer.write(pcm) }
+        }
+        _cameraStreaming.value = true
+    }
+
+    fun stopCamera() {
+        if (!_cameraStreaming.value) return
+        send(InputEvent.CameraStop)
+        cameraJob?.cancel(); cameraJob = null
+        cameraController.stop()
+        speakerPlayer.stop()
+        _cameraStreaming.value = false
+    }
+
+    fun startMic() {
+        send(InputEvent.MicStart)
+        micJob = viewModelScope.launch {
+            micRecorder.start(this)
+            micRecorder.frames.collect { pcm -> connection.sendBinary(0x04, pcm) }
+        }
+    }
+
+    fun stopMic() {
+        send(InputEvent.MicStop)
+        micJob?.cancel(); micJob = null
+        micRecorder.stop()
+    }
 
     // ── Display ─────────────────────────────────────────────────────────────
 

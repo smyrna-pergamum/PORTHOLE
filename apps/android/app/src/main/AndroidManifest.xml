@@ -9,8 +9,11 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
 
-    <!-- QR pairing: the camera reads the code shown by the PC agent -->
+    <!-- Camera streaming + QR pairing -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Microphone streaming -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="true"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
