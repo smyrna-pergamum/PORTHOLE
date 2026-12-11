@@ -10,7 +10,17 @@ mod gdi;
 
 /// Longest edge of a streamed frame, in pixels.
 pub const MAX_EDGE: u32 = 1280;
-const JPEG_QUALITY: u8 = 70;
+pub const JPEG_QUALITY: u8 = 70;
+
+/// Frame size and quality for a slow link (Bluetooth).
+pub const SLOW_EDGE: u32 = 960;
+pub const SLOW_QUALITY: u8 = 45;
+
+/// Captures `monitor` as a JPEG of at most `max_edge` pixels at `quality`.
+pub fn capture_jpeg_with(monitor: &Monitor, max_edge: u32, quality: u8) -> Result<Vec<u8>> {
+    let (w, h, rgb) = capture_rgb(monitor)?;
+    encode_with(w, h, rgb, max_edge, quality)
+}
 
 /// Captures `monitor` and returns a JPEG no larger than [`MAX_EDGE`].
 pub fn capture_jpeg(monitor: &Monitor) -> Result<Vec<u8>> {
@@ -19,9 +29,13 @@ pub fn capture_jpeg(monitor: &Monitor) -> Result<Vec<u8>> {
 }
 
 fn encode(w: u32, h: u32, rgb: Vec<u8>) -> Result<Vec<u8>> {
+    encode_with(w, h, rgb, MAX_EDGE, JPEG_QUALITY)
+}
+
+fn encode_with(w: u32, h: u32, rgb: Vec<u8>, max_edge: u32, quality: u8) -> Result<Vec<u8>> {
     let img: ImageBuffer<Rgb<u8>, _> =
         ImageBuffer::from_raw(w, h, rgb).ok_or_else(|| anyhow::anyhow!("bozuk kare"))?;
-    let scale = (MAX_EDGE as f32 / w.max(h) as f32).min(1.0);
+    let scale = (max_edge as f32 / w.max(h) as f32).min(1.0);
     let img = if scale < 1.0 {
         let (nw, nh) = ((w as f32 * scale) as u32, (h as f32 * scale) as u32);
         image::imageops::resize(&img, nw.max(1), nh.max(1), FilterType::Triangle)
@@ -29,7 +43,7 @@ fn encode(w: u32, h: u32, rgb: Vec<u8>) -> Result<Vec<u8>> {
         img
     };
     let mut out = Vec::with_capacity(128 * 1024);
-    JpegEncoder::new_with_quality(&mut out, JPEG_QUALITY).encode_image(&img)?;
+    JpegEncoder::new_with_quality(&mut out, quality).encode_image(&img)?;
     Ok(out)
 }
 

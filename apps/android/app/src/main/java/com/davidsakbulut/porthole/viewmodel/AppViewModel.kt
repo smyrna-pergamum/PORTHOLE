@@ -150,6 +150,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun onStateChange(state: ConnState) {
         when (state) {
             is ConnState.Connected -> {
+                cameraController.lowBandwidth = state.pairing.isBluetooth
                 reconnectJob?.cancel()
                 retries = 0
                 // Started while the app is on screen, so the PC can use the

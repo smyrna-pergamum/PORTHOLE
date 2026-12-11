@@ -1,6 +1,7 @@
 use crate::commands::{self, Event, Reply};
-use crate::state::{AppState, DisplayClaim};
-use crate::stream::{self, SavedLayout, Target};
+use crate::displays::DisplayClaim;
+use crate::state::AppState;
+use crate::stream::{self, Pace, Role, Target};
 use crate::{Config, pairing, peripherals};
 use anyhow::Result;
 use axum::{
@@ -131,7 +132,8 @@ struct Session {
     state: Arc<AppState>,
     out: mpsc::Sender<Message>,
     target: Target,
-    layout: SavedLayout,
+    /// Phone on a slow link (Bluetooth): fewer, smaller screen frames.
+    slow: bool,
     stream: Option<JoinHandle<()>>,
 }
 
@@ -144,9 +146,9 @@ impl Session {
             *t = None;
         }
         self.state.set_streaming(self.id, false);
-        self.state.release_display(self.id);
-        let saved = self.layout.clone();
-        tokio::task::spawn_blocking(move || stream::restore_layout(&saved));
+        let release = self.state.release_display(self.id);
+        let state = self.state.clone();
+        tokio::task::spawn_blocking(move || stream::after_release(&state, release));
     }
 
     /// Marks the phone as a mouse/keyboard in the PC's device list (once).
@@ -179,23 +181,49 @@ impl Session {
                     task.abort();
                 }
                 let wanted = ev.mode.unwrap_or_else(|| "duplicate".into());
-                let (mode, owner) = match self.state.claim_display(self.id, &self.device, &wanted) {
-                    DisplayClaim::Owner => (wanted, true),
+                let was_extender = self.state.is_extender(self.id);
+                let claim = self
+                    .state
+                    .claim_display(self.id, &self.device, &wanted, &self.target);
+                let (mode, role) = match claim {
+                    DisplayClaim::Owner => (wanted, Role::Owner),
+                    DisplayClaim::Extend => (wanted, Role::Extender),
                     DisplayClaim::Viewer { owner, mode } => {
                         let note = format!(
                             "Ekran modunu {owner} belirliyor ({mode}); aynı görüntü burada da gösteriliyor"
                         );
                         let _ = self.out.try_send(text(&Reply::err(note)));
-                        (mode, false)
+                        (mode, Role::Viewer)
+                    }
+                    DisplayClaim::Full { first } => {
+                        let note = format!(
+                            "En fazla {} telefon PC ekranını genişletebilir (toplam {} ekran); \
+                             bu telefon {first} ile aynı ekranı gösteriyor",
+                            crate::displays::MAX_EXTENDED,
+                            crate::displays::MAX_EXTENDED + 1
+                        );
+                        let _ = self.out.try_send(text(&Reply::err(note)));
+                        ("extend".to_string(), Role::Viewer)
                     }
                 };
+                // It extended and now wants another mode: the other phones'
+                // extended screens are handed out again.
+                if was_extender && role != Role::Extender {
+                    let state = self.state.clone();
+                    tokio::task::spawn_blocking(move || {
+                        if let Err(e) = stream::arrange(&state) {
+                            warn!("{e}");
+                        }
+                    });
+                }
                 self.state.set_streaming(self.id, true);
                 let task = stream::run(
                     mode,
-                    owner,
+                    role,
                     self.out.clone(),
                     self.target.clone(),
-                    self.layout.clone(),
+                    self.state.clone(),
+                    Pace::for_link(self.slow),
                 );
                 self.stream = Some(tokio::spawn(task));
             }
@@ -270,6 +298,7 @@ async fn handle_socket(
     let mut snap_rx = state.snapshot_tx.subscribe();
     let mut media_rx = state.media_tx.subscribe();
     let (out, mut out_rx) = mpsc::channel::<Message>(8);
+    let slow = via == "bluetooth";
     let id = state.add_client(addr.to_string(), device.clone(), via);
     state.register_link(id, out.clone());
     info!("Phone connected: {device} ({addr})");
@@ -281,7 +310,7 @@ async fn handle_socket(
         state: state.clone(),
         out,
         target: Arc::new(Mutex::new(None)),
-        layout: Arc::new(Mutex::new(None)),
+        slow,
         stream: None,
     };
     session.dispatch(r#"{"type":"request_status"}"#);

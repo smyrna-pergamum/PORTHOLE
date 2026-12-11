@@ -15,6 +15,24 @@ use tauri::{AppHandle, Manager, WindowEvent};
 mod devices;
 mod vdd;
 
+/// Logs go to `agent.log` in the agent's data folder (started fresh each run),
+/// so connection problems can be looked at after the fact; the console when
+/// the file cannot be opened.
+fn init_logging() {
+    let filter =
+        tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into());
+    let dir = pairing::data_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    match std::fs::File::create(dir.join("agent.log")) {
+        Ok(file) => tracing_subscriber::fmt()
+            .with_env_filter(filter)
+            .with_ansi(false)
+            .with_writer(std::sync::Mutex::new(file))
+            .init(),
+        Err(_) => tracing_subscriber::fmt().with_env_filter(filter).init(),
+    }
+}
+
 /// `--install-vdd [dir]` (see main.rs).
 pub fn install_vdd_cli(dir: Option<&str>) -> i32 {
     vdd::cli(dir)
@@ -365,11 +383,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 }
 
 pub fn run() {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
-        )
-        .init();
+    init_logging();
 
     let agent = Agent::new(Config {
         listen_port: port(),

@@ -114,7 +114,8 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
 
     private fun failureReason(p: Pairing, error: String?, unauthorized: Boolean): String = when {
         unauthorized -> "Eşleşme geçersiz — PC'deki QR kodu yeniden okutun"
-        p.isBluetooth -> bluetooth.lastError ?: "Bluetooth bağlantısı koptu"
+        p.isBluetooth -> bluetooth.lastError
+            ?: ("Bluetooth bağlantısı koptu" + (error?.let { " ($it)" } ?: ""))
         p.isUsb -> "USB bağlantısı yok — PC ajanında USB'yi seçin ve kabloyu kontrol edin"
         error == null -> "${p.name} bağlantıyı kapattı"
         else -> "${p.name} erişilemiyor ($error)"

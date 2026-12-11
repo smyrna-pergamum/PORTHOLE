@@ -1,4 +1,4 @@
-use crate::{Monitor, Topology, VirtualDisplay};
+use crate::{Monitor, Topology, VirtualDisplay, VirtualOutput};
 use anyhow::{Context, Result, bail};
 use std::os::windows::process::CommandExt;
 use std::process::Command;
@@ -12,7 +12,10 @@ use windows::Win32::Devices::Display::{
 };
 use windows::Win32::Foundation::{BOOL, LPARAM, RECT};
 use windows::Win32::Graphics::Gdi::{
-    DISPLAY_DEVICE_ATTACHED_TO_DESKTOP, DISPLAY_DEVICEW, EnumDisplayDevicesW, EnumDisplayMonitors,
+    CDS_NORESET, CDS_TYPE, CDS_UPDATEREGISTRY, ChangeDisplaySettingsExW, DEVMODEW,
+    DISP_CHANGE_SUCCESSFUL, DISPLAY_DEVICE_ATTACHED_TO_DESKTOP, DISPLAY_DEVICEW, DM_PELSHEIGHT,
+    DM_PELSWIDTH, DM_POSITION, ENUM_CURRENT_SETTINGS, ENUM_DISPLAY_SETTINGS_MODE,
+    ENUM_REGISTRY_SETTINGS, EnumDisplayDevicesW, EnumDisplayMonitors, EnumDisplaySettingsW,
     GetMonitorInfoW, HDC, HMONITOR, MONITORINFO,
 };
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
@@ -259,8 +262,7 @@ pub fn virtual_displays() -> Vec<VirtualDisplay> {
             break;
         }
         let name = wide(&dev.DeviceString);
-        let lower = name.to_lowercase();
-        if VIRTUAL_MARKERS.iter().any(|m| lower.contains(m)) {
+        if is_virtual_adapter(&name) {
             let active = dev.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP != 0;
             if !list
                 .iter()
@@ -271,6 +273,117 @@ pub fn virtual_displays() -> Vec<VirtualDisplay> {
         }
     }
     list
+}
+
+fn is_virtual_adapter(name: &str) -> bool {
+    let lower = name.to_lowercase();
+    VIRTUAL_MARKERS.iter().any(|m| lower.contains(m))
+}
+
+/// Every output (`\\.\DISPLAYn`) of the virtual display adapters, attached
+/// to the desktop or not, in Windows' order. A driver set up for two monitors
+/// has two outputs, so two phones can each extend onto their own screen.
+pub fn virtual_outputs() -> Vec<VirtualOutput> {
+    let mut list = Vec::new();
+    for index in 0..32 {
+        let mut dev = DISPLAY_DEVICEW {
+            cb: std::mem::size_of::<DISPLAY_DEVICEW>() as u32,
+            ..Default::default()
+        };
+        if !unsafe { EnumDisplayDevicesW(PCWSTR::null(), index, &mut dev, 0) }.as_bool() {
+            break;
+        }
+        if !is_virtual_adapter(&wide(&dev.DeviceString)) {
+            continue;
+        }
+        let name = wide(&dev.DeviceName);
+        let attached = dev.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP != 0;
+        let monitor = attached
+            .then(|| display_mode(&name, ENUM_CURRENT_SETTINGS))
+            .flatten()
+            .map(|m| Monitor {
+                x: unsafe { m.Anonymous1.Anonymous2.dmPosition.x },
+                y: unsafe { m.Anonymous1.Anonymous2.dmPosition.y },
+                width: m.dmPelsWidth as i32,
+                height: m.dmPelsHeight as i32,
+                primary: false,
+            });
+        list.push(VirtualOutput { name, monitor });
+    }
+    list
+}
+
+fn display_mode(device: &str, which: ENUM_DISPLAY_SETTINGS_MODE) -> Option<DEVMODEW> {
+    let name: Vec<u16> = device.encode_utf16().chain([0]).collect();
+    let mut mode = DEVMODEW {
+        dmSize: std::mem::size_of::<DEVMODEW>() as u16,
+        ..Default::default()
+    };
+    let ok = unsafe { EnumDisplaySettingsW(PCWSTR(name.as_ptr()), which, &mut mode) }.as_bool();
+    (ok && mode.dmPelsWidth > 0).then_some(mode)
+}
+
+/// Stages one output's position and size (0×0 takes it off the desktop);
+/// [`apply_display_changes`] makes the staged changes real.
+fn stage_output(device: &str, x: i32, width: u32, height: u32) -> Result<()> {
+    let name: Vec<u16> = device.encode_utf16().chain([0]).collect();
+    let mut mode = DEVMODEW {
+        dmSize: std::mem::size_of::<DEVMODEW>() as u16,
+        dmFields: DM_POSITION | DM_PELSWIDTH | DM_PELSHEIGHT,
+        dmPelsWidth: width,
+        dmPelsHeight: height,
+        ..Default::default()
+    };
+    mode.Anonymous1.Anonymous2.dmPosition.x = x;
+    let flags: CDS_TYPE = CDS_UPDATEREGISTRY | CDS_NORESET;
+    let code =
+        unsafe { ChangeDisplaySettingsExW(PCWSTR(name.as_ptr()), Some(&mode), None, flags, None) };
+    if code != DISP_CHANGE_SUCCESSFUL {
+        bail!("{device} ekranı ayarlanamadı (kod {})", code.0);
+    }
+    Ok(())
+}
+
+fn apply_display_changes() -> Result<()> {
+    let code = unsafe { ChangeDisplaySettingsExW(PCWSTR::null(), None, None, CDS_TYPE(0), None) };
+    if code != DISP_CHANGE_SUCCESSFUL {
+        bail!("ekran düzeni uygulanamadı (kod {})", code.0);
+    }
+    Ok(())
+}
+
+/// Puts exactly the first `count` virtual outputs on the desktop, to the
+/// right of the other screens, and takes the rest off. Returns the monitors
+/// of the outputs in use, in output order.
+pub fn use_virtual_outputs(count: usize) -> Result<Vec<Monitor>> {
+    let outputs = virtual_outputs();
+    let mut right = monitors().iter().map(|m| m.x + m.width).max().unwrap_or(0);
+    let mut changed = false;
+    for (i, out) in outputs.iter().enumerate() {
+        match (i < count, out.monitor) {
+            (true, None) => {
+                let (w, h) = display_mode(&out.name, ENUM_REGISTRY_SETTINGS)
+                    .map(|m| (m.dmPelsWidth, m.dmPelsHeight))
+                    .unwrap_or((1920, 1080));
+                stage_output(&out.name, right, w, h)?;
+                right += w as i32;
+                changed = true;
+            }
+            (false, Some(_)) => {
+                stage_output(&out.name, 0, 0, 0)?;
+                changed = true;
+            }
+            _ => {}
+        }
+    }
+    if changed {
+        apply_display_changes()?;
+    }
+    Ok(virtual_outputs()
+        .into_iter()
+        .take(count)
+        .filter_map(|o| o.monitor)
+        .collect())
 }
 
 fn enum_monitors(mut f: impl FnMut(HMONITOR, &MONITORINFO)) {

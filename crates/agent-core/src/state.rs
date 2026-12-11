@@ -1,13 +1,15 @@
 use crate::commands::Reply;
+use crate::displays::{DisplayClaim, Displays, Release};
 use crate::pairing::{self, Transport};
 use crate::peripherals::Peripherals;
+use crate::stream::{SavedLayout, Target};
 use axum::extract::ws::Message;
 use media::NowPlaying;
 use monitoring::Snapshot;
 use serde::Serialize;
 use std::collections::HashMap;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::sync::{broadcast, mpsc};
 
@@ -30,29 +32,18 @@ pub struct ClientInfo {
     pub mic: bool,
 }
 
-/// Which phone decides the Win+P mode while it streams.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum DisplayClaim {
-    /// This phone sets the projection mode.
-    Owner,
-    /// Another phone already set it; this one mirrors that phone's view.
-    Viewer { owner: String, mode: String },
-}
-
-#[derive(Debug, Clone)]
-struct DisplayOwner {
-    id: u64,
-    device: String,
-    mode: String,
-}
-
 pub struct AppState {
     pub snapshot_tx: broadcast::Sender<Snapshot>,
     pub media_tx: broadcast::Sender<NowPlaying>,
     token: Mutex<String>,
     transport: Mutex<Transport>,
     clients: Mutex<Vec<ClientInfo>>,
-    display_owner: Mutex<Option<DisplayOwner>>,
+    displays: Mutex<Displays>,
+    /// The PC's screen layout from before the phones changed it, put back
+    /// when none of them shows a screen any more.
+    pub layout: SavedLayout,
+    /// Serialises changes to the PC's screen layout.
+    pub arranging: Mutex<()>,
     /// Outgoing message queue of each connected phone, for PC-side commands.
     links: Mutex<HashMap<u64, mpsc::Sender<Message>>>,
     pub peripherals: Peripherals,
@@ -76,7 +67,9 @@ impl AppState {
             token: Mutex::new(token),
             transport: Mutex::new(Transport::Wifi),
             clients: Mutex::new(Vec::new()),
-            display_owner: Mutex::new(None),
+            displays: Mutex::new(Displays::default()),
+            layout: Arc::new(Mutex::new(None)),
+            arranging: Mutex::new(()),
             links: Mutex::new(HashMap::new()),
             peripherals: Peripherals::default(),
             next_id: AtomicU64::new(1),
@@ -196,38 +189,49 @@ impl AppState {
         }
     }
 
-    /// The first phone to start Display owns the projection mode until it
-    /// stops; later phones get the same picture without changing Win+P.
-    pub fn claim_display(&self, id: u64, device: &str, mode: &str) -> DisplayClaim {
-        let Ok(mut owner) = self.display_owner.lock() else {
-            return DisplayClaim::Owner;
-        };
-        match owner.as_ref() {
-            Some(o) if o.id != id => DisplayClaim::Viewer {
-                owner: o.device.clone(),
-                mode: o.mode.clone(),
+    /// Gives the phone a screen for `mode`; see [`Displays`].
+    pub fn claim_display(
+        &self,
+        id: u64,
+        device: &str,
+        mode: &str,
+        target: &Target,
+    ) -> DisplayClaim {
+        match self.displays.lock() {
+            Ok(mut d) => d.claim(id, device, mode, target),
+            Err(_) => DisplayClaim::Viewer {
+                owner: String::new(),
+                mode: "duplicate".into(),
             },
-            _ => {
-                *owner = Some(DisplayOwner {
-                    id,
-                    device: device.to_string(),
-                    mode: mode.to_string(),
-                });
-                DisplayClaim::Owner
-            }
         }
     }
 
-    pub fn release_display(&self, id: u64) {
-        if let Ok(mut owner) = self.display_owner.lock()
-            && owner.as_ref().is_some_and(|o| o.id == id)
-        {
-            *owner = None;
-        }
+    pub fn release_display(&self, id: u64) -> Release {
+        self.displays
+            .lock()
+            .map(|mut d| d.release(id))
+            .unwrap_or(Release {
+                extenders_changed: false,
+                idle: false,
+            })
+    }
+
+    pub fn is_extender(&self, id: u64) -> bool {
+        self.displays.lock().is_ok_and(|d| d.is_extender(id))
+    }
+
+    pub fn extender_targets(&self) -> Vec<Target> {
+        self.displays
+            .lock()
+            .map(|d| d.extender_targets())
+            .unwrap_or_default()
+    }
+
+    pub fn display_idle(&self) -> bool {
+        self.displays.lock().is_ok_and(|d| d.idle())
     }
 
     pub fn remove_client(&self, id: u64) {
-        self.release_display(id);
         self.set_mic(id, false);
         self.peripherals.forget(id);
         if let Ok(mut links) = self.links.lock() {
@@ -289,28 +293,20 @@ mod tests {
     }
 
     #[test]
-    fn first_phone_owns_the_display_mode() {
+    fn display_claims_go_through_the_registry() {
         let s = AppState::new("t".repeat(16));
-        assert_eq!(s.claim_display(1, "A", "extend"), DisplayClaim::Owner);
+        let slot: Target = Arc::new(Mutex::new(None));
         assert_eq!(
-            s.claim_display(2, "B", "duplicate"),
-            DisplayClaim::Viewer {
-                owner: "A".into(),
-                mode: "extend".into()
-            }
+            s.claim_display(1, "A", "extend", &slot),
+            DisplayClaim::Extend
         );
-        // The owner may change its own mode.
-        assert_eq!(s.claim_display(1, "A", "duplicate"), DisplayClaim::Owner);
-        s.release_display(1);
-        assert_eq!(s.claim_display(2, "B", "duplicate"), DisplayClaim::Owner);
-    }
-
-    #[test]
-    fn leaving_releases_the_display() {
-        let s = AppState::new("t".repeat(16));
-        let a = s.add_client("x".into(), "A".into(), "usb".into());
-        s.claim_display(a, "A", "extend");
-        s.remove_client(a);
-        assert_eq!(s.claim_display(9, "B", "pc_only"), DisplayClaim::Owner);
+        assert!(s.is_extender(1));
+        assert_eq!(s.extender_targets().len(), 1);
+        assert!(s.release_display(1).idle);
+        assert!(s.display_idle());
+        assert_eq!(
+            s.claim_display(9, "B", "pc_only", &slot),
+            DisplayClaim::Owner
+        );
     }
 }

@@ -34,6 +34,14 @@ pub struct VirtualDisplay {
     pub active: bool,
 }
 
+/// One output of a virtual display adapter, such as `\\.\DISPLAY3`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VirtualOutput {
+    pub name: String,
+    /// Where it sits on the desktop; `None` while it is not part of it.
+    pub monitor: Option<Monitor>,
+}
+
 /// Win+P projection modes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Topology {
@@ -60,12 +68,13 @@ pub use windows::{DisplayLayout, restore_layout, save_layout};
 #[cfg(target_os = "windows")]
 pub use windows::{
     brightness, lock_workstation, master_volume, monitors, muted, set_brightness,
-    set_master_volume, set_muted, set_topology, virtual_displays,
+    set_master_volume, set_muted, set_topology, use_virtual_outputs, virtual_displays,
+    virtual_outputs,
 };
 
 #[cfg(not(target_os = "windows"))]
 mod fallback {
-    use super::{Monitor, Topology, VirtualDisplay};
+    use super::{Monitor, Topology, VirtualDisplay, VirtualOutput};
     use anyhow::{Result, bail};
 
     const MSG: &str = "bu işletim sisteminde desteklenmiyor";
@@ -100,6 +109,12 @@ mod fallback {
     pub fn virtual_displays() -> Vec<VirtualDisplay> {
         Vec::new()
     }
+    pub fn virtual_outputs() -> Vec<VirtualOutput> {
+        Vec::new()
+    }
+    pub fn use_virtual_outputs(_count: usize) -> Result<Vec<Monitor>> {
+        bail!(MSG)
+    }
     #[derive(Clone)]
     pub struct DisplayLayout;
     pub fn save_layout() -> Option<DisplayLayout> {
@@ -115,5 +130,6 @@ pub use fallback::{DisplayLayout, restore_layout, save_layout};
 #[cfg(not(target_os = "windows"))]
 pub use fallback::{
     brightness, lock_workstation, master_volume, monitors, muted, set_brightness,
-    set_master_volume, set_muted, set_topology, virtual_displays,
+    set_master_volume, set_muted, set_topology, use_virtual_outputs, virtual_displays,
+    virtual_outputs,
 };

@@ -30,6 +30,10 @@ pub const INF: &str = "MttVDD.inf";
 const SETTINGS_DIR: &str = "C:\\VirtualDisplayDriver";
 const SETTINGS: &str = "vdd_settings.xml";
 
+/// Virtual monitors the driver is set up for: the PC's own screen plus two
+/// phones, each extending onto its own screen.
+pub const MONITORS: u32 = 2;
+
 /// Display adapter name the driver registers.
 pub const ADAPTER_NAME: &str = "Virtual Display Driver";
 
@@ -83,14 +87,55 @@ pub fn install(dir: &Path) -> Result<bool> {
     Ok(reboot.as_bool())
 }
 
-/// Default settings (one virtual monitor) unless the user already has some.
+/// Bundled settings, or the user's own with at least [`MONITORS`] monitors.
 fn copy_settings(dir: &Path) {
     let target = Path::new(SETTINGS_DIR).join(SETTINGS);
-    if target.exists() {
-        return;
+    if !target.exists() {
+        let _ = std::fs::create_dir_all(SETTINGS_DIR);
+        let _ = std::fs::copy(dir.join(SETTINGS), &target);
     }
-    let _ = std::fs::create_dir_all(SETTINGS_DIR);
-    let _ = std::fs::copy(dir.join(SETTINGS), target);
+    let _ = raise_monitor_count();
+}
+
+/// The driver's monitor count from its settings file.
+pub fn monitor_count() -> Option<u32> {
+    let xml = std::fs::read_to_string(Path::new(SETTINGS_DIR).join(SETTINGS)).ok()?;
+    count_in(&xml)
+}
+
+fn count_in(xml: &str) -> Option<u32> {
+    let monitors = xml.find("<monitors>")?;
+    let rest = &xml[monitors..];
+    let start = rest.find("<count>")? + "<count>".len();
+    let end = rest[start..].find("</count>")? + start;
+    rest[start..end].trim().parse().ok()
+}
+
+fn with_count(xml: &str, count: u32) -> Option<String> {
+    let monitors = xml.find("<monitors>")?;
+    let start = monitors + xml[monitors..].find("<count>")? + "<count>".len();
+    let end = start + xml[start..].find("</count>")?;
+    Some(format!("{}{count}{}", &xml[..start], &xml[end..]))
+}
+
+/// Raises the settings file to [`MONITORS`] monitors (never lowers it).
+/// The driver reads it when it starts, so the change shows after the next
+/// driver restart or reboot. Returns whether the file changed.
+pub fn raise_monitor_count() -> Result<bool> {
+    let path = Path::new(SETTINGS_DIR).join(SETTINGS);
+    let xml = std::fs::read_to_string(&path).context("sürücü ayarları okunamadı")?;
+    if count_in(&xml).is_some_and(|n| n >= MONITORS) {
+        return Ok(false);
+    }
+    let updated = with_count(&xml, MONITORS).context("sürücü ayarlarında monitör sayısı yok")?;
+    std::fs::write(&path, updated).context("sürücü ayarları yazılamadı")?;
+    Ok(true)
+}
+
+/// The driver runs with fewer monitors than PORTHOLE uses (an install from
+/// before 1.2.2 or a changed settings file); reinstalling it restarts it.
+pub fn needs_more_monitors() -> bool {
+    installed() && (crate::virtual_outputs().len() as u32) < MONITORS
 }
 
 /// The `devcon install` part: a root device with our hardware id.
@@ -157,5 +202,26 @@ pub fn run_elevated(exe: &Path, params: &str) -> Result<u32> {
         let _ = GetExitCodeProcess(info.hProcess, &mut code);
         let _ = CloseHandle(info.hProcess);
         Ok(code)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const XML: &str = "<vdd_settings>\n<monitors>\n<count>1</count>\n</monitors>\n\
+                       <gpu><count>7</count></gpu></vdd_settings>";
+
+    #[test]
+    fn reads_the_monitor_count() {
+        assert_eq!(count_in(XML), Some(1));
+        assert_eq!(count_in("<x/>"), None);
+    }
+
+    #[test]
+    fn rewrites_only_the_monitor_count() {
+        let out = with_count(XML, 2).unwrap();
+        assert_eq!(count_in(&out), Some(2));
+        assert!(out.contains("<gpu><count>7</count></gpu>"));
     }
 }

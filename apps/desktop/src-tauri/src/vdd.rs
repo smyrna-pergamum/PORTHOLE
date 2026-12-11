@@ -24,10 +24,26 @@ mod imp {
         vdd::installed()
     }
 
+    /// Installed, but set up for fewer monitors than PORTHOLE uses.
+    pub fn needs_update() -> bool {
+        vdd::needs_more_monitors()
+    }
+
+    /// Asks for two monitors in the driver's settings file (which signed-in
+    /// users may change). The running driver picks it up after its next
+    /// restart: the installer's reinstall, or a reboot.
+    pub fn prepare_monitors() {
+        match vdd::raise_monitor_count() {
+            Ok(true) => tracing::info!("virtual display driver set to {} monitors", vdd::MONITORS),
+            Ok(false) => {}
+            Err(e) => tracing::warn!("{e:#}"),
+        }
+    }
+
     /// Installs, elevating through UAC when needed. Returns an exit code:
     /// 0 ok, [`REBOOT`] ok after a restart, anything else failed.
     pub fn install(dir: &Path) -> Result<i32, String> {
-        if vdd::installed() {
+        if vdd::installed() && !vdd::needs_more_monitors() {
             return Ok(0);
         }
         if !vdd::is_admin() {
@@ -63,12 +79,18 @@ mod imp {
         false
     }
 
+    pub fn needs_update() -> bool {
+        false
+    }
+
+    pub fn prepare_monitors() {}
+
     pub fn install(_dir: &Path) -> Result<i32, String> {
         Err("sanal ekran sürücüsü yalnızca Windows'ta kurulur".into())
     }
 }
 
-pub use imp::{install, installed};
+pub use imp::{install, installed, needs_update, prepare_monitors};
 
 /// `--install-vdd [dir]` entry point; returns the process exit code.
 pub fn cli(dir: Option<&str>) -> i32 {

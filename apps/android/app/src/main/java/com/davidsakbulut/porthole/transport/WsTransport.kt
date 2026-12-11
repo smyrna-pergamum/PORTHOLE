@@ -23,7 +23,8 @@ class WsTransport {
     }
 
     private val client = OkHttpClient.Builder()
-        .pingInterval(15, TimeUnit.SECONDS)
+        // A busy Bluetooth link can hold a pong back for a few seconds.
+        .pingInterval(30, TimeUnit.SECONDS)
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.SECONDS)
         .build()
@@ -68,10 +69,22 @@ class WsTransport {
 
     fun send(json: String): Boolean = ws?.send(json) ?: false
 
-    fun sendBinary(prefix: Byte, data: ByteArray): Boolean {
+    /**
+     * Sends one media message, or drops it (false) while more than [maxQueued]
+     * bytes still wait to go out. Camera and microphone are live streams: on a
+     * slow link (Bluetooth) old frames are worthless, and OkHttp closes the
+     * socket once 16 MB pile up.
+     */
+    fun sendBinary(prefix: Byte, data: ByteArray, maxQueued: Long = MAX_QUEUED): Boolean {
         val current = ws ?: return false
+        if (current.queueSize() > maxQueued) return false
         val payload = ByteArray(data.size + 1).also { it[0] = prefix; data.copyInto(it, 1) }
         return current.send(okio.ByteString.of(*payload))
+    }
+
+    companion object {
+        /** About half a second of camera over Wi-Fi; a few frames over Bluetooth. */
+        const val MAX_QUEUED = 512L * 1024
     }
 
     fun close() {

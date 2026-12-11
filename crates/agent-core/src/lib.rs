@@ -2,6 +2,7 @@ pub mod agent;
 pub mod bluetooth;
 pub mod commands;
 pub mod config;
+pub mod displays;
 pub mod pairing;
 pub mod peripherals;
 pub mod plugin;

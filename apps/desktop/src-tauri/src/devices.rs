@@ -68,7 +68,7 @@ pub fn install_camera(dll: &Path) -> Result<i32, String> {
 /// Installs whatever is missing of the display driver and the camera. Returns an exit code:
 /// 0 ok, [`vdd::REBOOT`] ok after a restart, 1 something failed (the rest is still done).
 pub fn install_all(vdd_dir: &Path, camera_dll: &Path) -> i32 {
-    let need_display = !vdd::installed();
+    let need_display = !vdd::installed() || vdd::needs_update();
     let need_camera = camera_missing();
     if !need_display && !need_camera {
         return 0;
@@ -130,6 +130,9 @@ pub fn cli(args: &[String]) -> i32 {
 /// First start with something missing: install it once (one UAC prompt). Declining is
 /// remembered; the Ekran and Kamera tabs can still install later.
 pub fn offer_once(vdd_dir: PathBuf, camera_dll: PathBuf) {
+    if vdd::installed() {
+        vdd::prepare_monitors();
+    }
     let marker = agent_core::pairing::data_dir().join(OFFERED);
     if marker.exists() {
         return;

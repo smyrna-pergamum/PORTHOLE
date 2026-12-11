@@ -45,11 +45,11 @@ class BluetoothBridge(private val context: Context) {
         thread(name = "bt-bridge", isDaemon = true) {
             while (!listener.isClosed) {
                 val local = runCatching { listener.accept() }.getOrNull() ?: break
-                val remote = runCatching {
-                    device.createRfcommSocketToServiceRecord(SERVICE_UUID).also { it.connect() }
-                }.onFailure {
-                    lastError = "PC'ye Bluetooth ile ulaşılamadı — PC'de Bluetooth açık ve ajan Bluetooth modunda olmalı"
-                }.getOrNull()
+                val remote = runCatching { open(adapter, device) }
+                    .onFailure {
+                        lastError = "PC'ye Bluetooth ile ulaşılamadı (${it.message ?: it.javaClass.simpleName}). " +
+                            "PC'de Bluetooth açık olmalı ve PC ajanında Bluetooth seçili olmalı"
+                    }.getOrNull()
                 if (remote == null) {
                     local.close()
                     continue
@@ -60,11 +60,28 @@ class BluetoothBridge(private val context: Context) {
         return listener.localPort
     }
 
+    /**
+     * Opens the RFCOMM channel found by SDP. A paired PC takes the secure
+     * socket; one that is not paired (or refuses) gets the insecure one, which
+     * needs no pairing prompt.
+     */
+    @SuppressLint("MissingPermission")
+    private fun open(adapter: android.bluetooth.BluetoothAdapter, device: android.bluetooth.BluetoothDevice): BluetoothSocket {
+        // Discovery slows RFCOMM down; cancelling needs BLUETOOTH_SCAN on newer phones.
+        runCatching { adapter.cancelDiscovery() }
+        val secure = runCatching {
+            device.createRfcommSocketToServiceRecord(SERVICE_UUID).also { it.connect() }
+        }
+        return secure.getOrElse {
+            device.createInsecureRfcommSocketToServiceRecord(SERVICE_UUID).also { it.connect() }
+        }
+    }
+
     private fun pump(local: Socket, remote: BluetoothSocket) {
         synchronized(this) { open += local; open += remote }
-        fun copy(from: InputStream, to: OutputStream) = thread(isDaemon = true) {
+        fun copy(from: InputStream, to: OutputStream, whenPcEnds: Boolean) = thread(isDaemon = true) {
             val buf = ByteArray(16 * 1024)
-            runCatching {
+            val result = runCatching {
                 while (true) {
                     val n = from.read(buf)
                     if (n < 0) break
@@ -72,12 +89,16 @@ class BluetoothBridge(private val context: Context) {
                     to.flush()
                 }
             }
+            if (whenPcEnds && lastError == null) {
+                lastError = "PC Bluetooth bağlantısını kapattı" +
+                    (result.exceptionOrNull()?.message?.let { " ($it)" } ?: "")
+            }
             runCatching { local.close() }
             runCatching { remote.close() }
         }
         local.tcpNoDelay = true
-        copy(local.getInputStream(), remote.outputStream)
-        copy(remote.inputStream, local.getOutputStream())
+        copy(local.getInputStream(), remote.outputStream, whenPcEnds = false)
+        copy(remote.inputStream, local.getOutputStream(), whenPcEnds = true)
     }
 
     @Synchronized

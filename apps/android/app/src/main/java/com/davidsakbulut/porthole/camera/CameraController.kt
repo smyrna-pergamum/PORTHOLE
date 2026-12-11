@@ -43,6 +43,13 @@ enum class Facing(val wire: String, val label: String) {
  */
 class CameraController(private val context: Context) {
 
+    /**
+     * Slow link (Bluetooth, about 0.2 MB/s): fewer, smaller frames. Wi-Fi and
+     * USB carry the full stream.
+     */
+    @Volatile
+    var lowBandwidth = false
+
     /** Called (on the analysis thread) when the camera keeps handing out empty pictures. */
     var onBlank: (() -> Unit)? = null
     private var blankRun = 0
@@ -145,7 +152,8 @@ class CameraController(private val context: Context) {
      */
     private fun encode(proxy: ImageProxy) {
         val now = SystemClock.elapsedRealtime()
-        if (now - lastFrameAt < 1000L / MAX_FPS) return
+        val fps = if (lowBandwidth) SLOW_FPS else MAX_FPS
+        if (now - lastFrameAt < 1000L / fps) return
         lastFrameAt = now
         val jpeg = runCatching {
             val planes = proxy.planes
@@ -162,7 +170,11 @@ class CameraController(private val context: Context) {
             val upright = raw.rotated(proxy.imageInfo.rotationDegrees)
             ByteArrayOutputStream().use { out ->
                 YuvImage(upright.data, ImageFormat.NV21, upright.width, upright.height, null)
-                    .compressToJpeg(Rect(0, 0, upright.width, upright.height), JPEG_QUALITY, out)
+                    .compressToJpeg(
+                        Rect(0, 0, upright.width, upright.height),
+                        if (lowBandwidth) SLOW_QUALITY else JPEG_QUALITY,
+                        out,
+                    )
                 out.toByteArray()
             }
         }.getOrNull() ?: return
@@ -174,6 +186,8 @@ class CameraController(private val context: Context) {
         const val STREAM_HEIGHT = 960
         const val MAX_FPS = 20
         const val JPEG_QUALITY = 70
+        const val SLOW_FPS = 4
+        const val SLOW_QUALITY = 40
         /** About two seconds of empty pictures before the user hears about it. */
         const val BLANK_FRAMES = 30
     }

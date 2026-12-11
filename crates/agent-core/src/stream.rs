@@ -1,7 +1,9 @@
-//! Display mode: applies the Win+P topology the phone picked, then streams
-//! the chosen monitor as JPEG frames until stopped.
+//! Display mode: applies the Win+P topology the phone picked (or gives an
+//! extending phone its own virtual monitor), then streams that monitor as
+//! JPEG frames until stopped.
 
 use crate::commands::Reply;
+use crate::state::AppState;
 use axum::extract::ws::Message;
 use platform::{Monitor, Topology};
 use std::sync::{Arc, Mutex};
@@ -78,14 +80,184 @@ pub const NO_SECOND_SCREEN: &str = "PC'de ikinci ekran yok: Windows yalnızca te
 Telefon şimdilik PC ekranını çoğaltıyor. Gerçek genişletme için PC'ye sanal ekran sürücüsü \
 (IddCx, ör. Virtual Display Driver) kurun; PORTHOLE Agent → Ekran sekmesine bakın.";
 
-/// Runs until the task is aborted or the socket's channel closes. A viewer
-/// (`apply_topology == false`) streams without touching the Win+P mode.
+/// How a phone takes part in Display mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Role {
+    /// Sets the Win+P mode (duplicate, PC only, second only).
+    Owner,
+    /// Extends the desktop onto a virtual monitor of its own.
+    Extender,
+    /// Shows the picture another phone chose, without touching Win+P.
+    Viewer,
+}
+
+/// Streaming pace: every 100 ms at full size, or for a slow link (Bluetooth)
+/// two smaller frames a second so control messages still get through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Pace {
+    pub interval: Duration,
+    pub max_edge: u32,
+    pub quality: u8,
+}
+
+impl Pace {
+    pub fn for_link(slow: bool) -> Self {
+        if slow {
+            Self {
+                interval: Duration::from_millis(500),
+                max_edge: display::SLOW_EDGE,
+                quality: display::SLOW_QUALITY,
+            }
+        } else {
+            Self {
+                interval: FRAME_INTERVAL,
+                max_edge: display::MAX_EDGE,
+                quality: display::JPEG_QUALITY,
+            }
+        }
+    }
+}
+
+pub const SHARED_SCREEN: &str = "PC'de şimdilik tek sanal ekran var, bu telefon diğer telefonla \
+aynı ekranı gösteriyor. İkinci sanal ekran için PC'yi yeniden başlatın (sürücü 2 ekrana ayarlandı).";
+
+/// Gives every extending phone its own virtual monitor: puts as many on the
+/// desktop as phones extend (at most two), takes the rest off and points each
+/// phone's [`Target`] at its screen. Blocking; also called when a phone leaves.
+/// `Ok(true)` when there were fewer screens than phones, so some share one.
+pub fn arrange(state: &AppState) -> Result<bool, String> {
+    let _busy = state.arranging.lock();
+    let targets = state.extender_targets();
+    if targets.is_empty() {
+        return Ok(false);
+    }
+    let has_virtual = !platform::virtual_outputs().is_empty();
+    let before = platform::monitors();
+    if !has_virtual && before.len() < 2 {
+        point_all(&targets, before.first().copied());
+        return Err(NO_SECOND_SCREEN.into());
+    }
+    if let Ok(mut slot) = state.layout.lock()
+        && slot.is_none()
+    {
+        *slot = platform::save_layout();
+    }
+    let extended = platform::virtual_outputs()
+        .iter()
+        .any(|o| o.monitor.is_some())
+        || (!has_virtual && before.len() >= 2);
+    if !extended {
+        platform::set_topology(Topology::Extend).map_err(|e| e.to_string())?;
+        std::thread::sleep(TOPOLOGY_SETTLE);
+    }
+    let screens = if has_virtual {
+        platform::use_virtual_outputs(targets.len()).map_err(|e| e.to_string())?
+    } else {
+        platform::monitors()
+            .into_iter()
+            .filter(|m| !m.primary)
+            .collect()
+    };
+    if screens.is_empty() {
+        point_all(&targets, platform::monitors().first().copied());
+        return Err(NO_SECOND_SCREEN.into());
+    }
+    for (i, target) in targets.iter().enumerate() {
+        if let Ok(mut t) = target.lock() {
+            *t = screens.get(i).or(screens.last()).copied();
+        }
+    }
+    Ok(screens.len() < targets.len())
+}
+
+fn point_all(targets: &[Target], monitor: Option<Monitor>) {
+    for target in targets {
+        if let Ok(mut t) = target.lock() {
+            *t = monitor;
+        }
+    }
+}
+
+/// After a phone stops showing a screen: hand the extended screens out again,
+/// or put the PC's layout back once no phone shows one. Blocking.
+pub fn after_release(state: &AppState, release: crate::displays::Release) {
+    if release.idle {
+        let _busy = state.arranging.lock();
+        if state.display_idle() {
+            restore_layout(&state.layout);
+        }
+    } else if release.extenders_changed
+        && let Err(e) = arrange(state)
+    {
+        warn!("{e}");
+    }
+}
+
+/// Applies the mode for an owner, or nothing for a viewer. Blocking.
+/// Returns the mode the phone actually gets and a note for the phone.
+fn apply_mode(
+    state: &AppState,
+    requested: Topology,
+    mode: String,
+    role: Role,
+) -> (Topology, String, Option<String>) {
+    if role == Role::Extender {
+        return match arrange(state) {
+            Ok(shared) => (requested, mode, shared.then(|| SHARED_SCREEN.to_string())),
+            Err(e) => (
+                Topology::Duplicate,
+                "duplicate".into(),
+                Some(format!("{e} Telefon PC ekranını çoğaltarak gösteriyor.")),
+            ),
+        };
+    }
+    let before = platform::monitors();
+    let virtual_driver = !platform::virtual_displays().is_empty();
+    let plan = if role == Role::Owner {
+        plan(requested, before.len(), virtual_driver)
+    } else {
+        Plan::MirrorOnly
+    };
+    if plan == Plan::NoSecondScreen {
+        return (
+            Topology::Duplicate,
+            "duplicate".into(),
+            Some(NO_SECOND_SCREEN.into()),
+        );
+    }
+    if plan != Plan::Apply {
+        return (requested, mode, None);
+    }
+    let _busy = state.arranging.lock();
+    if matches!(requested, Topology::SecondScreenOnly)
+        && let Ok(mut slot) = state.layout.lock()
+        && slot.is_none()
+    {
+        *slot = platform::save_layout();
+    }
+    match platform::set_topology(requested) {
+        Ok(()) => {
+            std::thread::sleep(TOPOLOGY_SETTLE);
+            (requested, mode, None)
+        }
+        Err(e) => (
+            Topology::Duplicate,
+            "duplicate".into(),
+            Some(format!("{e}. Telefon PC ekranını çoğaltarak gösteriyor.")),
+        ),
+    }
+}
+
+/// Runs until the task is aborted or the socket's channel closes. The
+/// monitor is read from `target` for every frame, so it follows the screen
+/// [`arrange`] hands out when another phone joins or leaves.
 pub async fn run(
     mode: String,
-    apply_topology: bool,
+    role: Role,
     out: mpsc::Sender<Message>,
     target: Target,
-    saved: SavedLayout,
+    state: Arc<AppState>,
+    pace: Pace,
 ) {
     let Some(requested) = Topology::parse(&mode) else {
         let _ = out
@@ -94,84 +266,52 @@ pub async fn run(
         return;
     };
 
-    let applied = tokio::task::spawn_blocking(move || {
-        let before = platform::monitors();
-        let virtual_driver = !platform::virtual_displays().is_empty();
-        let plan = if apply_topology {
-            plan(requested, before.len(), virtual_driver)
-        } else {
-            Plan::MirrorOnly
-        };
-        if plan == Plan::Apply
-            && matches!(requested, Topology::Extend | Topology::SecondScreenOnly)
-            && let Ok(mut slot) = saved.lock()
-            && slot.is_none()
-        {
-            *slot = platform::save_layout();
-        }
-        let result = match plan {
-            Plan::Apply => platform::set_topology(requested),
-            _ => Ok(()),
-        };
-        if plan == Plan::Apply && result.is_ok() {
-            std::thread::sleep(TOPOLOGY_SETTLE);
-        }
-        (plan, result, platform::monitors())
-    })
-    .await;
-    let Ok((plan, result, monitors)) = applied else {
+    let applied =
+        tokio::task::spawn_blocking(move || apply_mode(&state, requested, mode, role)).await;
+    let Ok((topology, mode, note)) = applied else {
         return;
     };
-
-    // The mode the phone actually gets, so its UI shows the truth.
-    let mut topology = requested;
-    let mut mode = mode;
-    if plan == Plan::NoSecondScreen {
-        let _ = out.send(json(&Reply::err(NO_SECOND_SCREEN))).await;
-        topology = Topology::Duplicate;
-        mode = "duplicate".into();
+    if let Some(note) = note {
+        let _ = out.send(json(&Reply::err(note))).await;
     }
-    if let Err(e) = result {
-        let _ = out
-            .send(json(&Reply::err(format!(
-                "{e}. Telefon PC ekranını çoğaltarak gösteriyor."
-            ))))
-            .await;
-        topology = Topology::Duplicate;
-        mode = "duplicate".into();
-    }
-    // Extend was applied but the virtual display did not come up.
-    if apply_topology
-        && plan == Plan::Apply
-        && matches!(topology, Topology::Extend)
-        && monitors.len() < 2
-    {
-        let _ = out.send(json(&Reply::err(NO_SECOND_SCREEN))).await;
-        topology = Topology::Duplicate;
-        mode = "duplicate".into();
-    }
-    let Some(monitor) = pick_monitor(topology, &monitors) else {
+    // Owners and viewers pick their monitor here; extenders got theirs from arrange.
+    let picked = if role == Role::Extender && topology == Topology::Extend {
+        target.lock().ok().and_then(|t| *t)
+    } else {
+        pick_monitor(topology, &platform::monitors())
+    };
+    let Some(first) = picked else {
         let _ = out
             .send(json(&Reply::err("Aktif monitör bulunamadı")))
             .await;
         return;
     };
     if let Ok(mut t) = target.lock() {
-        *t = Some(monitor);
-    }
-    let info = Reply::DisplayInfo {
-        active: true,
-        mode,
-        width: monitor.width,
-        height: monitor.height,
-    };
-    if out.send(json(&info)).await.is_err() {
-        return;
+        *t = Some(first);
     }
 
+    let mut shown: Option<(i32, i32)> = None;
     loop {
         let started = Instant::now();
-        let frame = tokio::task::spawn_blocking(move || display::capture_jpeg(&monitor)).await;
+        let Some(monitor) = target.lock().ok().and_then(|t| *t) else {
+            break;
+        };
+        if shown != Some((monitor.width, monitor.height)) {
+            shown = Some((monitor.width, monitor.height));
+            let info = Reply::DisplayInfo {
+                active: true,
+                mode: mode.clone(),
+                width: monitor.width,
+                height: monitor.height,
+            };
+            if out.send(json(&info)).await.is_err() {
+                break;
+            }
+        }
+        let frame = tokio::task::spawn_blocking(move || {
+            display::capture_jpeg_with(&monitor, pace.max_edge, pace.quality)
+        })
+        .await;
         match frame {
             Ok(Ok(jpeg)) => {
                 let frame = crate::peripherals::display_frame(jpeg);
@@ -182,7 +322,7 @@ pub async fn run(
             Ok(Err(e)) => warn!("capture failed: {e}"),
             Err(_) => break,
         }
-        tokio::time::sleep(FRAME_INTERVAL.saturating_sub(started.elapsed())).await;
+        tokio::time::sleep(pace.interval.saturating_sub(started.elapsed())).await;
     }
 }
 
