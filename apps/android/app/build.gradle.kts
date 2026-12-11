@@ -13,8 +13,8 @@ android {
         applicationId = "com.davidsakbulut.porthole"
         minSdk = 23
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.2.2"
+        versionCode = 7
+        versionName = "1.2.3"
     }
 
     // Release signing comes from env (CI secrets). Without them the release APK is
@@ -43,7 +43,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 

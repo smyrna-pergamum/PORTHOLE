@@ -5,6 +5,21 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - 2026-12-11
+
+### Fixed
+- **The app crashed right after opening (1.2.2)**: the background camera/microphone service was
+  started with `startForegroundService`, and Android kills the app when such a service cannot go
+  to the foreground. It is now started as a plain service and simply stays in the background
+  when Android refuses; its notification uses a plain status-bar icon
+- **"App not installed" / signature error when updating**: release APKs were signed with a
+  throwaway debug key made on each CI run, so every release had a different signature. Releases
+  are now signed with one permanent key (CN=DavidSAkbulut). Remove the old app once before
+  installing 1.2.3; later updates install over it
+
+### Added
+- A crash is saved on the phone and shown, ready to copy, the next time PORTHOLE opens
+
 ## [1.2.2] - 2026-12-11
 
 ### Added

@@ -36,6 +36,8 @@ class MediaService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // Started with plain startService, so failing here only means no background
+        // camera; startForegroundService would make Android kill the app instead.
         val started = runCatching {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), types)
         }
@@ -58,7 +60,7 @@ class MediaService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("PORTHOLE PC'ye bağlı")
             .setContentText("Kamera ve mikrofon arka planda da çalışır")
             .setContentIntent(open)
@@ -96,7 +98,7 @@ class MediaService : Service() {
          */
         fun start(context: Context) {
             if (grantedTypes(context) == 0) return
-            runCatching { ContextCompat.startForegroundService(context, Intent(context, MediaService::class.java)) }
+            runCatching { context.startService(Intent(context, MediaService::class.java)) }
         }
 
         fun stop(context: Context) {

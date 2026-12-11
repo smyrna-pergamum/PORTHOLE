@@ -38,10 +38,26 @@ class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashLog.install(applicationContext)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) handlePairingLink(intent)
         setContent { PortholeTheme { PortholeApp(vm) } }
+        if (savedInstanceState == null) showLastCrash()
+    }
+
+    /** "PORTHOLE çöktü" with the stack trace from last time, ready to copy. */
+    private fun showLastCrash() {
+        val crash = CrashLog.takeLast(this) ?: return
+        android.app.AlertDialog.Builder(this)
+            .setTitle("PORTHOLE son açılışta çöktü")
+            .setMessage(crash)
+            .setPositiveButton("Kopyala") { _, _ ->
+                getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("PORTHOLE crash", crash))
+            }
+            .setNegativeButton("Kapat", null)
+            .show()
     }
 
     override fun onNewIntent(intent: Intent) {
