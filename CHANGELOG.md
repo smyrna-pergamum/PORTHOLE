@@ -5,22 +5,10 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.2.3] - 2026-12-11
-
-### Fixed
-- **The app crashed right after opening (1.2.2)**: the background camera/microphone service was
-  started with `startForegroundService`, and Android kills the app when such a service cannot go
-  to the foreground. It is now started as a plain service and simply stays in the background
-  when Android refuses; its notification uses a plain status-bar icon
-- **"App not installed" / signature error when updating**: release APKs were signed with a
-  throwaway debug key made on each CI run, so every release had a different signature. Releases
-  are now signed with one permanent key (CN=DavidSAkbulut). Remove the old app once before
-  installing 1.2.3; later updates install over it
-
-### Added
-- A crash is saved on the phone and shown, ready to copy, the next time PORTHOLE opens
-
 ## [1.2.2] - 2026-12-11
+
+Released twice: the first build crashed on opening and was signed with a throwaway key;
+it was replaced by this one.
 
 ### Added
 - **The phone as a real webcam on the PC**: *PORTHOLE Camera*, a Windows 11 Media Foundation
@@ -29,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (Camera, Teams, Zoom, Meet, OBS, browsers); the agent decodes the phone's frames, fits them into
   1280 x 720 NV12 and writes them into a shared frame ring, only while an app has the camera open.
   Without a phone the camera shows a black picture
+- A crash is saved on the phone and shown, ready to copy, the next time PORTHOLE opens
 - The installer sets up the virtual display driver and PORTHOLE Camera together in one UAC prompt
   (`porthole-desktop.exe --install-devices`); the agent offers whatever is missing once on first
   start, and the **Kamera** tab shows the camera's state with a *Sanal kamerayı kur* button
@@ -36,6 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (types `camera|microphone`) starts when the phone connects, as Android requires
 
 ### Fixed
+- **The app crashed right after opening (first 1.2.2 build)**: the background camera/microphone service was
+  started with `startForegroundService`, and Android kills the app when such a service cannot go
+  to the foreground. It is now started as a plain service and simply stays in the background
+  when Android refuses; its notification uses a plain status-bar icon
+- **"App not installed" / signature error when updating**: release APKs were signed with a
+  throwaway debug key made on each CI run, so every release had a different signature. Releases
+  are now signed with one permanent key (CN=DavidSAkbulut). Remove the old app once before
+  installing this build; later updates install over it
 - **Green camera picture** on some phones (Xiaomi): CameraX's RGBA converter is no longer used; the
   YUV planes are packed into NV21 by hand (any row / pixel stride), rotated upright and encoded
   with `YuvImage`. Empty frames from a muted camera are detected and reported on the phone

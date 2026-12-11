@@ -14,7 +14,7 @@ android {
         minSdk = 23
         targetSdk = 36
         versionCode = 7
-        versionName = "1.2.3"
+        versionName = "1.2.2"
     }
 
     // Release signing comes from env (CI secrets). Without them the release APK is
