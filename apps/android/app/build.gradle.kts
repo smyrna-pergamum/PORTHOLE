@@ -82,6 +82,10 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.2")
     implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    // DataStore for settings persistence
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    // CameraX core (camera-camera2 implies it, but explicit for ImageAnalysis)
+    implementation("androidx.camera:camera-core:1.4.2")
 
     testImplementation(libs.junit)
     // Renders the real Compose screens on the JVM for the website screenshots.

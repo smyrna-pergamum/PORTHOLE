@@ -57,6 +57,12 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
     private val _frame = MutableStateFlow<Bitmap?>(null)
     val frame: StateFlow<Bitmap?> = _frame.asStateFlow()
 
+    // 0x02 = camera JPEG from phone (sent to PC)
+    // 0x03 = speaker PCM from PC (play on phone)
+    // 0x04 = mic PCM from phone (sent to PC)
+    private val _speakerPcm = MutableSharedFlow<ByteArray>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val speakerPcm: SharedFlow<ByteArray> = _speakerPcm
+
     private val _notices = MutableSharedFlow<Notice>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val notices: SharedFlow<Notice> = _notices
 
@@ -81,7 +87,12 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
             override fun onMessage(text: String) = handleMessage(text)
 
             override fun onBinary(bytes: ByteArray) {
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { _frame.value = it }
+                if (bytes.isEmpty()) return
+                when (bytes[0]) {
+                    0x01.toByte() -> BitmapFactory.decodeByteArray(bytes, 1, bytes.size - 1)?.let { _frame.value = it }
+                    0x03.toByte() -> _speakerPcm.tryEmit(bytes.copyOfRange(1, bytes.size))
+                    // 0x02 camera / 0x04 mic are phone→PC, should not arrive here
+                }
             }
 
             override fun onClosed(error: String?, httpCode: Int?) {
@@ -116,6 +127,9 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
 
     fun send(event: InputEvent): Boolean =
         _state.value is ConnState.Connected && transport.send(json.encodeToString(InputEvent.serializer(), event))
+
+    fun sendBinary(prefix: Byte, data: ByteArray): Boolean =
+        _state.value is ConnState.Connected && transport.sendBinary(prefix, data)
 
     private fun clearSession() {
         _snapshots.value = null
