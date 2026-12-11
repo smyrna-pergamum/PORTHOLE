@@ -1,5 +1,6 @@
 package com.davidsakbulut.porthole.audio
 
+import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.AudioTrack
@@ -27,6 +28,7 @@ class MicRecorder {
     private var job: Job? = null
     private var recorder: AudioRecord? = null
 
+    @SuppressLint("MissingPermission")
     fun start(scope: CoroutineScope) {
         val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_IN, ENCODING)
         val bufSize = maxOf(minBuf, 4096)
