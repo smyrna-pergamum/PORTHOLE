@@ -1,0 +1,55 @@
+<svg viewBox="0 0 220 440" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+  <!-- Phone frame -->
+  <rect width="220" height="440" rx="26" fill="#050912"/>
+  <rect x="8" y="8" width="204" height="424" rx="20" fill="#080E1A"/>
+  <rect x="82" y="8" width="56" height="12" rx="6" fill="#050912"/>
+
+  <circle cx="30" cy="22" r="4" fill="#4FC3A1"/>
+  <text x="40" y="26" fill="#94A3B8" font-size="8">Camera</text>
+
+  <text x="110" y="60" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="700">Kamera Akışı</text>
+
+  <!-- Camera preview area -->
+  <rect x="16" y="72" width="188" height="220" rx="14" fill="#000"/>
+  <!-- Simulated camera feed -->
+  <rect x="16" y="72" width="188" height="220" rx="14" fill="url(#camgrad)"/>
+  <defs>
+    <radialGradient id="camgrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E324F"/>
+      <stop offset="100%" stop-color="#050912"/>
+    </radialGradient>
+  </defs>
+  <!-- Camera lens overlay -->
+  <circle cx="110" cy="182" r="40" fill="none" stroke="#16263E" stroke-width="1"/>
+  <circle cx="110" cy="182" r="28" fill="none" stroke="#16263E" stroke-width="1"/>
+  <!-- REC indicator -->
+  <circle cx="34" cy="88" r="5" fill="#FB7185">
+    <animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <text x="44" y="92" fill="#FB7185" font-size="8" font-weight="700">● REC</text>
+  <text x="184" y="92" text-anchor="end" fill="#4FC3A1" font-size="8">~10 fps</text>
+  <text x="110" y="286" text-anchor="middle" fill="#4FC3A1" font-size="8">PC bu görüntüyü alıyor</text>
+
+  <!-- Status card -->
+  <rect x="16" y="300" width="188" height="40" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <circle cx="34" cy="320" r="5" fill="#4FC3A1"/>
+  <text x="46" y="316" fill="#CBD5E1" font-size="10" font-weight="600">Yayın aktif</text>
+  <text x="46" y="330" fill="#94A3B8" font-size="8">0x02 · JPEG · ~180 kbps</text>
+
+  <!-- Mic toggle (active) -->
+  <rect x="16" y="350" width="188" height="38" rx="12" fill="#1E324F" stroke="#4FC3A1" stroke-width="1"/>
+  <text x="36" y="372" fill="#4FC3A1" font-size="16">🎙</text>
+  <text x="58" y="368" fill="#4FC3A1" font-size="10" font-weight="600">Mikrofon açık</text>
+  <text x="58" y="382" fill="#64748B" font-size="8">0x04 · PCM 44.1kHz → PC</text>
+
+  <!-- Stop button -->
+  <rect x="16" y="396" width="188" height="0" rx="12" fill="none"/>
+
+  <!-- Bottom nav -->
+  <rect x="8" y="406" width="204" height="26" rx="0" fill="#050912"/>
+  <text x="34" y="423" text-anchor="middle" fill="#64748B" font-size="7">Home</text>
+  <text x="72" y="423" text-anchor="middle" fill="#64748B" font-size="7">Display</text>
+  <text x="110" y="423" text-anchor="middle" fill="#64748B" font-size="7">Input</text>
+  <text x="148" y="423" text-anchor="middle" fill="#64748B" font-size="7">Deck</text>
+  <text x="186" y="423" text-anchor="middle" fill="#4FC3A1" font-size="7" font-weight="600">Camera</text>
+</svg>

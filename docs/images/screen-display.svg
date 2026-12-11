@@ -1,0 +1,57 @@
+<svg viewBox="0 0 220 440" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+  <!-- Phone frame -->
+  <rect width="220" height="440" rx="26" fill="#050912"/>
+  <rect x="8" y="8" width="204" height="424" rx="20" fill="#080E1A"/>
+  <rect x="82" y="8" width="56" height="12" rx="6" fill="#050912"/>
+
+  <!-- Top status bar -->
+  <circle cx="30" cy="22" r="4" fill="#4FC3A1"/>
+  <text x="40" y="26" fill="#94A3B8" font-size="8">Display</text>
+
+  <!-- Title -->
+  <text x="110" y="60" text-anchor="middle" fill="#E2E8F0" font-size="14" font-weight="700">İkinci Ekran</text>
+  <text x="110" y="76" text-anchor="middle" fill="#94A3B8" font-size="9">Win+P modunu seçin</text>
+
+  <!-- Mode buttons -->
+  <rect x="16" y="90" width="88" height="52" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="60" y="112" text-anchor="middle" font-size="16">🖥</text>
+  <text x="60" y="128" text-anchor="middle" fill="#94A3B8" font-size="9">PC Ekranı</text>
+
+  <rect x="116" y="90" width="88" height="52" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="160" y="112" text-anchor="middle" font-size="16">📺</text>
+  <text x="160" y="128" text-anchor="middle" fill="#94A3B8" font-size="9">Çoğalt</text>
+
+  <rect x="16" y="152" width="88" height="52" rx="12" fill="#1E324F" stroke="#4FC3A1" stroke-width="1.5"/>
+  <text x="60" y="174" text-anchor="middle" font-size="16">🔲</text>
+  <text x="60" y="190" text-anchor="middle" fill="#4FC3A1" font-size="9" font-weight="600">Genişlet ✓</text>
+
+  <rect x="116" y="152" width="88" height="52" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="160" y="174" text-anchor="middle" font-size="16">📱</text>
+  <text x="160" y="190" text-anchor="middle" fill="#94A3B8" font-size="9">Yalnızca 2.</text>
+
+  <!-- Live stream preview area -->
+  <rect x="16" y="218" width="188" height="118" rx="12" fill="#0A0A0A" stroke="#16263E" stroke-width="1"/>
+  <!-- Simulated screen content -->
+  <rect x="20" y="222" width="180" height="110" rx="10" fill="#111827"/>
+  <rect x="28" y="230" width="90" height="8" rx="4" fill="#1E324F"/>
+  <rect x="28" y="244" width="60" height="8" rx="4" fill="#1E324F"/>
+  <rect x="28" y="258" width="140" height="6" rx="3" fill="#16263E"/>
+  <rect x="28" y="270" width="120" height="6" rx="3" fill="#16263E"/>
+  <rect x="28" y="282" width="100" height="6" rx="3" fill="#16263E"/>
+  <text x="110" y="318" text-anchor="middle" fill="#4FC3A1" font-size="8">● CANLI · 1280×720 · 24 fps</text>
+
+  <!-- Touch hint -->
+  <text x="110" y="348" text-anchor="middle" fill="#64748B" font-size="8">Ekrana dokunun → tıklama</text>
+  <text x="110" y="360" text-anchor="middle" fill="#64748B" font-size="8">Uzun basın → sağ tık</text>
+
+  <!-- Stop button -->
+  <rect x="40" y="368" width="140" height="38" rx="12" fill="#FB7185" fill-opacity="0.15" stroke="#FB7185" stroke-width="1"/>
+  <text x="110" y="392" text-anchor="middle" fill="#FB7185" font-size="11" font-weight="600">■  Yayını Durdur</text>
+
+  <!-- Bottom nav -->
+  <rect x="8" y="406" width="204" height="26" rx="0" fill="#050912"/>
+  <text x="44" y="423" text-anchor="middle" fill="#64748B" font-size="7">Home</text>
+  <text x="88" y="423" text-anchor="middle" fill="#4FC3A1" font-size="7" font-weight="600">Display</text>
+  <text x="132" y="423" text-anchor="middle" fill="#64748B" font-size="7">Input</text>
+  <text x="176" y="423" text-anchor="middle" fill="#64748B" font-size="7">Deck</text>
+</svg>

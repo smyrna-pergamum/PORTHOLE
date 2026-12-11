@@ -1,0 +1,77 @@
+<svg viewBox="0 0 220 440" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+  <!-- Phone frame -->
+  <rect width="220" height="440" rx="26" fill="#050912"/>
+  <rect x="8" y="8" width="204" height="424" rx="20" fill="#080E1A"/>
+  <rect x="82" y="8" width="56" height="12" rx="6" fill="#050912"/>
+
+  <circle cx="30" cy="22" r="4" fill="#4FC3A1"/>
+  <text x="40" y="26" fill="#94A3B8" font-size="8">Deck</text>
+
+  <text x="110" y="58" text-anchor="middle" fill="#E2E8F0" font-size="13" font-weight="700">Kontrol Paneli</text>
+
+  <!-- Now playing card -->
+  <rect x="16" y="68" width="188" height="56" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <rect x="26" y="78" width="36" height="36" rx="8" fill="#1E324F"/>
+  <text x="44" y="100" text-anchor="middle" font-size="18">🎵</text>
+  <text x="72" y="88" fill="#CBD5E1" font-size="10" font-weight="600">Çalan: Kolektif ODÇ</text>
+  <text x="72" y="102" fill="#94A3B8" font-size="8">Teoman · Unutamam</text>
+  <!-- Progress bar -->
+  <rect x="72" y="108" width="122" height="6" rx="3" fill="#16263E"/>
+  <rect x="72" y="108" width="58" height="6" rx="3" fill="#4FC3A1"/>
+
+  <!-- Media controls -->
+  <rect x="16" y="134" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="44" y="161" text-anchor="middle" fill="#94A3B8" font-size="22">⏮</text>
+
+  <rect x="82" y="134" width="56" height="44" rx="12" fill="#1E324F" stroke="#4FC3A1" stroke-width="1"/>
+  <text x="110" y="161" text-anchor="middle" fill="#4FC3A1" font-size="22">⏸</text>
+
+  <rect x="148" y="134" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="176" y="161" text-anchor="middle" fill="#94A3B8" font-size="22">⏭</text>
+
+  <!-- Volume -->
+  <rect x="16" y="188" width="188" height="36" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="26" y="208" fill="#94A3B8" font-size="9">🔊</text>
+  <rect x="44" y="202" width="136" height="8" rx="4" fill="#16263E"/>
+  <rect x="44" y="202" width="90" height="8" rx="4" fill="#4FC3A1"/>
+  <text x="188" y="208" text-anchor="end" fill="#94A3B8" font-size="9">67%</text>
+
+  <!-- Brightness -->
+  <rect x="16" y="234" width="188" height="36" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="26" y="254" fill="#94A3B8" font-size="9">☀️</text>
+  <rect x="44" y="248" width="136" height="8" rx="4" fill="#16263E"/>
+  <rect x="44" y="248" width="68" height="8" rx="4" fill="#FBBF24"/>
+  <text x="188" y="254" text-anchor="end" fill="#94A3B8" font-size="9">50%</text>
+
+  <!-- Quick buttons 2×3 -->
+  <rect x="16" y="280" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="44" y="300" text-anchor="middle" font-size="14">🔒</text>
+  <text x="44" y="318" text-anchor="middle" fill="#94A3B8" font-size="8">Kilitle</text>
+
+  <rect x="82" y="280" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="110" y="300" text-anchor="middle" font-size="14">📸</text>
+  <text x="110" y="318" text-anchor="middle" fill="#94A3B8" font-size="8">Ekran</text>
+
+  <rect x="148" y="280" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="176" y="300" text-anchor="middle" font-size="14">🧮</text>
+  <text x="176" y="318" text-anchor="middle" fill="#94A3B8" font-size="8">Hesap</text>
+
+  <rect x="16" y="334" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="44" y="354" text-anchor="middle" font-size="14">⊞</text>
+  <text x="44" y="372" text-anchor="middle" fill="#94A3B8" font-size="8">Başlat</text>
+
+  <rect x="82" y="334" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="110" y="354" text-anchor="middle" font-size="14">⇥</text>
+  <text x="110" y="372" text-anchor="middle" fill="#94A3B8" font-size="8">Alt+Tab</text>
+
+  <rect x="148" y="334" width="56" height="44" rx="12" fill="#0F1B2D" stroke="#16263E" stroke-width="1"/>
+  <text x="176" y="354" text-anchor="middle" font-size="14">🔇</text>
+  <text x="176" y="372" text-anchor="middle" fill="#94A3B8" font-size="8">Ses Kes</text>
+
+  <!-- Bottom nav -->
+  <rect x="8" y="406" width="204" height="26" rx="0" fill="#050912"/>
+  <text x="44" y="423" text-anchor="middle" fill="#64748B" font-size="7">Home</text>
+  <text x="88" y="423" text-anchor="middle" fill="#64748B" font-size="7">Display</text>
+  <text x="132" y="423" text-anchor="middle" fill="#64748B" font-size="7">Input</text>
+  <text x="176" y="423" text-anchor="middle" fill="#4FC3A1" font-size="7" font-weight="600">Deck</text>
+</svg>

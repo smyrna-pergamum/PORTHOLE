@@ -32,12 +32,44 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/icon-256.png" width="128" alt="PORTHOLE icon"/>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/images/pc-agent.png" width="300" alt="PORTHOLE Agent on Windows: connection choice, pairing QR and two connected phones"/>
+  <img src="docs/images/screen-home.svg" width="160" alt="Home screen — connection status and all feature tiles"/>
+  &nbsp;
+  <img src="docs/images/screen-display.svg" width="160" alt="Display mode — Win+P mode picker with live JPEG stream"/>
+  &nbsp;
+  <img src="docs/images/screen-touchpad.svg" width="160" alt="Remote Input — touchpad, scroll strip, mouse buttons and on-screen keyboard"/>
 </p>
 <p align="center">
-  <sub>App icon &nbsp;·&nbsp; PC agent with two phones connected (QR and addresses blurred)</sub>
+  <sub>Home &nbsp;·&nbsp; Display (live stream) &nbsp;·&nbsp; Remote Input (touchpad + keyboard)</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/screen-health.svg" width="160" alt="System Health — CPU chart, RAM/disk/network gauges and process list"/>
+  &nbsp;
+  <img src="docs/images/screen-deck.svg" width="160" alt="Control Deck — media playback, volume, brightness and quick-action buttons"/>
+  &nbsp;
+  <img src="docs/images/screen-camera.svg" width="160" alt="Camera streaming — phone camera to PC with optional mic"/>
+</p>
+<p align="center">
+  <sub>System Health &nbsp;·&nbsp; Control Deck &nbsp;·&nbsp; Camera streaming (new in v1.2)</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/pc-agent.png" width="320" alt="PORTHOLE Agent on Windows: connection choice, pairing QR and two connected phones"/>
+</p>
+<p align="center">
+  <sub>PC agent with two phones connected (QR and addresses blurred)</sub>
+</p>
+
+---
+
+## Website & QR
+
+<p align="center">
+  <a href="https://smyrna-pergamum.github.io/PORTHOLE/">
+    <img src="assets/qr-website.svg" width="140" alt="QR code — smyrna-pergamum.github.io/PORTHOLE"/>
+  </a>
+  <br/>
+  <sub><a href="https://smyrna-pergamum.github.io/PORTHOLE/">smyrna-pergamum.github.io/PORTHOLE</a></sub>
 </p>
 
 ---
@@ -197,7 +229,10 @@ tests there), but system controls, screen capture and Bluetooth are Windows-only
 |---------|-----------|
 | ✅ **v1.0.1** | Build and CI fixes, Android UI redesign |
 | ✅ **v1.1.0** | Agent-only PC app with QR pairing, Bluetooth, Display modes, process kill, on-screen keyboard, new icon, several phones at once |
-| Next | Virtual display driver for a true phone monitor, H.264 stream instead of JPEG, Linux/macOS agent |
+| 🔧 **v1.2.0** | Camera streaming (phone → PC), microphone & speaker audio bridge, cursor flicker fix |
+| **v2.0** | **Dosya transferi** — PC↔Phone drag-and-drop / share-sheet file exchange over the existing transport (Wi-Fi · USB · Bluetooth); progress bar, resume on disconnect |
+| **v3.0** | **Android sunucu modu** — telefon hem istemci hem sunucu olabilir; iki telefon arasında doğrudan bağlantı, PC aracı gerekmez; Android cihaz başka bir cihazın ikinci ekranına veya girişine ev sahipliği yapar |
+| Future | Virtual display driver (IddCx) for a true second monitor, H.264/AV1 stream instead of JPEG, Linux/macOS PC agent |
 
 ---
 
