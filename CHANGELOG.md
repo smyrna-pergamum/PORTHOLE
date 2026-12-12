@@ -5,7 +5,10 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.2] - 2026-12-11
+
+Re-released: the earlier 1.2.2 builds crashed on opening (the first was also signed with a
+throwaway key); this build replaces them.
 
 ### Added
 - **Three screens**: two phones can extend the PC at once, each onto its own virtual monitor
@@ -13,20 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   many on the desktop as phones extend and takes the rest off, and hands the screens out again
   when a phone joins or leaves. A third phone shows the first phone's screen
 - The PC agent writes its log to `%APPDATA%\PORTHOLE\agent.log`
-
-### Fixed
-- **Bluetooth link dropped ("Bluetooth bağlantısı koptu")**: the camera (about 2 MB/s) and the
-  screen stream overran the link (about 0.2 MB/s) until the WebSocket gave up. Over Bluetooth
-  the camera now sends 4 small frames a second, the screen 2, old media frames are dropped
-  instead of queued, and the error says why the link ended
-- Bluetooth falls back to an unauthenticated RFCOMM socket when the secure one is refused
-
-## [1.2.2] - 2026-12-11
-
-Re-released: the earlier 1.2.2 builds crashed on opening (the first was also signed with a
-throwaway key); this build replaces them.
-
-### Added
 - **The phone as a real webcam on the PC**: *PORTHOLE Camera*, a Windows 11 Media Foundation
   virtual camera (`crates/vcam`, adapted from [OwlMic](https://github.com/diveshpatil9104/owlmic)'s
   MIT-licensed `owlmic-vcam`). Windows' camera service loads `porthole_vcam.dll` for every app
@@ -41,6 +30,11 @@ throwaway key); this build replaces them.
   (types `camera|microphone`) starts when the phone connects, as Android requires
 
 ### Fixed
+- **Bluetooth link dropped ("Bluetooth bağlantısı koptu")**: the camera (about 2 MB/s) and the
+  screen stream overran the link (about 0.2 MB/s) until the WebSocket gave up. Over Bluetooth
+  the camera now sends 4 small frames a second, the screen 2, old media frames are dropped
+  instead of queued, and the error says why the link ended
+- Bluetooth falls back to an unauthenticated RFCOMM socket when the secure one is refused
 - **The app crashed on every start (since 1.2.1)**: the view model started its camera and
   microphone coroutines before the camera controller field was set, so `CameraController.frames`
   was read from a null field. The start-up code now runs after every field is initialised
